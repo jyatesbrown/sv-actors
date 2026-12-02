@@ -58,27 +58,30 @@ async def run_health_check(spec: dict) -> dict:
             failures[c["goldenKey"]] = diffs[:50]
     result = {"type": "health-check", "passed": not failures, "failures": failures}
     if failures:
-        await _open_issue(failures)
+        opened = await _open_issue(failures)
         raise ActorError(
             "HEALTH_CHECK_FAILED",
             f"{len(failures)} case(s) differ from golden output.",
-            "See the run log and the opened GitHub issue.",
+            "See the run log and the opened GitHub issue." if opened else "See the run log for the differences.",
             failures=failures,
         )
     return result
 
 
-async def _open_issue(failures: dict) -> None:
+async def _open_issue(failures: dict) -> bool:
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPO", "jyatesbrown/sv-actors")
     if not token:
         Actor.log.warning("GITHUB_TOKEN not set; no issue opened.")
-        return
+        return False
     import httpx
 
     body = "Weekly health check failed twice.\n\n```\n" + json.dumps(failures, indent=2)[:60000] + "\n```"
     async with httpx.AsyncClient(timeout=30) as client:
-        await client.post(
+        resp = await client.post(
             f"https://api.github.com/repos/{repo}/issues",
             headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
             json={"title": "netcdf-inspector-converter health check failed", "body": body, "labels": ["health-check"]},
         )
+    if not resp.is_success:
+        Actor.log.warning(f"GitHub issue not opened: HTTP {resp.status_code}")
+    return resp.is_success
