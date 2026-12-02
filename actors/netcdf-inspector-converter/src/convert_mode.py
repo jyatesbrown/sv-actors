@@ -327,8 +327,7 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
     groups: dict[tuple, list[VarRef]] = {}
     for r in refs:
         # Same dimensions are not enough: each plan uses one set of coordinates for all its variables.
-        selected = {x.name for x in refs if x.group == r.group}
-        groups.setdefault((r.group, grid_key(src.groups[r.group], r.name, selected)), []).append(r)
+        groups.setdefault((r.group, grid_key(src.groups[r.group], r.name)), []).append(r)
     if req.layout == "wide" and len(groups) > 1:
         raise ActorError(
             INCOMPATIBLE_DIMENSIONS,

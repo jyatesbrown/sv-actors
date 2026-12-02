@@ -397,3 +397,26 @@ def test_child_dimension_shadowing_parent_keeps_own_index(tmp_path):
     rows = rows_csv(tmp_path / "o.csv")
     assert [(r["time"], r["value"]) for r in rows] == [("0", "1.5"), ("1", "2.5")]
     src.close()
+
+
+def test_selected_aux_coordinate_does_not_merge_grids(tmp_path):
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "p.nc"
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("n", 2)
+        nc.createVariable("p", "f8", ("n",))[:] = [10, 20]
+        a = nc.createVariable("a", "f8", ("n",))
+        a.coordinates = "p"
+        a[:] = [1, 2]
+        nc.createVariable("b", "f8", ("n",))[:] = [3, 4]
+    src = NetCDFAdapter().open(str(path))
+    for order in (["a", "b", "p"], ["b", "a", "p"]):
+        req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": order})
+        convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+        rows = rows_csv(tmp_path / "o.csv")
+        assert {r["p"] for r in rows if r["variable"] == "a"} == {"10", "20"}
+        assert {r["p"] for r in rows if r["variable"] == "b"} == {""}
+    src.close()

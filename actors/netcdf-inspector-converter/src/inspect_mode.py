@@ -190,8 +190,7 @@ def dominant_group(src: OpenedSource, data_vars: list[VarRef]) -> list[VarRef]:
         return []
     keyed = {}
     for r in data_vars:
-        selected = {x.name for x in data_vars if x.group == r.group}
-        keyed.setdefault((r.group, grid_key(src.groups[r.group], r.name, selected)), []).append(r)
+        keyed.setdefault((r.group, grid_key(src.groups[r.group], r.name)), []).append(r)
     counts = Counter({k: len(v) for k, v in keyed.items()})
 
     def score(k):
