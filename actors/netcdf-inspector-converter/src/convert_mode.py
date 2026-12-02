@@ -166,7 +166,8 @@ class _CoordCache:
             var = self.ds[name]
             vals = np.asarray(var.values)
             if vals.dtype == np.float32:
-                vals = f32_to_f64(vals)
+                # Time offsets are decoded unrounded, matching the timeRange filter in plan_for.
+                vals = vals.astype("float64") if kind == "time" else f32_to_f64(vals)
             if kind == "time":
                 vals = iso_times(mask_default_fill(vals), time_encoding(var))
             elif kind == "lon":

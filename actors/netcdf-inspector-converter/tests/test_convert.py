@@ -157,3 +157,13 @@ def test_lon_in_bbox_antimeridian_edges():
     lons = np.array([-180.0, -179.5, 0.0, 179.5, 180.0])
     assert lon_in_bbox(lons, -180, -179).tolist() == [True, True, False, False, True]
     assert lon_in_bbox(lons, 179, 180).tolist() == [True, False, False, True, True]
+
+
+def test_float32_time_offsets_not_rounded():
+    import xarray as xr
+
+    from src.convert_mode import _CoordCache
+
+    t = np.array([1078800.5], dtype="float32")
+    ds = xr.Dataset({"time": ("time", t, {"units": "hours since 1900-01-01", "calendar": "standard"})})
+    assert _CoordCache(ds).full("time", "time").tolist() == ["2023-01-26T00:30:00Z"]
