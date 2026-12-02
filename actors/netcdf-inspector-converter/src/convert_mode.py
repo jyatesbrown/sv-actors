@@ -170,20 +170,31 @@ class _CoordCache:
         key = f"{kind}:{name}"
         if key not in self._full:
             var = self.ds[name]
-            vals = np.asarray(var.values)
-            if vals.dtype == np.float32:
-                # Time offsets are decoded unrounded, matching the timeRange filter in plan_for.
-                vals = vals.astype("float64") if kind == "time" else f32_to_f64(vals)
-            if kind == "time":
-                vals = iso_times(mask_default_fill(vals), time_encoding(var))
-            elif kind == "lon":
-                vals = lon180(mask_default_fill(vals))
-            elif kind in ("lat", "vertical") or (np.issubdtype(vals.dtype, np.number) and kind != "dim"):
-                vals = mask_default_fill(vals)
-            elif not np.issubdtype(vals.dtype, np.number):
-                vals = np.array([_text(x) for x in vals.ravel()], dtype=object).reshape(vals.shape)
-            self._full[key] = vals
+            self._full[key] = _coord_values(var, np.asarray(var.values), kind)
         return self._full[key]
+
+    def block(self, c: Col, sl: dict[str, slice], idx: dict[str, np.ndarray]) -> np.ndarray:
+        """Coordinate values for one block: 1D coordinates are cached; larger ones are read per block."""
+        if len(c.dims) <= 1:
+            full = self.full(c.source, c.kind)
+            return full[np.ix_(*(idx[d] for d in c.dims))] if c.dims else full
+        var = self.ds[c.source]
+        return _coord_values(var, np.asarray(var.isel({d: sl[d] for d in c.dims}).values), c.kind)
+
+
+def _coord_values(var, vals: np.ndarray, kind: str) -> np.ndarray:
+    if vals.dtype == np.float32:
+        # Time offsets are decoded unrounded, matching the timeRange filter in plan_for.
+        vals = vals.astype("float64") if kind == "time" else f32_to_f64(vals)
+    if kind == "time":
+        return iso_times(mask_default_fill(vals), time_encoding(var))
+    if kind == "lon":
+        return lon180(mask_default_fill(vals))
+    if kind in ("lat", "vertical") or (np.issubdtype(vals.dtype, np.number) and kind != "dim"):
+        return mask_default_fill(vals)
+    if not np.issubdtype(vals.dtype, np.number):
+        return np.array([_text(x) for x in vals.ravel()], dtype=object).reshape(vals.shape)
+    return vals
 
 
 def _text(x) -> str | None:
@@ -372,9 +383,7 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
                         if c.source is None:
                             coord_arrays[c.name] = _bcast(idx[c.dims[0]], c.dims, plan.dims, shape)
                         else:
-                            full = cache.full(c.source, c.kind)
-                            sub = full[np.ix_(*(idx[d] for d in c.dims))] if c.dims else full
-                            coord_arrays[c.name] = _bcast(sub, c.dims, plan.dims, shape)
+                            coord_arrays[c.name] = _bcast(cache.block(c, sl, idx), c.dims, plan.dims, shape)
                     values = {m.path: _data_block(ds[m.name], sl).ravel() for m in members}
                     if req.include_stats:
                         for p, v in values.items():

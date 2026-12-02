@@ -229,3 +229,23 @@ def test_coordinate_column_names_do_not_collide(tmp_path):
     assert sorted({float(r["latitude"]) for r in rows}) == [10.5, 11.5]
     assert sorted({r["latitude_index"] for r in rows}) == ["0", "1"]
     src.close()
+
+
+def test_2d_coordinates_read_per_block(tmp_path, monkeypatch):
+    from src.adapters import NetCDFAdapter
+    from src.convert_mode import _CoordCache
+
+    def no_full(self, name, kind):
+        assert self.ds[name].ndim <= 1, f"{name} loaded in full"
+        return orig(self, name, kind)
+
+    orig = _CoordCache.full
+    monkeypatch.setattr(_CoordCache, "full", no_full)
+    path = tmp_path / "two.nc"
+    _curvilinear_two_grids(path)
+    src = NetCDFAdapter().open(str(path))
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["b"], "stride": {"x": 2}})
+    convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    rows = rows_csv(tmp_path / "o.csv")
+    assert [(r["latitude"], r["longitude"]) for r in rows] == [("50", "50"), ("51", "50")]
+    src.close()
