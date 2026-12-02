@@ -46,6 +46,23 @@ block, agent example), `discovery/server.json` (MCP Registry draft), `README.md`
 | Auxiliary coordinates | 50,000,000 elements | Caps memory for 2D lat/lon and profile coordinates. |
 | Run timeout | 900 s, 45 s margin | Leaves time to write a structured error before the platform stops the run. |
 
+## Quality score (Console)
+
+Console computes the Actor quality score only for published Actors: the Actor-quality page lists the four public
+Actors and not this one. The pre-publish checks Console does show, as of build 0.1.9:
+
+| Item | Status |
+|---|---|
+| Title, description (220/300), README, input schema with working prefill | done |
+| Dataset schema, key-value store schema (`OUTPUT`, `output.*`), output schema | done (Console shows a generic "Consider adding these schemas" hint on published Actors that have them too) |
+| Custom SEO title and description | set (private until publish) |
+| Limited permissions | set |
+| Icon | missing; needs an image from Jonathan |
+| Categories | Apify assigns them after publication |
+| Monetization | not set, by instruction |
+
+The prefill input (inspect the NOAA OISST 2024-01-01 file) succeeded in the cost run. Apify's automated tests use it.
+
 ## Health check
 
 Weekly private Schedule `netcdf-inspector-weekly-health` (ID ALVeHJcZTYTECG0Q3), Mondays 06:00 UTC. It converts the
