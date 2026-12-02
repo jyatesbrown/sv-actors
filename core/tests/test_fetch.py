@@ -98,3 +98,43 @@ def test_requests_session_blocks_private():
     s = fetch.guarded_requests_session()
     with pytest.raises(ActorError):
         s.get("http://127.0.0.1:1/x", timeout=1)
+
+
+def _rebinding():
+    calls = []
+
+    def resolver(host):
+        calls.append(host)
+        return ["93.184.216.34"] if len(calls) == 1 else ["10.0.0.5"]
+
+    return resolver
+
+
+@pytest.mark.asyncio
+async def test_httpx_connect_rechecks_resolved_address():
+    async with fetch.make_client(resolver=_rebinding()) as client:
+        with pytest.raises(ActorError) as e:
+            await client.get("http://rebind.example/a.nc")
+    assert e.value.code == "URL_NOT_ALLOWED"
+
+
+@pytest.mark.asyncio
+async def test_httpx_connects_to_checked_address():
+    seen = []
+
+    class Inner:
+        async def connect_tcp(self, host, port, *a):
+            seen.append(host)
+            return "stream"
+
+    backend = fetch._PinnedBackend(Inner(), lambda h: ["93.184.216.34"])
+    assert await backend.connect_tcp("files.example", 443) == "stream" and seen == ["93.184.216.34"]
+
+
+def test_requests_connect_rechecks_resolved_address(monkeypatch):
+    monkeypatch.setattr(fetch, "_resolve", _rebinding())
+    monkeypatch.setattr(fetch.validate_url, "__defaults__", (fetch._resolve,))
+    s = fetch.guarded_requests_session()
+    with pytest.raises(ActorError) as e:
+        s.get("http://rebind.example/x", timeout=1)
+    assert e.value.code == "URL_NOT_ALLOWED"

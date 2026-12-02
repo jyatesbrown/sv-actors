@@ -13,6 +13,7 @@ import socket
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
+import httpcore
 import httpx
 
 from .errors import FETCH_FAILED, FILE_TOO_LARGE, HTTP_ERROR, URL_NOT_ALLOWED, ActorError
@@ -65,9 +66,14 @@ def validate_url(url: str, resolver=_resolve) -> str:
             "URLs with embedded credentials are not accepted.",
             "Use a public URL without user:password@ in it.",
         )
+    public_addresses(host, resolver)
+    return url
+
+
+def public_addresses(host: str, resolver=_resolve) -> list[str]:
+    """Addresses ``host`` resolves to; raises unless every one is public."""
     try:
-        literal = ipaddress.ip_address(host)
-        addresses = [str(literal)]
+        addresses = [str(ipaddress.ip_address(host.strip("[]")))]
     except ValueError:
         addresses = resolver(host)
     blocked = [a for a in addresses if not is_public_ip(a)]
@@ -77,13 +83,41 @@ def validate_url(url: str, resolver=_resolve) -> str:
             f"The host {host!r} resolves to a non-public address ({', '.join(blocked) or 'none'}).",
             "Only files on the public internet can be fetched. Use a public URL.",
         )
-    return url
+    return addresses
+
+
+class _PinnedBackend(httpcore.AsyncNetworkBackend):
+    """Resolves and checks the host at connect time and connects to the checked address.
+
+    Without this, the HTTP client would resolve the host again after validate_url, and a DNS
+    answer that changes in between (DNS rebinding) could reach a private address.
+    """
+
+    def __init__(self, inner: httpcore.AsyncNetworkBackend, resolver) -> None:
+        self._inner = inner
+        self._resolver = resolver
+
+    async def connect_tcp(self, host, port, timeout=None, local_address=None, socket_options=None):
+        last: Exception | None = None
+        for address in public_addresses(host, self._resolver):
+            try:
+                return await self._inner.connect_tcp(address, port, timeout, local_address, socket_options)
+            except (httpcore.ConnectError, httpcore.ConnectTimeout) as exc:
+                last = exc
+        raise last  # type: ignore[misc]
+
+    async def connect_unix_socket(self, *args, **kwargs):
+        raise ActorError(URL_NOT_ALLOWED, "Unix sockets are not allowed.", "Use an http:// or https:// URL.")
+
+    async def sleep(self, seconds: float) -> None:
+        await self._inner.sleep(seconds)
 
 
 class _GuardedTransport(httpx.AsyncHTTPTransport):
     def __init__(self, resolver=_resolve, **kwargs) -> None:
         super().__init__(**kwargs)
         self._resolver = resolver
+        self._pool._network_backend = _PinnedBackend(self._pool._network_backend, resolver)
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         validate_url(str(request.url), self._resolver)
@@ -251,8 +285,19 @@ def guarded_requests_session(headers: dict[str, str] | None = None):
     """
     import requests
     from requests.adapters import HTTPAdapter
+    from urllib3.connectionpool import HTTPConnectionPool, HTTPSConnectionPool
+
+    class _Pool(HTTPConnectionPool):
+        ConnectionCls = _pinned_connection_classes()[0]
+
+    class _TLSPool(HTTPSConnectionPool):
+        ConnectionCls = _pinned_connection_classes()[1]
 
     class _Adapter(HTTPAdapter):
+        def init_poolmanager(self, *args, **kwargs):  # noqa: ANN001
+            super().init_poolmanager(*args, **kwargs)
+            self.poolmanager.pool_classes_by_scheme = {"http": _Pool, "https": _TLSPool}
+
         def send(self, request, *args, **kwargs):  # noqa: ANN001
             validate_url(request.url)
             return super().send(request, *args, **kwargs)
@@ -264,3 +309,37 @@ def guarded_requests_session(headers: dict[str, str] | None = None):
     session.mount("http://", adapter)
     session.mount("https://", adapter)
     return session
+
+
+def _pinned_connection_classes():
+    """urllib3 connection classes that check the resolved address at connect time (see _PinnedBackend)."""
+    from urllib3.connection import HTTPConnection, HTTPSConnection
+    from urllib3.exceptions import ConnectTimeoutError, NewConnectionError
+    from urllib3.util import connection
+
+    class _Pinned:
+        def _new_conn(self):  # noqa: ANN202
+            last: Exception | None = None
+            for address in public_addresses(self._dns_host, _resolve):
+                try:
+                    return connection.create_connection(
+                        (address, self.port),
+                        self.timeout,
+                        source_address=self.source_address,
+                        socket_options=self.socket_options,
+                    )
+                except TimeoutError as exc:
+                    last = ConnectTimeoutError(self, f"Connection to {self.host} timed out.")
+                    last.__cause__ = exc
+                except OSError as exc:
+                    last = NewConnectionError(self, f"Failed to establish a new connection: {exc}")
+                    last.__cause__ = exc
+            raise last  # type: ignore[misc]
+
+    class PinnedHTTPConnection(_Pinned, HTTPConnection):
+        pass
+
+    class PinnedHTTPSConnection(_Pinned, HTTPSConnection):
+        pass
+
+    return PinnedHTTPConnection, PinnedHTTPSConnection
