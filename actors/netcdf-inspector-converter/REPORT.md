@@ -1,6 +1,6 @@
 # v1 report: NetCDF Inspector & Converter
 
-Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.15). Not published. Pay-per-event pricing configured 2026-12-02 (four custom events, no `apify-actor-start` or `apify-default-dataset-item`); icon set. Failed/timed-out runs alert by email (Apify monitoring alert).
+Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.16). Not published. Pay-per-event pricing configured 2026-12-02 (four custom events, no `apify-actor-start` or `apify-default-dataset-item`); icon set. Failed/timed-out runs alert by email (Apify monitoring alert).
 
 ## Tests
 
@@ -109,7 +109,7 @@ All runs listed in `cost_runs.json`, plus golden/health-check runs HoBKNeYzaiEhg
 ## Test runs this round (exclude from demand metrics)
 
 Qejn575TfpKSuo086 (10-row convert), BKZkBRqnJB9FmjtG8 (gzip run rejected by `maxRows`), mBBijdZtxD8Yl4E1e (1 M-row gzip
-CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv and kugM8V6K2tbJDtbbG (health check), ifgPouROqh2gR7Wkl and 4uHeJKbXIsW8GaYF2 (pricing check: success charged `file-converted` 1 and `rows-converted` 1; `URL_NOT_ALLOWED` failure charged nothing). Earlier runs are listed in `cost_runs.json`.
+CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv and kugM8V6K2tbJDtbbG (health check), ifgPouROqh2gR7Wkl and 4uHeJKbXIsW8GaYF2 (pricing check: success charged `file-converted` 1 and `rows-converted` 1; `URL_NOT_ALLOWED` failure charged nothing). Build 0.1.16: k2yuKMAcCI6heWUkx (ERDDAP griddap convert, 25 rows) and vi3Kq7WqnfH2mcMaV (health check, passed). Earlier runs are listed in `cost_runs.json`.
 
 ## Open questions
 
