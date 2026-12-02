@@ -1,0 +1,24 @@
+{
+    "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+    "actorSpecification": 1,
+    "name": "netcdf-inspector-converter",
+    "title": "NetCDF to CSV Converter & Inspector (Parquet, JSON, OPeNDAP)",
+    "description": "NetCDF to CSV, Parquet or JSON. Inspect NetCDF3, NetCDF4 (HDF5-based) and OPeNDAP datasets, then convert a subset by bbox, time, depth and stride. Decodes CF time, calendars and fill values. For sea surface temperature, climate model output and ocean model data.",
+    "version": "0.1",
+    "buildTag": "latest",
+    "meta": {
+        "generatedBy": "Devin (Cognition AI)"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json",
+        "keyValueStore": "./key_value_store_schema.json"
+    },
+    "readme": "../README.md",
+    "dockerfile": "../Dockerfile",
+    "minMemoryMbytes": 512,
+    "maxMemoryMbytes": 8192,
+    "defaultMemoryMbytes": 1024,
+    "usesStandbyMode": false
+}

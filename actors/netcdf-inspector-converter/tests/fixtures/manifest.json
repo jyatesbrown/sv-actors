@@ -1,0 +1,147 @@
+[
+ {
+  "id": "oisst",
+  "path": "oisst.nc",
+  "tags": [
+   "cf-gridded-sst",
+   "packed-int16",
+   "lon-0-360"
+  ],
+  "source_url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc",
+  "description": "NOAA OISST v2.1 daily, 2024-01-01. NetCDF4, time x zlev x lat x lon, int16 sst scale 0.01 fill -999, lon 0..360."
+ },
+ {
+  "id": "ncep_slp",
+  "path": "ncep_slp_mon_mean_1948-01_02.nc",
+  "tags": [
+   "lon-0-360",
+   "descending-lat",
+   "netcdf3-64bit"
+  ],
+  "source_url": "https://psl.noaa.gov/thredds/dodsC/Datasets/ncep.reanalysis/Monthlies/surface/slp.mon.mean.nc",
+  "description": "First two time steps of NCEP/NCAR Reanalysis 1 monthly SLP, saved via OPeNDAP as NetCDF3 64-bit offset. Latitude 90..-90, lon 0..357.5."
+ },
+ {
+  "id": "netcdf3_classic",
+  "path": "netcdf3_classic.nc",
+  "tags": [
+   "netcdf3-classic",
+   "generated",
+   "packed-int16",
+   "unlimited-dim"
+  ],
+  "source_url": "scripts/make_netcdf3_classic.py",
+  "description": "Generated with netCDF4-python, format NETCDF3_CLASSIC. time (unlimited, 2) x lat (3, descending) x lon (4, 0..270). tas int16 scale 0.01 offset 273.15 fill -32767 (one cell missing); pr float32 fill 1e20."
+ },
+ {
+  "id": "hycom",
+  "remote": true,
+  "opendap": true,
+  "tags": [
+   "4d-ocean-model",
+   "opendap",
+   "packed-int16",
+   "oversized"
+  ],
+  "source_url": "https://tds.hycom.org/thredds/dodsC/GLBy0.08/expt_93.0",
+  "description": "HYCOM GLBy0.08 expt_93.0, time x depth x lat x lon, int16 water_temp scale 0.001 offset 20 fill -30000."
+ },
+ {
+  "id": "a1b_360day",
+  "path": "A1B-99999a-river-sep-2070-2099.nc",
+  "tags": [
+   "360_day",
+   "netcdf3"
+  ],
+  "source_url": "https://raw.githubusercontent.com/SciTools/iris-test-data/master/test_data/NetCDF/label_and_climate/A1B-99999a-river-sep-2070-2099.nc",
+  "description": "Met Office river-region climate projection, calendar 360_day, no lat/lon grid."
+ },
+ {
+  "id": "ref_360day",
+  "path": "ref_test_360_day_1900.nc",
+  "tags": [
+   "360_day",
+   "netcdf4"
+  ],
+  "source_url": "https://raw.githubusercontent.com/Unidata/netcdf-c/main/ncdump/ref_test_360_day_1900.nc",
+  "description": "netcdf-c test file: one time value in a 360_day calendar."
+ },
+ {
+  "id": "groups",
+  "path": "ref_groups.h5",
+  "tags": [
+   "netcdf4-groups"
+  ],
+  "source_url": "https://raw.githubusercontent.com/Unidata/netcdf-c/main/nczarr_test/ref_groups.h5",
+  "description": "netcdf-c test file with nested groups MyGroup, Group_A, Group_B."
+ },
+ {
+  "id": "argo",
+  "path": "argo_D6902746_001.nc",
+  "tags": [
+   "argo",
+   "dsg",
+   "trajectoryProfile",
+   "netcdf3"
+  ],
+  "source_url": "https://data-argo.ifremer.fr/dac/coriolis/6902746/profiles/D6902746_001.nc",
+  "description": "Argo delayed-mode profile file, N_PROF x N_LEVELS, featureType trajectoryProfile."
+ },
+ {
+  "id": "gold_noncf",
+  "path": "test_gold.nc",
+  "tags": [
+   "messy-non-cf"
+  ],
+  "source_url": "https://raw.githubusercontent.com/Unidata/netcdf4-python/master/test/test_gold.nc",
+  "description": "NASA GOLD L1C sample from the netcdf4-python test suite: no CF coordinates, few units."
+ },
+ {
+  "id": "crm032",
+  "path": "CRM032_test1.nc",
+  "tags": [
+   "messy-non-cf",
+   "default-fill"
+  ],
+  "source_url": "https://raw.githubusercontent.com/Unidata/netcdf4-python/master/test/CRM032_test1.nc",
+  "description": "ARPEGE output from the netcdf4-python test suite; coordinates hold netCDF default fill values."
+ },
+ {
+  "id": "bad_units",
+  "path": "units.nc",
+  "tags": [
+   "messy-non-cf",
+   "invalid-units"
+  ],
+  "source_url": "https://raw.githubusercontent.com/SciTools/iris-test-data/master/test_data/NetCDF/testing/units.nc",
+  "description": "Iris test file with invalid units ('wibble') on time."
+ },
+ {
+  "id": "truncated",
+  "path": "truncated_oisst.nc",
+  "tags": [
+   "non-netcdf",
+   "truncated"
+  ],
+  "source_url": "local:first 4096 bytes of oisst.nc",
+  "description": "A truncated download: valid HDF5 signature, incomplete file."
+ },
+ {
+  "id": "html",
+  "path": "not_netcdf.html",
+  "tags": [
+   "non-netcdf"
+  ],
+  "source_url": "local:generated",
+  "description": "A small HTML page, as returned by a landing-page URL."
+ },
+ {
+  "id": "bad_url",
+  "remote": true,
+  "tags": [
+   "bad-url"
+  ],
+  "source_url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/does-not-exist.nc",
+  "description": "A 404 URL."
+ }
+]

@@ -1,0 +1,104 @@
+{
+    "title": "NetCDF Inspector & Converter input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "mode": {
+            "title": "Mode",
+            "type": "string",
+            "description": "inspect: describe the file (variables, dimensions, units, coordinate ranges, time and calendar, CF hints) and return a ready-to-run convert input. convert: extract a subset to a table.",
+            "editor": "select",
+            "enum": ["inspect", "convert"],
+            "enumTitles": ["Inspect (describe the file)", "Convert (extract a subset)"],
+            "default": "inspect"
+        },
+        "fileUrl": {
+            "title": "File or OPeNDAP URL",
+            "type": "string",
+            "description": "HTTP(S) URL of a NetCDF3 or NetCDF4 file, or an OPeNDAP dataset URL (for example a THREDDS dodsC link). OPeNDAP subsets are requested from the server, so only the selected data is transferred. Leave empty when you upload a file.",
+            "editor": "textfield",
+            "prefill": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc"
+        },
+        "file": {
+            "title": "Upload a file",
+            "type": "string",
+            "description": "Upload a NetCDF file instead of giving a URL (maximum 2 GB). Use either fileUrl or file, not both.",
+            "editor": "fileupload"
+        },
+        "variables": {
+            "title": "Variables",
+            "type": "array",
+            "description": "Variables to convert, by name (use /group/name for NetCDF4 groups). Default: all data variables (coordinate variables are added as columns automatically).",
+            "editor": "stringList",
+            "sectionCaption": "Subset (convert mode)"
+        },
+        "bbox": {
+            "title": "Bounding box",
+            "type": "array",
+            "description": "[minLon, minLat, maxLon, maxLat] in degrees, longitudes -180..180. Works with 0..360 files, descending latitude and boxes crossing the antimeridian (minLon greater than maxLon, for example [170, -10, -170, 10]).",
+            "editor": "json"
+        },
+        "timeRange": {
+            "title": "Time range",
+            "type": "array",
+            "description": "[start, end] as ISO 8601 dates or date-times, UTC. Either end may be null. Supports CF calendars including noleap and 360_day.",
+            "editor": "json"
+        },
+        "verticalRange": {
+            "title": "Vertical range",
+            "type": "array",
+            "description": "[min, max] in the file's own vertical units (for example metres of depth or dbar of pressure), as shown by inspect.",
+            "editor": "json"
+        },
+        "stride": {
+            "title": "Stride",
+            "type": "object",
+            "description": "Keep every Nth index per dimension, for example {\"lat\": 4, \"lon\": 4} or {\"time\": 24}. Dimension names or the aliases lat, lon, time and depth.",
+            "editor": "json"
+        },
+        "layout": {
+            "title": "Layout",
+            "type": "string",
+            "description": "long: one row per value with variable, value and units columns. wide: one column per variable (variables must share dimensions).",
+            "editor": "select",
+            "enum": ["long", "wide"],
+            "default": "long",
+            "sectionCaption": "Output"
+        },
+        "outputFormat": {
+            "title": "Output format",
+            "type": "string",
+            "description": "Format of the result file. CSV column names carry units (sst_degC); Parquet stores units in field metadata.",
+            "editor": "select",
+            "enum": ["csv", "parquet", "json", "ndjson"],
+            "default": "csv"
+        },
+        "gzip": {
+            "title": "Gzip the result file",
+            "type": "boolean",
+            "description": "Compress a CSV, JSON or NDJSON result file with gzip (output.csv.gz). Off by default: plain CSV opens directly in spreadsheets. Ignored for Parquet, which is already compressed.",
+            "default": false
+        },
+        "includeStats": {
+            "title": "Include statistics",
+            "type": "boolean",
+            "description": "Add count, missing, min, max and mean per variable for the subset.",
+            "default": false
+        },
+        "dropMissing": {
+            "title": "Drop missing values",
+            "type": "boolean",
+            "description": "Skip rows whose values are all missing (fill values, land cells). Off by default so the grid stays complete.",
+            "default": false
+        },
+        "maxRows": {
+            "title": "Maximum rows",
+            "type": "integer",
+            "description": "Stop with OUTPUT_TOO_LARGE (and a narrower suggested input) before extracting if the subset would exceed this many rows. Hard limit 5,000,000.",
+            "minimum": 1,
+            "maximum": 5000000,
+            "default": 1000000
+        }
+    },
+    "required": []
+}

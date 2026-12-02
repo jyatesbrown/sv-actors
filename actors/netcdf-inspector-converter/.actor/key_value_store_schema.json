@@ -1,0 +1,17 @@
+{
+    "actorKeyValueStoreSchemaVersion": 1,
+    "title": "NetCDF Inspector & Converter key-value store",
+    "description": "OUTPUT holds the inspect report or the convert summary; output.* holds the converted result file.",
+    "collections": {
+        "summary": {
+            "title": "Inspect report or convert summary",
+            "description": "JSON inspect report (mode inspect), convert summary (mode convert) or a structured error.",
+            "key": "OUTPUT"
+        },
+        "resultFile": {
+            "title": "Converted result file",
+            "description": "The converted table in the requested format: output.csv, output.parquet, output.json or output.ndjson, with .gz added when gzip is on (output.csv.gz).",
+            "keyPrefix": "output."
+        }
+    }
+}

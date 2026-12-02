@@ -1,0 +1,21 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "NetCDF Inspector & Converter output",
+    "properties": {
+        "summary": {
+            "type": "string",
+            "title": "Inspect report or convert summary",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+        },
+        "results": {
+            "type": "string",
+            "title": "Dataset (inspect report, rows of small conversions, or a link to the result file)",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        },
+        "files": {
+            "type": "string",
+            "title": "Result files",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+        }
+    }
+}
