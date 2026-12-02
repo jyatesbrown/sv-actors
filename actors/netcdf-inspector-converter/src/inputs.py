@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from sv_core.errors import INVALID_INPUT, ActorError
@@ -51,7 +51,7 @@ def parse_iso(text: str) -> datetime:
     if s.endswith("Z"):
         s = s[:-1] + "+00:00"
     try:
-        return datetime.fromisoformat(s)
+        dt = datetime.fromisoformat(s)
     except ValueError as exc:
         # 360_day calendars have 30 February; parse fields manually and let the calendar validate.
         m = re.match(r"^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2})(?::(\d{2})(?::(\d{2}))?)?)?", s)
@@ -61,6 +61,8 @@ def parse_iso(text: str) -> datetime:
         if not (1 <= mo <= 12 and 1 <= d <= 31):
             raise bad(f"{text!r} is not a valid date.", "Use a value like 2024-01-31T12:00:00Z.") from exc
         return _LooseDate(y, mo, d, h, mi, se)
+    # Naive UTC throughout, so date-only and offset-qualified bounds compare.
+    return dt.astimezone(UTC).replace(tzinfo=None) if dt.tzinfo is not None else dt
 
 
 class _LooseDate(datetime):

@@ -44,3 +44,10 @@ def test_ranges_accept_strings_and_objects():
     assert r.time_range[0].startswith("2020-01-01")
     assert r.vertical_range == (0.0, 100.0)
     assert r.bbox == (170.0, -10.0, -170.0, 10.0)
+
+
+def test_time_range_mixes_date_and_utc_timestamp():
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "timeRange": ["2024-01-01", "2024-01-31T23:59:59Z"]})
+    assert req.time_range == ("2024-01-01", "2024-01-31T23:59:59Z")
+    with pytest.raises(ActorError):
+        parse_input({"fileUrl": "https://e.org/x.nc", "timeRange": ["2024-02-01T00:00:00+02:00", "2024-01-31"]})
