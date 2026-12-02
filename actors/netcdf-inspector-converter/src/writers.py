@@ -14,6 +14,7 @@ CONTENT_TYPES = {
     "json": "application/json; charset=utf-8",
     "ndjson": "application/x-ndjson; charset=utf-8",
 }
+JSON_SLICE_ROWS = 20_000
 
 
 class TableWriter:
@@ -42,11 +43,14 @@ class TableWriter:
             self._writer.write_table(table)
         else:
             sep = ",\n" if self.fmt == "json" else "\n"
-            parts = [json.dumps(r, ensure_ascii=False, allow_nan=False, default=str) for r in table.to_pylist()]
-            if self.fmt == "json":
-                self._fh.write(("\n" if self.rows == 0 else ",\n") + sep.join(parts))
-            else:
-                self._fh.write(sep.join(parts) + "\n")
+            # Serialise in slices so a 2M-row block never exists as Python dicts all at once.
+            for start in range(0, table.num_rows, JSON_SLICE_ROWS):
+                rows = table.slice(start, JSON_SLICE_ROWS).to_pylist()
+                parts = [json.dumps(r, ensure_ascii=False, allow_nan=False, default=str) for r in rows]
+                if self.fmt == "json":
+                    self._fh.write(("\n" if self.rows == 0 and start == 0 else ",\n") + sep.join(parts))
+                else:
+                    self._fh.write(sep.join(parts) + "\n")
         self.rows += table.num_rows
 
     def close(self) -> None:
