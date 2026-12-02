@@ -70,3 +70,14 @@ def test_messy_files_report_hints(open_fx):
 def test_global_attributes_capped(open_fx):
     r = run(open_fx, "oisst")
     assert all(len(str(v)) <= 500 for v in r["globalAttributes"].values())
+
+
+def test_netcdf3_classic(open_fx):
+    r = run(open_fx, "netcdf3_classic")
+    assert (r["format"]["name"], r["format"]["version"]) == ("NetCDF3", "classic")
+    tas = var(r, "tas")
+    assert tas["dtype"] == "int16" and tas["scaleFactor"] == 0.01 and tas["fillValue"] == -32767
+    c = r["coordinates"]
+    assert c["time"]["start"] == "2000-01-01T00:00:00Z" and c["time"]["end"] == "2000-01-02T12:00:00Z"
+    assert c["latitude"]["min"] == -10 and c["latitude"]["max"] == 10
+    assert set(r["dataVariables"]) == {"tas", "pr"}

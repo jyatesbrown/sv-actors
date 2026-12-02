@@ -22,6 +22,18 @@
   "description": "First two time steps of NCEP/NCAR Reanalysis 1 monthly SLP, saved via OPeNDAP as NetCDF3 64-bit offset. Latitude 90..-90, lon 0..357.5."
  },
  {
+  "id": "netcdf3_classic",
+  "path": "netcdf3_classic.nc",
+  "tags": [
+   "netcdf3-classic",
+   "generated",
+   "packed-int16",
+   "unlimited-dim"
+  ],
+  "source_url": "scripts/make_netcdf3_classic.py",
+  "description": "Generated with netCDF4-python, format NETCDF3_CLASSIC. time (unlimited, 2) x lat (3, descending) x lon (4, 0..270). tas int16 scale 0.01 offset 273.15 fill -32767 (one cell missing); pr float32 fill 1e20."
+ },
+ {
   "id": "hycom",
   "remote": true,
   "opendap": true,
