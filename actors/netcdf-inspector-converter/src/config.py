@@ -19,6 +19,7 @@ MAX_ATTR_CHARS = 500
 MAX_GLOBAL_ATTRS = 100
 
 EVENT_INSPECT = "file-inspected"
+EVENT_CONVERTED = "file-converted"
 EVENT_ROWS = "rows-converted"
 EVENT_STATS = "stats-computed"
 ROWS_PER_UNIT = 1000

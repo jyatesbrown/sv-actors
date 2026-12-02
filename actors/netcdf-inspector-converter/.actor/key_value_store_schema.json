@@ -10,7 +10,7 @@
         },
         "resultFile": {
             "title": "Converted result file",
-            "description": "The converted table in the requested format: output.csv, output.parquet, output.json or output.ndjson.",
+            "description": "The converted table in the requested format: output.csv, output.parquet, output.json or output.ndjson, with .gz added when gzip is on (output.csv.gz).",
             "keyPrefix": "output."
         }
     }

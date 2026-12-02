@@ -90,6 +90,7 @@ class Request:
     stride: dict[str, int] = field(default_factory=dict)
     layout: str = "long"
     output_format: str = "csv"
+    gzip: bool = False
     include_stats: bool = False
     max_rows: int = DEFAULT_MAX_ROWS
     drop_missing: bool = False
@@ -192,6 +193,7 @@ def parse_input(raw: dict[str, Any] | None) -> Request:
             f"outputFormat must be one of {', '.join(FORMATS)}.", "Set outputFormat to csv, parquet, json or ndjson."
         )
     req.output_format = fmt
+    req.gzip = bool(raw.get("gzip", False))
     req.include_stats = bool(raw.get("includeStats", False))
     req.drop_missing = bool(raw.get("dropMissing", False))
 

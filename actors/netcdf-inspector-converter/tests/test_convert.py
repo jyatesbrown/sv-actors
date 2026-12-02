@@ -286,3 +286,38 @@ def test_argo_keeps_adjusted_and_qc(open_fx, tmp_path):
     rows = rows_csv(out)
     assert {r["variable"] for r in rows} == {"TEMP", "TEMP_ADJUSTED"} and "qc" in res.columns
     assert all(r["qc"] for r in rows if r["value"])
+
+
+def test_netcdf3_classic_convert(open_fx, tmp_path):
+    res, out = run(open_fx, tmp_path, "netcdf3_classic", variables=["tas"], bbox=[80, -5, 180, 15])
+    rows = rows_csv(out)
+    assert res.rows == len(rows) == 8  # 2 times x 2 lats (10, 0) x 2 lons (90, 180)
+    first = rows[0]
+    assert (first["time"], first["latitude"], first["longitude"]) == ("2000-01-01T00:00:00Z", "10", "90")
+    assert float(first["value"]) == pytest.approx(274.15)
+    assert first["units"] == "K"
+    res, out = run(open_fx, tmp_path, "netcdf3_classic", variables=["tas"], timeRange=["2000-01-02", None])
+    vals = [r["value"] for r in rows_csv(out)]
+    assert len(vals) == 12 and vals.count("") == 1
+
+
+@pytest.mark.parametrize("fmt", ["csv", "json", "ndjson"])
+def test_gzip_output(open_fx, tmp_path, fmt):
+    import gzip
+
+    plain_res, plain = run(open_fx, tmp_path, "netcdf3_classic", fmt)
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "outputFormat": fmt, "gzip": True})
+    out = tmp_path / f"o.{fmt}.gz"
+    res = convert(open_fx("netcdf3_classic"), req, Deadline(300), str(out))
+    assert out.read_bytes()[:2] == b"\x1f\x8b"
+    text = gzip.decompress(out.read_bytes()).decode()
+    assert text == plain.read_text() and res.rows == plain_res.rows == 48
+    if fmt == "json":
+        assert len(json.loads(text)) == 48
+
+
+def test_gzip_ignored_for_parquet(open_fx, tmp_path):
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "outputFormat": "parquet", "gzip": True})
+    res = convert(open_fx("netcdf3_classic"), req, Deadline(300), str(tmp_path / "o.parquet"))
+    assert pq.read_table(tmp_path / "o.parquet").num_rows == 48
+    assert any("gzip was not applied" in n for n in res.notes)

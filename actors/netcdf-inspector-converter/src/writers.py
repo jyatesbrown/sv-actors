@@ -1,7 +1,9 @@
-"""Streaming table writers (CSV, Parquet, JSON, NDJSON) built on pyarrow, one block at a time."""
+"""Streaming table writers (CSV, Parquet, JSON, NDJSON; optional gzip) built on pyarrow, one block at a time."""
 
 from __future__ import annotations
 
+import gzip as gz
+import io
 import json
 import re
 
@@ -16,6 +18,8 @@ CONTENT_TYPES = {
     "json": "application/json; charset=utf-8",
     "ndjson": "application/x-ndjson; charset=utf-8",
 }
+GZIP_CONTENT_TYPE = "application/gzip"
+GZIP_FORMATS = ("csv", "json", "ndjson")
 JSON_SLICE_ROWS = 20_000
 # Text starting with these characters is run as a formula by spreadsheet programs.
 _FORMULA_START = r"^([=+\-@\t\r])"
@@ -36,9 +40,10 @@ def _defuse_csv(table: pa.Table) -> pa.Table:
 
 
 class TableWriter:
-    def __init__(self, path: str, fmt: str, schema: pa.Schema) -> None:
+    def __init__(self, path: str, fmt: str, schema: pa.Schema, gzip: bool = False) -> None:
         self.path = path
         self.fmt = fmt
+        gzip = gzip and fmt in GZIP_FORMATS
         self.schema = schema
         self.rows = 0
         self._fh = None
@@ -46,12 +51,15 @@ class TableWriter:
         if fmt == "parquet":
             self._writer = pq.ParquetWriter(path, schema, compression="zstd")
         elif fmt == "csv":
-            self._fh = open(path, "wb")
+            self._fh = pa.CompressedOutputStream(path, "gzip") if gzip else open(path, "wb")
             self._csv_schema = pa.schema([f.with_name(_defuse(f.name)) for f in schema], metadata=schema.metadata)
             opts = pacsv.WriteOptions(quoting_style="needed")
             self._writer = pacsv.CSVWriter(self._fh, self._csv_schema, write_options=opts)
         else:
-            self._fh = open(path, "w", encoding="utf-8")
+            if gzip:
+                self._fh = io.TextIOWrapper(gz.open(path, "wb", compresslevel=6), encoding="utf-8")
+            else:
+                self._fh = open(path, "w", encoding="utf-8")
             if fmt == "json":
                 self._fh.write("[")
 

@@ -12,6 +12,7 @@
             "fix": {"type": "string", "description": "What to change in the input."},
             "fileUrl": {"type": "string", "description": "Result file in the key-value store (result-file records)."},
             "rowCount": {"type": "integer", "description": "Rows written to the result file."},
+            "gzip": {"type": "boolean", "description": "True when the result file is gzip-compressed (key ends in .gz)."},
             "suggestedConvertInput": {"type": ["object", "null"], "description": "Inspect only: a convert input that stays under the default row limit."}
         }
     },

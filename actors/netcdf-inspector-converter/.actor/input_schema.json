@@ -73,6 +73,12 @@
             "enum": ["csv", "parquet", "json", "ndjson"],
             "default": "csv"
         },
+        "gzip": {
+            "title": "Gzip the result file",
+            "type": "boolean",
+            "description": "Compress a CSV, JSON or NDJSON result file with gzip (output.csv.gz). Off by default: plain CSV opens directly in spreadsheets. Ignored for Parquet, which is already compressed.",
+            "default": false
+        },
         "includeStats": {
             "title": "Include statistics",
             "type": "boolean",

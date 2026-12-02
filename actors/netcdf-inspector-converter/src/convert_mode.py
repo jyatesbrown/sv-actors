@@ -401,11 +401,13 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
             if u:
                 units_map[n] = u
     schema = pa.schema(fields, metadata={"source": "netcdf-inspector-converter", "layout": req.layout})
-    writer = TableWriter(out_path, req.output_format, schema)
+    writer = TableWriter(out_path, req.output_format, schema, gzip=req.gzip)
     stats: dict[str, Stats] = {}
     buffer: list[dict] | None = []
     small = HARD_LIMITS.small_result_rows
     notes = [n for p, _ in plans for n in p.notes]
+    if req.gzip and req.output_format == "parquet":
+        notes.append("gzip was not applied: Parquet files are already compressed (zstd).")
     if any(not p.estimate_exact for p, _ in plans) or req.drop_missing:
         notes.append("estimatedRows is an upper bound.")
 

@@ -14,12 +14,12 @@ from sv_core.errors import ActorError, internal_error
 from sv_core.limits import Deadline
 from sv_core.logging import log_event
 
-from .config import EVENT_INSPECT, EVENT_ROWS, EVENT_STATS, HARD_LIMITS, ROWS_PER_UNIT
+from .config import EVENT_CONVERTED, EVENT_INSPECT, EVENT_ROWS, EVENT_STATS, HARD_LIMITS, ROWS_PER_UNIT
 from .convert_mode import convert
 from .inputs import parse_input
 from .inspect_mode import inspect
 from .source import resolve
-from .writers import CONTENT_TYPES
+from .writers import CONTENT_TYPES, GZIP_CONTENT_TYPE, GZIP_FORMATS
 
 
 def run_deadline() -> Deadline:
@@ -83,15 +83,18 @@ async def process(raw: dict, ledger: Ledger) -> dict:
             ledger.add(EVENT_INSPECT)
             return report
         out_dir = tempfile.mkdtemp(prefix="out-")
-        key = f"output.{req.output_format}"
+        gzipped = req.gzip and req.output_format in GZIP_FORMATS
+        key = f"output.{req.output_format}" + (".gz" if gzipped else "")
         result = await asyncio.to_thread(convert, resolved.source, req, deadline, os.path.join(out_dir, key))
-        file_url = await store_file(key, result.path, CONTENT_TYPES[req.output_format])
+        content_type = GZIP_CONTENT_TYPE if gzipped else CONTENT_TYPES[req.output_format]
+        file_url = await store_file(key, result.path, content_type)
         summary = {
             "type": "convert",
             "source": resolved.info["source"],
             "variables": result.variables,
             "layout": req.layout,
             "outputFormat": req.output_format,
+            "gzip": gzipped,
             "rowCount": result.rows,
             "estimatedRows": result.estimated_rows,
             "columns": result.columns,
@@ -119,6 +122,7 @@ async def process(raw: dict, ledger: Ledger) -> dict:
                             "columns",
                             "units",
                             "outputFormat",
+                            "gzip",
                             "layout",
                             "variables",
                             "notes",
@@ -127,6 +131,7 @@ async def process(raw: dict, ledger: Ledger) -> dict:
                 }
             )
         await Actor.set_value("OUTPUT", summary)
+        ledger.add(EVENT_CONVERTED)
         ledger.add(EVENT_ROWS, units(result.rows, ROWS_PER_UNIT))
         if req.include_stats:
             ledger.add(EVENT_STATS)
