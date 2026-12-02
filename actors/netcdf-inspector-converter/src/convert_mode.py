@@ -324,10 +324,20 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
             "Ragged-array conversion is planned for v2. mode=inspect still describes the file.",
         )
     refs = _pick_variables(src, req)
+    chosen = {(r.group, r.name) for r in refs}
+    # Quality-flag variables are written on the grid of the value they flag, not on their own coordinates.
+    flag_of: dict[tuple[str, str], str] = {}
+    for r in refs:
+        qc = qc_companion(src.groups[r.group], r.name)
+        if qc and (r.group, qc) in chosen and (r.group, r.name) not in flag_of:
+            flag_of.setdefault((r.group, qc), r.name)
     groups: dict[tuple, list[VarRef]] = {}
     for r in refs:
         # Same dimensions are not enough: each plan uses one set of coordinates for all its variables.
-        groups.setdefault((r.group, grid_key(src.groups[r.group], r.name)), []).append(r)
+        base = r.name
+        while (r.group, base) in flag_of:
+            base = flag_of[(r.group, base)]
+        groups.setdefault((r.group, grid_key(src.groups[r.group], base)), []).append(r)
     if req.layout == "wide" and len(groups) > 1:
         raise ActorError(
             INCOMPATIBLE_DIMENSIONS,
@@ -340,7 +350,8 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
     skipped: list[str] = []
     for (group, _grid), members in groups.items():
         try:
-            plan = plan_for(src.groups[group], group, [m.name for m in members], req)
+            names = sorted((m.name for m in members), key=lambda n: (group, n) in flag_of)
+            plan = plan_for(src.groups[group], group, names, req)
         except ActorError as exc:
             # In long layout a grid outside the filters is skipped; the run fails only if every grid is empty.
             if exc.code != EMPTY_SELECTION or len(groups) == 1:
@@ -462,7 +473,10 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
                         rk = keep
                         if req.drop_missing:
                             anyv = np.zeros(n, dtype=bool)
-                            for v in values.values():
+                            for m in members:
+                                if (m.group, m.name) in flag_of:
+                                    continue  # a flag alone does not make a row worth keeping
+                                v = values[m.path]
                                 anyv |= np.isfinite(v) if v.dtype != object else np.array([x is not None for x in v])
                             rk = keep & anyv
                         table = _table(schema, union, cols, coord_arrays, rk, out_name)

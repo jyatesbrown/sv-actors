@@ -420,3 +420,35 @@ def test_selected_aux_coordinate_does_not_merge_grids(tmp_path):
         assert {r["p"] for r in rows if r["variable"] == "a"} == {"10", "20"}
         assert {r["p"] for r in rows if r["variable"] == "b"} == {""}
     src.close()
+
+
+def test_flag_uses_grid_of_flagged_value_and_not_drop_missing(tmp_path):
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "f.nc"
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("n", 3)
+        nc.createVariable("station", "f8", ("n",))[:] = [7, 8, 9]
+        t = nc.createVariable("TEMP", "f8", ("n",), fill_value=-999.0)
+        t.coordinates = "station"
+        t[:] = [1.0, -999.0, 3.0]
+        q = nc.createVariable("TEMP_QC", "S1", ("n",))
+        q[:] = np.array([b"1", b"9", b"1"])
+    src = NetCDFAdapter().open(str(path))
+    for order in (["TEMP"], ["TEMP_QC", "TEMP"]):
+        req = parse_input(
+            {
+                "fileUrl": "https://e.org/x.nc",
+                "mode": "convert",
+                "variables": order,
+                "layout": "wide",
+                "dropMissing": True,
+            }
+        )
+        res = convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+        rows = rows_csv(tmp_path / "o.csv")
+        assert "station" in res.columns and "TEMP_QC" in res.columns
+        assert [(r["station"], r["TEMP"], r["TEMP_QC"]) for r in rows] == [("7", "1", "1"), ("9", "3", "1")]
+    src.close()
