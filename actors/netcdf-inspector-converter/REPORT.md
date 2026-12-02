@@ -1,11 +1,11 @@
 # v1 report: NetCDF Inspector & Converter
 
-Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.12). Not published. No pricing configured. Failed/timed-out runs alert by email (Apify monitoring alert).
+Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.13). Not published. No pricing configured. Failed/timed-out runs alert by email (Apify monitoring alert).
 
 ## Tests
 
 - `core`: 31 passed.
-- Actor: 64 passed, 0 failed, 0 skipped (`pytest -rA tests`), including the live HYCOM OPeNDAP test.
+- Actor: 68 passed, 0 failed, 0 skipped (`pytest -rA tests`), including the live HYCOM OPeNDAP test.
 - `ruff check` and `ruff format --check`: clean.
 
 ## Fixtures
