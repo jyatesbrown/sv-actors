@@ -1,0 +1,87 @@
+# v1 report: NetCDF Inspector & Converter
+
+Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.8). Not published. No pricing configured.
+
+## Tests
+
+- `core`: 28 passed.
+- Actor: 44 passed, 0 failed, 0 skipped (`pytest -rA tests`), including the live HYCOM OPeNDAP test.
+- `ruff check` and `ruff format --check`: clean.
+
+## Fixtures
+
+| Fixture | Covers | Status |
+|---|---|---|
+| oisst | CF gridded SST, packed int16, 0..360 lon | pass (inspect, convert, antimeridian, stride, CSV/JSON/Parquet, oversized request) |
+| ncep_slp | 0..360 lon, descending lat, NetCDF3 64-bit | pass |
+| hycom | 4D ocean model over OPeNDAP, packed | pass (live; skips if the server is unreachable) |
+| a1b_360day, ref_360day | 360_day calendar | pass |
+| groups | NetCDF4 nested groups | pass |
+| argo | Argo profiles (DSG trajectoryProfile) | pass (converted via auxiliary coordinates) |
+| gold_noncf, crm032, bad_units | messy non-CF files | pass (CF hints reported, default fill masked) |
+| truncated, html | non-NetCDF input | pass (`NOT_NETCDF`) |
+| bad_url | 404 | pass (`HTTP_ERROR`) |
+| ragged contiguous array | `UNSUPPORTED_STRUCTURE` | pass (synthetic in test) |
+
+Not available, excluded rather than marked passed: `small_FC_167_mon_19601101.nc`, `Cloud_Top_Height.nc`,
+`ref_nctest_classic.nc` (source URLs no longer served the files).
+
+## Costs and pricing
+
+See `pricing.md` (measured cost table, proposed events and prices, margins). Raw run data: `cost_runs.json`.
+
+## Discovery
+
+`discovery_baseline.md` (blind search baseline), `discovery/listing.md` (title, descriptions, SEO, tags, site-link
+block, agent example), `discovery/server.json` (MCP Registry draft), `README.md`.
+
+## Limits and rationale
+
+| Limit | Value | Reason |
+|---|---|---|
+| Input file size | 2 GB | Fits the run disk and download time inside the timeout. |
+| Output rows | 1,000,000 default, 5,000,000 max | 4.1 M rows CSV used 585 MB of 1,024 MB; 5 M leaves headroom. |
+| Rows inline in dataset | 10,000 | Larger results go to one file; dataset writes stay cheap. |
+| Read block | 2,000,000 elements | Bounded memory per block. |
+| Auxiliary coordinates | 50,000,000 elements | Caps memory for 2D lat/lon and profile coordinates. |
+| Run timeout | 900 s, 45 s margin | Leaves time to write a structured error before the platform stops the run. |
+
+## Health check
+
+Weekly private Schedule `netcdf-inspector-weekly-health` (ID ALVeHJcZTYTECG0Q3), Mondays 06:00 UTC. It converts the
+OISST fixture stored in the private key-value store `netcdf-inspector-health` and compares with the stored golden
+result, retrying once. Verified run: x065XSun0dojMvYlG (passed). Runs started by this Schedule should be excluded
+from demand metrics (filter on run origin SCHEDULER and this input).
+
+Opening a GitHub issue on a second failure needs a `GITHUB_TOKEN` environment variable on the Actor; none is set,
+so a failure currently only fails the run (Apify can email on failed runs).
+
+## Test runs to exclude from demand metrics
+
+All runs listed in `cost_runs.json`, plus golden/health-check runs HoBKNeYzaiEhggDUh, 9oLGQGlCvAeXzrs66,
+2slA0w7v6Qh2xDzoe, K1n4c4KTeQrIPQBFV, x065XSun0dojMvYlG. All were started from the owner account.
+
+## Decisions not covered by the specification
+
+1. Large CSV outputs cost more than expected: platform bills them as external data transfer (about $0.011 per 1 M
+   rows) even when uploaded via the internal API address. Kept CSV as the default as specified.
+2. Ragged DSG arrays return `UNSUPPORTED_STRUCTURE`; multidimensional DSG (Argo) is converted.
+3. `file` upload input accepts an Apify key-value-store record or URL string.
+4. Health-check fixture and golden are read through signed key-value-store URLs, because the Actor's
+   limited-permission run token cannot open the owner's named store.
+5. Coordinate values stored at the NetCDF default fill (9.97e36) are treated as missing.
+
+## Open questions
+
+1. Approve or change the prices in `pricing.md`; charge failed runs a start fee or not.
+2. GitHub token for health-check issues (fine-grained, issues:write on `sv-actors` only), or keep email alerts.
+3. Store category: Apify has no science category.
+4. Google autocomplete / People Also Ask terms were not collected.
+
+## v2 items
+
+- GRIB2 adapter (`cfgrib`/`eccodes`); generic HDF5 adapter.
+- Ragged DSG (contiguous and indexed) conversion.
+- Zarr and NetCDF output; GeoTIFF for 2D grids.
+- Cheaper large CSV (gzip output option).
+- Polygon selection, nearest-point extraction for a list of stations.

@@ -1,0 +1,10 @@
+Metadata-Version: 2.4
+Name: sv-core
+Version: 0.1.0
+Summary: Shared helpers for Strata Vitae Labs Apify Actors: safe fetch, structured errors, billing, limits, logging, fixture testing.
+Requires-Python: >=3.11
+Requires-Dist: httpx<0.29,>=0.28
+Provides-Extra: apify
+Requires-Dist: apify<5,>=4.0; extra == "apify"
+Provides-Extra: requests
+Requires-Dist: requests<3,>=2.31; extra == "requests"

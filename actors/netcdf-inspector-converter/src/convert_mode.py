@@ -1,0 +1,432 @@
+"""Convert mode: stream a subset of one or more variables into a table, block by block."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+import pyarrow as pa
+
+from sv_core.errors import OUTPUT_TOO_LARGE, ActorError
+from sv_core.limits import Deadline
+
+from .adapters import OpenedSource
+from .config import BLOCK_ELEMENTS, HARD_LIMITS, MAX_AUX_ELEMENTS
+from .coords import LAT, LON, TIME, VERT, iso_times, time_encoding
+from .errors import INCOMPATIBLE_DIMENSIONS, UNSUPPORTED_STRUCTURE
+from .inputs import Request, bad
+from .model import VarRef, data_variables, is_numeric, mask_default_fill, ragged_variables, resolve_variables
+from .subset import Plan, lon180, plan_for
+from .units import with_units
+from .writers import TableWriter
+
+
+@dataclass
+class Col:
+    name: str
+    kind: str  # time | lat | lon | vertical | dim | aux
+    source: str | None
+    dims: tuple[str, ...]
+    units: str | None
+    pa_type: pa.DataType
+
+
+@dataclass
+class Stats:
+    count: int = 0
+    missing: int = 0
+    total: float = 0.0
+    min: float = math.inf
+    max: float = -math.inf
+
+    def update(self, v: np.ndarray) -> None:
+        ok = np.isfinite(v)
+        n = int(ok.sum())
+        self.missing += int(v.size - n)
+        if n:
+            vals = v[ok].astype("float64")
+            self.count += n
+            self.total += float(vals.sum())
+            self.min = min(self.min, float(vals.min()))
+            self.max = max(self.max, float(vals.max()))
+
+    def to_dict(self) -> dict:
+        return {
+            "count": self.count,
+            "missing": self.missing,
+            "min": self.min if self.count else None,
+            "max": self.max if self.count else None,
+            "mean": self.total / self.count if self.count else None,
+        }
+
+
+@dataclass
+class ConvertResult:
+    rows: int
+    columns: list[str]
+    units: dict[str, str]
+    path: str
+    buffer: list[dict] | None
+    stats: dict[str, dict] = field(default_factory=dict)
+    estimated_rows: int = 0
+    notes: list[str] = field(default_factory=list)
+    variables: list[str] = field(default_factory=list)
+    subset: dict[str, Any] = field(default_factory=dict)
+
+
+def _units(ds, name: str | None) -> str | None:
+    if not name:
+        return None
+    u = ds[name].attrs.get("units")
+    return str(u) if u is not None and str(u).strip() else None
+
+
+def _columns_for(ds, plan: Plan) -> list[Col]:
+    vc = plan.coords
+    cols: list[Col] = []
+    covered: set[str] = set()
+    t = vc.by_axis.get(TIME)
+    if t and t.dims and time_encoding(ds[t.name]):
+        cols.append(Col("time", "time", t.name, t.dims, "ISO 8601 UTC", pa.string()))
+        covered.add(t.name)
+    for axis, kind, cname in ((LAT, "lat", "latitude"), (LON, "lon", "longitude")):
+        ref = vc.by_axis.get(axis)
+        if ref and ref.dims:
+            units = "degrees_east" if axis == LON else "degrees_north"
+            cols.append(Col(cname, kind, ref.name, ref.dims, units, pa.float64()))
+            covered.add(ref.name)
+    z = vc.by_axis.get(VERT)
+    if z and z.dims and is_numeric(ds[z.name]):
+        cols.append(Col(z.name.rsplit("/", 1)[-1], "vertical", z.name, z.dims, _units(ds, z.name), pa.float64()))
+        covered.add(z.name)
+    for d in plan.dims:
+        if d in covered:
+            continue
+        if d in ds.variables and ds[d].dims == (d,):
+            typ = pa.float64() if is_numeric(ds[d]) else pa.string()
+            cols.append(Col(d, "dim", d, (d,), _units(ds, d), typ))
+        else:
+            cols.append(Col(d, "dim", None, (d,), None, pa.int64()))
+    for ref in vc.aux:
+        if ref.name in covered or not ref.dims:
+            continue
+        typ = pa.float64() if is_numeric(ds[ref.name]) else pa.string()
+        if ds[ref.name].size <= MAX_AUX_ELEMENTS:
+            cols.append(Col(ref.name, "aux", ref.name, ref.dims, _units(ds, ref.name), typ))
+            covered.add(ref.name)
+    return cols
+
+
+def _block_slices(combo: dict[str, slice], dims: tuple[str, ...]):
+    """Split one segment combination into blocks of at most BLOCK_ELEMENTS elements."""
+    lens = [len(range(combo[d].start, combo[d].stop, combo[d].step)) for d in dims]
+    if not dims:
+        yield {}
+        return
+    chunk = list(lens)
+    budget = BLOCK_ELEMENTS
+    for i in range(len(dims) - 1, -1, -1):
+        if lens[i] <= budget:
+            budget //= max(1, lens[i])
+            budget = max(budget, 1)
+        else:
+            chunk[i] = max(1, budget)
+            for j in range(i):
+                chunk[j] = 1
+            break
+    ranges = []
+    for d, n, c in zip(dims, lens, chunk, strict=True):
+        s = combo[d]
+        r = range(s.start, s.stop, s.step)
+        ranges.append([slice(r[k], r[min(k + c, n) - 1] + 1, s.step) for k in range(0, n, c)])
+    from itertools import product
+
+    for parts in product(*ranges):
+        yield dict(zip(dims, parts, strict=True))
+
+
+def _bcast(arr: np.ndarray, cdims: tuple[str, ...], dims: tuple[str, ...], shape: tuple[int, ...]) -> np.ndarray:
+    order = sorted(range(len(cdims)), key=lambda i: dims.index(cdims[i]))
+    arr = np.transpose(arr, order) if len(cdims) > 1 else arr
+    sorted_dims = [cdims[i] for i in order]
+    view_shape = [shape[k] if d in sorted_dims else 1 for k, d in enumerate(dims)]
+    return np.broadcast_to(arr.reshape(view_shape), shape).ravel()
+
+
+class _CoordCache:
+    def __init__(self, ds) -> None:
+        self.ds = ds
+        self._full: dict[str, np.ndarray] = {}
+
+    def full(self, name: str, kind: str) -> np.ndarray:
+        key = f"{kind}:{name}"
+        if key not in self._full:
+            var = self.ds[name]
+            vals = np.asarray(var.values)
+            if vals.dtype == np.float32:
+                vals = f32_to_f64(vals)
+            if kind == "time":
+                vals = iso_times(mask_default_fill(vals), time_encoding(var))
+            elif kind == "lon":
+                vals = lon180(mask_default_fill(vals))
+            elif kind in ("lat", "vertical") or (np.issubdtype(vals.dtype, np.number) and kind != "dim"):
+                vals = mask_default_fill(vals)
+            elif not np.issubdtype(vals.dtype, np.number):
+                vals = np.array([_text(x) for x in vals.ravel()], dtype=object).reshape(vals.shape)
+            self._full[key] = vals
+        return self._full[key]
+
+
+def _text(x) -> str | None:
+    if isinstance(x, bytes):
+        x = x.decode("utf-8", "replace")
+    s = str(x).strip()
+    return s or None
+
+
+def f32_to_f64(v: np.ndarray) -> np.ndarray:
+    """float32 -> float64 rounded to 7 significant digits (float32 precision): 28.94, not 28.939998626708984."""
+    if v.dtype != np.float32:
+        return v
+    out = v.astype("float64")
+    finite = np.isfinite(out) & (out != 0)
+    if finite.any():
+        exp = np.zeros(out.shape, dtype="int64")
+        exp[finite] = np.floor(np.log10(np.abs(out[finite]))).astype("int64")
+        for e in np.unique(exp[finite]):
+            m = finite & (exp == e)
+            out[m] = np.round(out[m], int(6 - e))
+    return out
+
+
+def _data_block(var, sl: dict[str, slice]) -> np.ndarray:
+    raw = np.asarray(var.isel({d: sl[d] for d in var.dims}).values)
+    if np.issubdtype(raw.dtype, np.integer) or np.issubdtype(raw.dtype, np.bool_):
+        if "_FillValue" in var.encoding or "missing_value" in var.encoding:
+            return raw.astype("float64")
+        return mask_default_fill(raw)
+    if np.issubdtype(raw.dtype, np.floating):
+        if "_FillValue" not in var.encoding and "missing_value" not in var.encoding:
+            raw = np.where(np.abs(raw) >= 9.9e36, np.nan, raw)
+        return f32_to_f64(raw)
+    return np.array([_text(x) for x in raw.ravel()], dtype=object).reshape(raw.shape)
+
+
+def _pick_variables(src: OpenedSource, req: Request) -> list[VarRef]:
+    if req.variables:
+        refs = resolve_variables(src, req.variables)
+    else:
+        refs = data_variables(src)
+        if not refs:
+            raise bad("The file has no data variables to convert.", "Name variables explicitly; see mode=inspect.")
+    for r in refs:
+        var = src.groups[r.group][r.name]
+        if var.ndim == 0:
+            raise bad(f"{r.path} is a scalar.", "Choose variables with at least one dimension.")
+        if req.layout == "long" and not is_numeric(var):
+            raise bad(
+                f"{r.path} is a text variable; long layout needs numeric values.", "Use layout=wide for text variables."
+            )
+    return refs
+
+
+def _suggest(req: Request, plan_rows: list[tuple[Plan, int]], limit: int) -> dict:
+    total = sum(r for _, r in plan_rows)
+    plan = max(plan_rows, key=lambda x: x[1])[0]
+    factor = total / max(1, limit)
+    s: dict[str, Any] = {"mode": "convert"}
+    vc = plan.coords
+    t = vc.by_axis.get(TIME)
+    stride = dict(req.stride)
+    if t and t.is_dim_coord and len(plan.indices[t.name]) > 1 and len(plan.indices[t.name]) >= factor:
+        keep = max(1, int(len(plan.indices[t.name]) / factor))
+        s["hint"] = f"Keep about {keep} of {len(plan.indices[t.name])} time steps with a shorter timeRange."
+    big = [d for d in plan.dims if len(plan.indices[d]) > 1 and not (t and d == t.name)]
+    big = sorted(big, key=lambda d: -len(plan.indices[d]))[:2]
+    if big:
+        f = math.ceil(factor ** (1 / len(big))) if not s.get("hint") else 1
+        if f > 1:
+            for d in big:
+                stride[d] = stride.get(d, 1) * f
+            s["stride"] = stride
+    if not s.get("hint") and not s.get("stride"):
+        s["hint"] = "Request fewer variables or a smaller bbox."
+    return s
+
+
+def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) -> ConvertResult:
+    ragged = ragged_variables(src)
+    if ragged:
+        raise ActorError(
+            UNSUPPORTED_STRUCTURE,
+            "This file stores discrete sampling geometry features as ragged arrays (" + ", ".join(ragged[:3]) + ").",
+            "Ragged-array conversion is planned for v2. mode=inspect still describes the file.",
+        )
+    refs = _pick_variables(src, req)
+    groups: dict[tuple, list[VarRef]] = {}
+    for r in refs:
+        var = src.groups[r.group][r.name]
+        groups.setdefault((r.group, tuple(var.dims)), []).append(r)
+    if req.layout == "wide" and len(groups) > 1:
+        raise ActorError(
+            INCOMPATIBLE_DIMENSIONS,
+            "layout=wide needs variables with the same dimensions; the selection has several dimension sets.",
+            "Use layout=long, or pick variables from one set: "
+            + "; ".join(f"{list(k[1])}: {', '.join(r.path for r in v[:6])}" for k, v in groups.items()),
+        )
+    plans: list[tuple[Plan, list[VarRef]]] = []
+    for (group, _dims), members in groups.items():
+        plan = plan_for(src.groups[group], group, [m.name for m in members], req)
+        plans.append((plan, members))
+    per_plan = [(p, p.estimated_rows * (len(m) if req.layout == "long" else 1)) for p, m in plans]
+    estimate = sum(r for _, r in per_plan)
+    limit = min(req.max_rows, HARD_LIMITS.max_output_rows)
+    if estimate > limit:
+        raise ActorError(
+            OUTPUT_TOO_LARGE,
+            f"The request would produce about {estimate:,} rows; the limit for this run is {limit:,}.",
+            f"Add a bbox, timeRange, verticalRange or stride; estimated {estimate:,} rows, limit {limit:,}.",
+            estimatedRows=estimate,
+            limitRows=limit,
+            suggestedInput=_suggest(req, per_plan, limit),
+        )
+
+    csv = req.output_format == "csv"
+    union: dict[str, Col] = {}
+    plan_cols: list[list[Col]] = []
+    for plan, _ in plans:
+        cols = _columns_for(src.groups[plan.group], plan)
+        plan_cols.append(cols)
+        for c in cols:
+            union.setdefault(c.name, c)
+
+    def out_name(name: str, units: str | None, kind: str) -> str:
+        return with_units(name, units) if csv and kind not in ("time", "lat", "lon", "dim") else name
+
+    units_map: dict[str, str] = {}
+    fields: list[pa.Field] = []
+    for c in union.values():
+        n = out_name(c.name, c.units, c.kind)
+        fields.append(pa.field(n, c.pa_type, metadata={"units": c.units or ""}))
+        if c.units:
+            units_map[n] = c.units
+    var_names: dict[str, str] = {}
+    if req.layout == "long":
+        fields += [pa.field("variable", pa.string()), pa.field("value", pa.float64()), pa.field("units", pa.string())]
+    else:
+        plan, members = plans[0]
+        ds = src.groups[plan.group]
+        taken = {f.name for f in fields}
+        for m in members:
+            u = _units(ds, m.name)
+            n = out_name(m.path.lstrip("/"), u, "data")
+            while n in taken:
+                n += "_value"
+            taken.add(n)
+            var_names[m.path] = n
+            typ = pa.float64() if is_numeric(ds[m.name]) else pa.string()
+            meta = {"units": u or "", "long_name": str(ds[m.name].attrs.get("long_name", ""))[:200]}
+            fields.append(pa.field(n, typ, metadata=meta))
+            if u:
+                units_map[n] = u
+    schema = pa.schema(fields, metadata={"source": "netcdf-inspector-converter", "layout": req.layout})
+    writer = TableWriter(out_path, req.output_format, schema)
+    stats: dict[str, Stats] = {}
+    buffer: list[dict] | None = []
+    small = HARD_LIMITS.small_result_rows
+    notes = [n for p, _ in plans for n in p.notes]
+    if any(not p.estimate_exact for p, _ in plans) or req.drop_missing:
+        notes.append("estimatedRows is an upper bound.")
+
+    try:
+        for (plan, members), cols in zip(plans, plan_cols, strict=True):
+            ds = src.groups[plan.group]
+            cache = _CoordCache(ds)
+            units_by_var = {m.path: _units(ds, m.name) for m in members}
+            for combo in plan.combos():
+                for sl in _block_slices(combo, plan.dims):
+                    deadline.check("the conversion")
+                    idx = {d: np.arange(s.start, s.stop, s.step) for d, s in sl.items()}
+                    shape = tuple(len(idx[d]) for d in plan.dims)
+                    n = math.prod(shape) if shape else 1
+                    keep = np.ones(n, dtype=bool)
+                    for m in plan.masks:
+                        sub = m.values[np.ix_(*(idx[d] for d in m.dims))]
+                        keep &= _bcast(sub, m.dims, plan.dims, shape)
+                    coord_arrays: dict[str, Any] = {}
+                    for c in cols:
+                        if c.source is None:
+                            coord_arrays[c.name] = _bcast(idx[c.dims[0]], c.dims, plan.dims, shape)
+                        else:
+                            full = cache.full(c.source, c.kind)
+                            sub = full[np.ix_(*(idx[d] for d in c.dims))] if c.dims else full
+                            coord_arrays[c.name] = _bcast(sub, c.dims, plan.dims, shape)
+                    values = {m.path: _data_block(ds[m.name], sl).ravel() for m in members}
+                    if req.include_stats:
+                        for p, v in values.items():
+                            if v.dtype != object:
+                                stats.setdefault(p, Stats()).update(v[keep])
+                    if req.layout == "long":
+                        for m in members:
+                            v = values[m.path]
+                            rk = keep & np.isfinite(v) if req.drop_missing else keep
+                            table = _table(schema, union, cols, coord_arrays, rk, out_name)
+                            k = int(rk.sum())
+                            table = table.append_column("variable", pa.array([m.path] * k, pa.string()))
+                            table = table.append_column("value", pa.array(v[rk], pa.float64(), from_pandas=True))
+                            table = table.append_column("units", pa.array([units_by_var[m.path]] * k, pa.string()))
+                            buffer = _emit(writer, table, buffer, small)
+                    else:
+                        rk = keep
+                        if req.drop_missing:
+                            anyv = np.zeros(n, dtype=bool)
+                            for v in values.values():
+                                anyv |= np.isfinite(v) if v.dtype != object else np.array([x is not None for x in v])
+                            rk = keep & anyv
+                        table = _table(schema, union, cols, coord_arrays, rk, out_name)
+                        for m in members:
+                            v = values[m.path][rk]
+                            typ = schema.field(var_names[m.path]).type
+                            table = table.append_column(var_names[m.path], pa.array(v, typ, from_pandas=True))
+                        buffer = _emit(writer, table, buffer, small)
+    finally:
+        writer.close()
+    return ConvertResult(
+        rows=writer.rows,
+        columns=schema.names,
+        units=units_map,
+        path=out_path,
+        buffer=buffer if buffer is not None and writer.rows <= small else None,
+        stats={k: v.to_dict() for k, v in stats.items()},
+        estimated_rows=estimate,
+        notes=notes,
+        variables=[r.path for r in refs],
+    )
+
+
+def _table(schema, union, cols, coord_arrays, keep, out_name) -> pa.Table:
+    present = {c.name for c in cols}
+    arrays, names = [], []
+    k = int(keep.sum())
+    for c in union.values():
+        n = out_name(c.name, c.units, c.kind)
+        typ = schema.field(n).type
+        if c.name in present:
+            arr = coord_arrays[c.name][keep]
+            arrays.append(pa.array(arr, typ, from_pandas=True))
+        else:
+            arrays.append(pa.nulls(k, typ))
+        names.append(n)
+    return pa.Table.from_arrays(arrays, names=names) if names else pa.table({"_": pa.nulls(k)}).drop(["_"])
+
+
+def _emit(writer: TableWriter, table: pa.Table, buffer: list[dict] | None, small: int) -> list[dict] | None:
+    writer.write(table)
+    if buffer is not None:
+        if writer.rows <= small:
+            buffer.extend(table.to_pylist())
+        else:
+            buffer = None
+    return buffer

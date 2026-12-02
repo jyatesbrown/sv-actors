@@ -1,0 +1,23 @@
+{
+    "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+    "actorSpecification": 1,
+    "name": "netcdf-inspector-converter",
+    "title": "NetCDF Inspector & Converter (CSV, Parquet, JSON, OPeNDAP)",
+    "description": "Inspect NetCDF3, NetCDF4 and OPeNDAP datasets (variables, dimensions, units, coordinate ranges, CF time and calendars), then convert a subset by bounding box, time range, depth and stride to CSV, Parquet, JSON or NDJSON.",
+    "version": "0.1",
+    "buildTag": "latest",
+    "meta": {
+        "generatedBy": "Devin (Cognition AI)"
+    },
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "readme": "../README.md",
+    "dockerfile": "../Dockerfile",
+    "minMemoryMbytes": 512,
+    "maxMemoryMbytes": 8192,
+    "defaultMemoryMbytes": 1024,
+    "usesStandbyMode": false
+}

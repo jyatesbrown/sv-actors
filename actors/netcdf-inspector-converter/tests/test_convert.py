@@ -1,0 +1,151 @@
+import csv
+import json
+
+import numpy as np
+import pyarrow.parquet as pq
+import pytest
+
+from src.convert_mode import convert
+from src.inputs import parse_input
+from sv_core.errors import ActorError
+from sv_core.limits import Deadline
+
+
+def run(open_fx, tmp_path, fid, fmt="csv", **inp):
+    req = parse_input({"fileUrl": "https://example.com/x.nc", "mode": "convert", "outputFormat": fmt, **inp})
+    out = tmp_path / f"out.{fmt}"
+    return convert(open_fx(fid), req, Deadline(300), str(out)), out
+
+
+def rows_csv(path):
+    with open(path, newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def test_antimeridian_and_packed_values(open_fx, tmp_path):
+    res, out = run(open_fx, tmp_path, "oisst", variables=["sst"], bbox=[179, -1, -179, 1], includeStats=True)
+    rows = rows_csv(out)
+    lons = sorted({float(r["longitude"]) for r in rows})
+    assert lons == [-179.875, -179.625, -179.375, -179.125, 179.125, 179.375, 179.625, 179.875]
+    assert res.rows == res.estimated_rows == 8 * 8
+    assert list(rows[0])[:4] == ["time", "latitude", "longitude", "zlev_m"]
+    assert rows[0]["time"] == "2024-01-01T12:00:00Z"
+    # packed int16 * 0.01: values have at most two decimals and are plausible tropical SST
+    vals = [float(r["value"]) for r in rows]
+    assert all(abs(v * 100 - round(v * 100)) < 1e-6 for v in vals) and 25 < min(vals) < max(vals) < 32
+    assert res.stats["sst"]["count"] == 64 and res.buffer is not None and len(res.buffer) == 64
+
+
+def test_fill_values_become_null(open_fx, tmp_path):
+    # Box over Greenland: sst is land (fill -999) -> empty value, never -999 or -9.99
+    res, out = run(open_fx, tmp_path, "oisst", variables=["sst"], bbox=[-42, 72, -40, 73])
+    rows = rows_csv(out)
+    assert rows and all(r["value"] == "" for r in rows)
+    res2, _ = run(open_fx, tmp_path, "oisst", variables=["sst"], bbox=[-42, 72, -40, 73], dropMissing=True)
+    assert res2.rows == 0
+
+
+def test_descending_lat_and_0_360(open_fx, tmp_path):
+    res, out = run(
+        open_fx, tmp_path, "ncep_slp", fmt="ndjson", bbox=[-5, 40, 5, 45], timeRange=["1948-02-01", "1948-02-28"]
+    )
+    rows = [json.loads(line) for line in open(out)]
+    assert {r["time"] for r in rows} == {"1948-02-01T00:00:00Z"}
+    assert sorted({r["latitude"] for r in rows}) == [40.0, 42.5, 45.0]
+    assert sorted({r["longitude"] for r in rows}) == [-5.0, -2.5, 0.0, 2.5, 5.0]
+    assert all(950 < r["value"] < 1050 for r in rows) and rows[0]["units"] == "millibars"
+
+
+def test_360_day_time_range(open_fx, tmp_path):
+    res, _ = run(
+        open_fx,
+        tmp_path,
+        "a1b_360day",
+        variables=["cdf_temp_dmax_tmean_abs"],
+        timeRange=["2070-09-01", "2070-09-30"],
+        stride={"percentile": 50},
+    )
+    assert res.rows > 0 and res.buffer[0]["time"] == "2070-09-16T00:00:00Z"
+    with pytest.raises(ActorError) as ei:
+        run(open_fx, tmp_path, "a1b_360day", variables=["cdf_temp_dmax_tmean_abs"], timeRange=["2071-01-01", None])
+    assert ei.value.code == "EMPTY_SELECTION"
+
+
+def test_wide_parquet_units(open_fx, tmp_path):
+    res, out = run(
+        open_fx, tmp_path, "oisst", fmt="parquet", variables=["sst", "ice"], layout="wide", bbox=[-1, 50, 1, 51]
+    )
+    t = pq.read_table(out)
+    assert t.num_rows == 32 and t.schema.names[-2:] == ["sst", "ice"]
+    assert t.schema.field("sst").metadata[b"units"] == b"Celsius"
+    assert t.schema.field("ice").metadata[b"units"] == b"%"
+
+
+def test_csv_unit_suffix_and_json(open_fx, tmp_path):
+    res, out = run(
+        open_fx, tmp_path, "oisst", fmt="json", variables=["sst", "ice"], layout="wide", bbox=[-1, 50, 1, 51]
+    )
+    assert len(json.load(open(out))) == 32
+    res, out = run(open_fx, tmp_path, "oisst", variables=["sst", "ice"], layout="wide", bbox=[-1, 50, 1, 51])
+    assert list(rows_csv(out)[0])[-2:] == ["sst_degC", "ice_pct"]
+
+
+def test_vertical_and_argo_profiles(open_fx, tmp_path):
+    res, out = run(open_fx, tmp_path, "argo", variables=["TEMP", "PSAL"], layout="wide", verticalRange=[0, 20])
+    rows = rows_csv(out)
+    assert rows and all(0 <= float(r["PRES_dbar"]) <= 20 for r in rows)
+    assert {"N_PROF", "N_LEVELS", "TEMP_degC", "PSAL_psu"} <= set(rows[0])
+    assert float(rows[0]["latitude"]) == 20.13 and float(rows[0]["longitude"]) == pytest.approx(-60.14)
+
+
+def test_stride(open_fx, tmp_path):
+    res, _ = run(open_fx, tmp_path, "oisst", variables=["sst"], stride={"lat": 10, "lon": 10})
+    assert res.rows == 72 * 144 and res.buffer is None  # > 10,000 rows: file only
+
+
+def test_groups_convert(open_fx, tmp_path):
+    res, _ = run(open_fx, tmp_path, "groups", variables=["/MyGroup/Group_A/dset2"])
+    assert res.rows > 0 and res.buffer[0]["variable"] == "/MyGroup/Group_A/dset2"
+
+
+def test_output_too_large(open_fx, tmp_path):
+    with pytest.raises(ActorError) as ei:
+        run(open_fx, tmp_path, "oisst", maxRows=10_000)
+    e = ei.value
+    assert e.code == "OUTPUT_TOO_LARGE" and e.details["estimatedRows"] == 4 * 1036800
+    assert e.details["suggestedInput"]["stride"]
+
+
+def test_incompatible_wide_and_unknown_variable(open_fx, tmp_path):
+    with pytest.raises(ActorError) as ei:
+        run(open_fx, tmp_path, "argo", variables=["TEMP", "JULD"], layout="wide")
+    assert ei.value.code in ("INCOMPATIBLE_DIMENSIONS", "INVALID_INPUT")
+    with pytest.raises(ActorError) as ei:
+        run(open_fx, tmp_path, "oisst", variables=["nope"])
+    assert ei.value.code == "VARIABLE_NOT_FOUND"
+
+
+def test_bbox_on_file_without_coordinates(open_fx, tmp_path):
+    with pytest.raises(ActorError) as ei:
+        run(open_fx, tmp_path, "a1b_360day", variables=["cdf_temp_dmax_tmean_abs"], bbox=[0, 0, 1, 1])
+    assert ei.value.code == "COORDINATE_NOT_FOUND"
+
+
+def test_ragged_is_unsupported(tmp_path):
+    import xarray as xr
+
+    from src.adapters import NetCDFAdapter
+
+    p = tmp_path / "ragged.nc"
+    ds = xr.Dataset(
+        {
+            "rowSize": ("profile", np.array([2, 3], "i4"), {"sample_dimension": "obs"}),
+            "temp": ("obs", np.arange(5.0), {"units": "degC"}),
+        },
+        attrs={"featureType": "profile", "Conventions": "CF-1.8"},
+    )
+    ds.to_netcdf(p)
+    req = parse_input({"fileUrl": "https://e.com/x.nc", "mode": "convert"})
+    with pytest.raises(ActorError) as ei:
+        convert(NetCDFAdapter().open(str(p)), req, Deadline(60), str(tmp_path / "o.csv"))
+    assert ei.value.code == "UNSUPPORTED_STRUCTURE"

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.jyatesbrown/netcdf-inspector-converter",
+  "description": "Inspect NetCDF and OPeNDAP datasets and convert subsets to CSV, Parquet, JSON or NDJSON, through the Apify MCP server.",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=<username>/netcdf-inspector-converter",
+      "headers": [
+        {"name": "Authorization", "description": "Bearer <Apify API token>", "isRequired": true, "isSecret": true}
+      ]
+    }
+  ]
+}

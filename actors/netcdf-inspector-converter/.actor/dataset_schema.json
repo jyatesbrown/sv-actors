@@ -1,0 +1,43 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "type": {
+                "type": "string",
+                "description": "inspect, result-file or error. Rows of a small conversion (up to 10,000) have no type field; their columns are the converted table."
+            },
+            "error": {"type": "string", "description": "Stable error code, for example OUTPUT_TOO_LARGE, NOT_NETCDF, UNSUPPORTED_STRUCTURE."},
+            "message": {"type": "string", "description": "What went wrong."},
+            "fix": {"type": "string", "description": "What to change in the input."},
+            "fileUrl": {"type": "string", "description": "Result file in the key-value store (result-file records)."},
+            "rowCount": {"type": "integer", "description": "Rows written to the result file."},
+            "suggestedConvertInput": {"type": ["object", "null"], "description": "Inspect only: a convert input that stays under the default row limit."}
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "transformation": {
+                "fields": ["type", "format", "fileSizeBytes", "dataVariables", "estimatedRows", "suggestedConvertInput", "fileUrl", "rowCount", "columns", "error", "message", "fix"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "type": {"label": "Record", "format": "text"},
+                    "format": {"label": "Format", "format": "object"},
+                    "fileSizeBytes": {"label": "File size (bytes)", "format": "number"},
+                    "dataVariables": {"label": "Data variables", "format": "array"},
+                    "estimatedRows": {"label": "Estimated rows", "format": "object"},
+                    "suggestedConvertInput": {"label": "Suggested convert input", "format": "object"},
+                    "fileUrl": {"label": "Result file", "format": "link"},
+                    "rowCount": {"label": "Rows", "format": "number"},
+                    "columns": {"label": "Columns", "format": "array"},
+                    "error": {"label": "Error", "format": "text"},
+                    "message": {"label": "Message", "format": "text"},
+                    "fix": {"label": "Fix", "format": "text"}
+                }
+            }
+        }
+    }
+}
