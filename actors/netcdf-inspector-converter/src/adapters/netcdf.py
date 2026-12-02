@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import os
 
+import h5py
 import netCDF4
 import xarray as xr
 
 from sv_core.errors import ActorError
 
-from ..errors import NOT_NETCDF, OPENDAP_FAILED
+from ..errors import NOT_NETCDF, OPENDAP_FAILED, UNSUPPORTED_STRUCTURE
 from .base import OPEN_KWARGS, DimInfo, FormatAdapter, OpenedSource
 
 HDF5_MAGIC = b"\x89HDF\r\n\x1a\n"
@@ -40,6 +41,46 @@ def _dims(nc: netCDF4.Dataset) -> list[DimInfo]:
 
 
 INHERITED = "inherited_from_group"
+
+
+def _ancestors(gpath: str) -> list[str]:
+    """Group paths from ``gpath`` up to the root, nearest first."""
+    parts = gpath.strip("/").split("/") if gpath != "/" else []
+    return ["/" + "/".join(parts[:i]) if i else "/" for i in range(len(parts), -1, -1)]
+
+
+def _misresolved_dimensions(path: str, group_dims: dict[str, set[str]]) -> list[str]:
+    """Variables whose dimension is an ancestor's although a nearer group defines one of the same name.
+
+    netCDF4-python and xarray resolve dimensions by name (nearest group first), so such a variable would be read
+    with the wrong length and the wrong coordinates. Only possible when a group redefines an ancestor's dimension.
+    """
+    shadowing = {
+        g
+        for g, dims in group_dims.items()
+        if g != "/" and any(d in group_dims.get(a, ()) for d in dims for a in _ancestors(g)[1:])
+    }
+    if not shadowing:
+        return []
+    bad: list[str] = []
+    with h5py.File(path, "r") as f:
+        for gpath in group_dims:
+            if not any(gpath == s or gpath.startswith(s.rstrip("/") + "/") for s in shadowing):
+                continue
+            for name, obj in f["/" if gpath == "/" else gpath].items():
+                if not isinstance(obj, h5py.Dataset) or "DIMENSION_LIST" not in obj.attrs:
+                    continue
+                for i in range(obj.ndim):
+                    scales = [sc.name for sc in obj.dims[i].values()]
+                    if not scales:
+                        continue
+                    dgroup, _, dname = scales[0].rpartition("/")
+                    dgroup = dgroup or "/"
+                    nearest = next((a for a in _ancestors(gpath) if dname in group_dims.get(a, ())), None)
+                    if nearest is not None and nearest != dgroup:
+                        bad.append(gpath.rstrip("/") + "/" + name)
+                        break
+    return bad
 
 
 class NetCDFAdapter(FormatAdapter):
@@ -84,6 +125,17 @@ class NetCDFAdapter(FormatAdapter):
             disk_format = getattr(nc, "disk_format", None)
         finally:
             nc.close()
+        if fmt == "NetCDF4" and len(group_paths) > 1:
+            bad = _misresolved_dimensions(path_or_url, group_dims)
+            if bad:
+                raise ActorError(
+                    UNSUPPORTED_STRUCTURE,
+                    "Variable " + ", ".join(bad[:3]) + " uses a parent group's dimension although its own group "
+                    "defines a dimension with the same name. It cannot be read with the right length and coordinates.",
+                    "Rename the dimension in the child group, or move the variable to the group that defines its "
+                    "dimension.",
+                    variables=bad[:20],
+                )
         groups: dict[str, xr.Dataset] = {}
         for gpath in group_paths:
             ds = xr.open_dataset(path_or_url, engine="netcdf4", group=None if gpath == "/" else gpath, **OPEN_KWARGS)

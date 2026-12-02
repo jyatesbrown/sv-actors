@@ -1,11 +1,11 @@
 # v1 report: NetCDF Inspector & Converter
 
-Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.15). Not published. No pricing configured. Failed/timed-out runs alert by email (Apify monitoring alert).
+Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.16). Not published. Pay-per-event pricing configured 2026-12-02 (four custom events, no `apify-actor-start` or `apify-default-dataset-item`); icon set. Failed/timed-out runs alert by email (Apify monitoring alert).
 
 ## Tests
 
 - `core`: 31 passed.
-- Actor: 74 passed, 0 failed, 0 skipped (`pytest -rA tests`), including the live HYCOM OPeNDAP test.
+- Actor: 76 passed, 0 failed, 0 skipped (`pytest -rA tests`), including the live HYCOM OPeNDAP test and a live ERDDAP griddap test (`erdMH1chla8day`) checked value by value against ERDDAP's own CSV subset.
 - `ruff check` and `ruff format --check`: clean.
 
 ## Fixtures
@@ -58,7 +58,7 @@ Actors and not this one. The pre-publish checks Console does show, as of build 0
 | Dataset schema, key-value store schema (`OUTPUT`, `output.*`), output schema | done (Console shows a generic "Consider adding these schemas" hint on published Actors that have them too) |
 | Custom SEO title and description | set (private until publish) |
 | Limited permissions | set |
-| Icon | missing; needs an image from Jonathan |
+| Icon | set (Jonathan's image) |
 | Categories | Apify assigns them after publication |
 | Monetization | not set, by instruction |
 
@@ -80,6 +80,8 @@ All runs listed in `cost_runs.json`, plus golden/health-check runs HoBKNeYzaiEhg
 2slA0w7v6Qh2xDzoe, K1n4c4KTeQrIPQBFV, x065XSun0dojMvYlG. All were started from the owner account.
 
 ## Decisions not covered by the specification
+
+- A NetCDF4 variable that uses a parent group's dimension while its own group defines one with the same name is read by netCDF4-python/xarray with the child's length and coordinates (wrong values). Such files are now detected at open (HDF5 dimension-scale references) and fail with `UNSUPPORTED_STRUCTURE`, charging nothing.
 
 1. Large CSV outputs cost more than expected: platform bills them as external data transfer (about $0.011 per 1 M
    rows) even when uploaded via the internal API address. Kept CSV as the default as specified.
@@ -107,13 +109,13 @@ All runs listed in `cost_runs.json`, plus golden/health-check runs HoBKNeYzaiEhg
 ## Test runs this round (exclude from demand metrics)
 
 Qejn575TfpKSuo086 (10-row convert), BKZkBRqnJB9FmjtG8 (gzip run rejected by `maxRows`), mBBijdZtxD8Yl4E1e (1 M-row gzip
-CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv and kugM8V6K2tbJDtbbG (health check). Earlier runs are listed in `cost_runs.json`.
+CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv and kugM8V6K2tbJDtbbG (health check), ifgPouROqh2gR7Wkl and 4uHeJKbXIsW8GaYF2 (pricing check: success charged `file-converted` 1 and `rows-converted` 1; `URL_NOT_ALLOWED` failure charged nothing). Build 0.1.16: k2yuKMAcCI6heWUkx (ERDDAP griddap convert, 25 rows) and vi3Kq7WqnfH2mcMaV (health check, passed). Earlier runs are listed in `cost_runs.json`.
 
 ## Open questions
 
-1. Synthetic events when pricing is configured: remove `apify-actor-start` and `apify-default-dataset-item` (see `pricing.md`).
+1. Synthetic events: removed (your decision); failed runs cost the customer nothing and we absorb their platform cost. Fail-fast URL validation and HEAD/DDS size checks stay before any download.
 2. GitHub token for health-check issues: not now (your decision); failures alert by Apify monitoring email.
-3. Icon: coming from you.
+3. Icon: set.
 4. Google autocomplete / People Also Ask terms were not collected.
 
 ## v2 items

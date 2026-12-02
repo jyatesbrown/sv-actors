@@ -9,7 +9,7 @@ Supported inputs: NetCDF3 (classic, 64-bit offset, 64-bit data), NetCDF4 (HDF5-b
 
 ## How to use it
 
-1. Run with `mode: inspect` and a `fileUrl` (or upload a file).
+1. Run with `mode: inspect` and a `fileUrl` (or upload a file). Inspect returns the file's structure and metadata as JSON (variables, dimensions, units, coordinate ranges, CF time and calendars); it does not draw a plot or map.
 2. Copy `suggestedConvertInput` from the result, adjust `variables`, `bbox`, `timeRange` or `stride`, and run it.
 
 ```json
@@ -102,6 +102,8 @@ For OPeNDAP URLs only the requested slices are transferred, so large remote data
 
 ERDDAP and THREDDS servers already offer subsetting; this Actor accepts their OPeNDAP URLs and adds inspection, CF decoding and table output.
 
+ERDDAP griddap dataset URLs work as they are, without an extension, e.g. `https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chla8day` (MODIS chlorophyll-a, 8-day).
+
 ## Limits
 
 | Limit | Value | Reason |
@@ -130,7 +132,7 @@ URLs must be public http(s). Private, loopback and link-local addresses are reje
 | `EMPTY_SELECTION` | The filters select nothing; the error names the dimension that came out empty. Inspect shows the ranges. |
 | `INCOMPATIBLE_DIMENSIONS` | `layout: wide` with variables on different dimensions. |
 | `OUTPUT_TOO_LARGE` | Estimated rows exceed `maxRows`. |
-| `UNSUPPORTED_STRUCTURE` | Ragged-array discrete sampling geometry. |
+| `UNSUPPORTED_STRUCTURE` | Ragged-array discrete sampling geometry, or a NetCDF4 variable that uses a parent group's dimension while its own group defines one of the same name. |
 | `TIMEOUT` | The conversion did not finish within the run time. |
 
 ## Pricing

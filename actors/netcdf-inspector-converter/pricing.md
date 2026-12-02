@@ -1,4 +1,4 @@
-# Cost table and pricing proposal (proposal only; no pricing is configured)
+# Cost table and pricing (configured 2026-12-02 as proposed below; `apify-actor-start` and `apify-default-dataset-item` removed; primary event `file-converted`)
 
 ## Measured platform cost
 

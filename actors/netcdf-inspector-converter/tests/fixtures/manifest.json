@@ -47,6 +47,18 @@
   "description": "HYCOM GLBy0.08 expt_93.0, time x depth x lat x lon, int16 water_temp scale 0.001 offset 20 fill -30000."
  },
  {
+  "id": "erddap_chla",
+  "remote": true,
+  "opendap": true,
+  "tags": [
+   "erddap-griddap",
+   "opendap",
+   "descending-lat"
+  ],
+  "source_url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chla8day",
+  "description": "NOAA CoastWatch ERDDAP griddap, MODIS Aqua chlorophyll-a 8-day 4 km, time x latitude (descending) x longitude. Checked against ERDDAP's own .csv subset."
+ },
+ {
   "id": "a1b_360day",
   "path": "A1B-99999a-river-sep-2070-2099.nc",
   "tags": [
