@@ -54,7 +54,8 @@ def _apify_headers(url: str) -> dict[str, str]:
     if "signature=" in parts.query:
         return {}
     host = parts.hostname or ""
-    return {"Authorization": f"Bearer {token}"} if token and host == "api.apify.com" else {}
+    ok = token and parts.scheme == "https" and host == "api.apify.com"
+    return {"Authorization": f"Bearer {token}"} if ok else {}
 
 
 def sniff_type(path: str) -> str:

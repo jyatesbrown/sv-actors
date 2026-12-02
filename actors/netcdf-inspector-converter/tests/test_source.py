@@ -84,3 +84,12 @@ def test_opendap_detection():
 
 def test_sniff():
     assert "HTML" in sniff_type(fx("html"))
+
+
+def test_apify_token_only_over_https(monkeypatch):
+    from src.source import _apify_headers
+
+    monkeypatch.setenv("APIFY_TOKEN", "t")
+    assert _apify_headers("https://api.apify.com/v2/key-value-stores/x/records/f")
+    assert _apify_headers("http://api.apify.com/v2/key-value-stores/x/records/f") == {}
+    assert _apify_headers("https://api.apify.com/v2/key-value-stores/x/records/f?signature=s") == {}
