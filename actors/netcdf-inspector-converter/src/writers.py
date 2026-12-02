@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import re
 
 import pyarrow as pa
+import pyarrow.compute as pc
 import pyarrow.csv as pacsv
 import pyarrow.parquet as pq
 
@@ -15,6 +17,22 @@ CONTENT_TYPES = {
     "ndjson": "application/x-ndjson; charset=utf-8",
 }
 JSON_SLICE_ROWS = 20_000
+# Text starting with these characters is run as a formula by spreadsheet programs.
+_FORMULA_START = r"^([=+\-@\t\r])"
+
+
+def _defuse(text: str) -> str:
+    return "'" + text if re.match(_FORMULA_START, text) else text
+
+
+def _defuse_csv(table: pa.Table) -> pa.Table:
+    """Prefix text cells that a spreadsheet would treat as formulas with a single quote (OWASP CSV injection)."""
+    cols = []
+    for col in table.columns:
+        if pa.types.is_string(col.type) or pa.types.is_large_string(col.type):
+            col = pc.replace_substring_regex(col, pattern=_FORMULA_START, replacement="'\\1")
+        cols.append(col)
+    return pa.Table.from_arrays(cols, schema=table.schema)
 
 
 class TableWriter:
@@ -29,7 +47,9 @@ class TableWriter:
             self._writer = pq.ParquetWriter(path, schema, compression="zstd")
         elif fmt == "csv":
             self._fh = open(path, "wb")
-            self._writer = pacsv.CSVWriter(self._fh, schema, write_options=pacsv.WriteOptions(quoting_style="needed"))
+            self._csv_schema = pa.schema([f.with_name(_defuse(f.name)) for f in schema], metadata=schema.metadata)
+            opts = pacsv.WriteOptions(quoting_style="needed")
+            self._writer = pacsv.CSVWriter(self._fh, self._csv_schema, write_options=opts)
         else:
             self._fh = open(path, "w", encoding="utf-8")
             if fmt == "json":
@@ -39,7 +59,9 @@ class TableWriter:
         if table.num_rows == 0:
             return
         table = table.cast(self.schema) if table.schema != self.schema else table
-        if self.fmt in ("csv", "parquet"):
+        if self.fmt == "csv":
+            self._writer.write_table(_defuse_csv(table).rename_columns(self._csv_schema.names))
+        elif self.fmt == "parquet":
             self._writer.write_table(table)
         else:
             sep = ",\n" if self.fmt == "json" else "\n"

@@ -22,3 +22,16 @@ def test_json_written_in_slices(tmp_path, monkeypatch):
         text = path.read_text()
         rows = json.loads(text) if fmt == "json" else [json.loads(line) for line in text.splitlines()]
         assert [r["i"] for r in rows] == list(range(7)) * 2
+
+
+def test_csv_defuses_formulas(tmp_path):
+    import csv
+
+    t = pa.table({"=cmd": pa.array(["=1+1", "+x", "-y", "@z", "ok", None], pa.string()), "n": pa.array([-1.5] * 6)})
+    path = tmp_path / "o.csv"
+    w = TableWriter(str(path), "csv", t.schema)
+    w.write(t)
+    w.close()
+    rows = list(csv.DictReader(open(path, newline="")))
+    assert [r["'=cmd"] for r in rows] == ["'=1+1", "'+x", "'-y", "'@z", "ok", ""]
+    assert rows[0]["n"] == "-1.5"
