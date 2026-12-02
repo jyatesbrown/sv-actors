@@ -321,3 +321,35 @@ def test_gzip_ignored_for_parquet(open_fx, tmp_path):
     res = convert(open_fx("netcdf3_classic"), req, Deadline(300), str(tmp_path / "o.parquet"))
     assert pq.read_table(tmp_path / "o.parquet").num_rows == 48
     assert any("gzip was not applied" in n for n in res.notes)
+
+
+def test_coordinate_order_does_not_split_wide(tmp_path):
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "o.nc"
+    _curvilinear_two_grids(path)
+    with netCDF4.Dataset(path, "a") as nc:
+        v = nc.createVariable("a2", "f8", ("y", "x"))
+        v.coordinates = "lon_a lat_a"
+        v[:] = [[5, 6], [7, 8]]
+    src = NetCDFAdapter().open(str(path))
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["a", "a2"], "layout": "wide"})
+    res = convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    assert res.rows == 4 and {"a", "a2"} <= set(res.columns)
+    src.close()
+
+
+def test_inspect_suggestion_runs_on_two_grids(tmp_path):
+    from src.adapters import NetCDFAdapter
+    from src.inspect_mode import inspect
+
+    path = tmp_path / "two.nc"
+    _curvilinear_two_grids(path)
+    src = NetCDFAdapter().open(str(path))
+    s = inspect(src, {"input": {"fileUrl": "https://e.org/x.nc"}, "source": {}})["suggestedConvertInput"]
+    s = {k: v for k, v in s.items() if not k.startswith("_")}
+    assert len(s["variables"]) == 1
+    convert(src, parse_input(s), Deadline(300), str(tmp_path / "o.csv"))
+    src.close()

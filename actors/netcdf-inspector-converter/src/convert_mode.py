@@ -14,7 +14,7 @@ from sv_core.limits import Deadline
 
 from .adapters import OpenedSource
 from .config import BLOCK_ELEMENTS, HARD_LIMITS, MAX_AUX_ELEMENTS
-from .coords import LAT, LON, TIME, VERT, coords_for, iso_times, time_encoding
+from .coords import LAT, LON, TIME, VERT, grid_key, iso_times, time_encoding
 from .errors import INCOMPATIBLE_DIMENSIONS, UNSUPPORTED_STRUCTURE
 from .inputs import Request, bad
 from .model import (
@@ -325,14 +325,10 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
         )
     refs = _pick_variables(src, req)
     groups: dict[tuple, list[VarRef]] = {}
-    selected = {(r.group, r.name) for r in refs}
     for r in refs:
-        var = src.groups[r.group][r.name]
-        vc = coords_for(src.groups[r.group], r.name)
         # Same dimensions are not enough: each plan uses one set of coordinates for all its variables.
-        aux = tuple(c.name for c in vc.aux if (r.group, c.name) not in selected)
-        coord_key = (tuple(sorted((a, c.name) for a, c in vc.by_axis.items())), aux)
-        groups.setdefault((r.group, tuple(var.dims), coord_key), []).append(r)
+        selected = {x.name for x in refs if x.group == r.group}
+        groups.setdefault((r.group, grid_key(src.groups[r.group], r.name, selected)), []).append(r)
     if req.layout == "wide" and len(groups) > 1:
         raise ActorError(
             INCOMPATIBLE_DIMENSIONS,
@@ -341,7 +337,7 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
             + "; ".join(f"{list(k[1])}: {', '.join(r.path for r in v[:6])}" for k, v in groups.items()),
         )
     plans: list[tuple[Plan, list[VarRef]]] = []
-    for (group, _dims, _coords), members in groups.items():
+    for (group, _grid), members in groups.items():
         plan = plan_for(src.groups[group], group, [m.name for m in members], req)
         plans.append((plan, members))
     per_plan = [(p, p.estimated_rows * (len(m) if req.layout == "long" else 1)) for p, m in plans]

@@ -136,6 +136,17 @@ def coordinate_names(ds: xr.Dataset) -> tuple[set[str], set[str]]:
     return {str(d) for d in dim_coords}, aux - {str(d) for d in dim_coords}
 
 
+def grid_key(ds: xr.Dataset, varname: str, selected: set[str] = frozenset()) -> tuple:
+    """Dimensions and coordinates of ``varname``; variables with equal keys can share one conversion plan.
+
+    Coordinates that are themselves in ``selected`` are ignored, so e.g. PRES_ADJUSTED can join TEMP.
+    """
+    vc = coords_for(ds, varname)
+    axes = tuple(sorted((a, c.name) for a, c in vc.by_axis.items()))
+    aux = tuple(sorted(c.name for c in vc.aux if c.name not in selected))
+    return tuple(str(d) for d in ds[varname].dims), axes, aux
+
+
 def coords_for(ds: xr.Dataset, varname: str) -> VarCoords:
     var = ds[varname]
     dims = tuple(str(d) for d in var.dims)

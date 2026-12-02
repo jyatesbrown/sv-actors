@@ -10,7 +10,7 @@ import numpy as np
 
 from .adapters import OpenedSource
 from .config import DEFAULT_MAX_ROWS, HARD_LIMITS, MAX_ATTR_CHARS, MAX_GLOBAL_ATTRS, SUGGEST_TARGET_ROWS
-from .coords import LAT, LON, TIME, VERT, classify, coords_for, decode_times, iso, time_encoding, time_step
+from .coords import LAT, LON, TIME, VERT, classify, coords_for, decode_times, grid_key, iso, time_encoding, time_step
 from .model import VarRef, data_variables, join_path, mask_default_fill, own_variables, role_of, structure, valid_float
 
 CF_STANDARD_HINT = {"degree", "degrees", "deg"}
@@ -185,17 +185,17 @@ def _coordinate_summary(src: OpenedSource, ref: VarRef | None) -> dict:
 
 
 def dominant_group(src: OpenedSource, data_vars: list[VarRef]) -> list[VarRef]:
-    """Data variables sharing the most common (group, dims) with the most points."""
+    """Data variables sharing the most common (group, grid) with the most points; convert can plan them together."""
     if not data_vars:
         return []
     keyed = {}
     for r in data_vars:
-        v = src.groups[r.group][r.name]
-        keyed.setdefault((r.group, tuple(v.dims)), []).append(r)
+        selected = {x.name for x in data_vars if x.group == r.group}
+        keyed.setdefault((r.group, grid_key(src.groups[r.group], r.name, selected)), []).append(r)
     counts = Counter({k: len(v) for k, v in keyed.items()})
 
     def score(k):
-        dims = k[1]
+        dims = k[1][0]
         has_coords = 0
         if keyed[k]:
             vc = coords_for(src.groups[k[0]], keyed[k][0].name)
