@@ -353,3 +353,24 @@ def test_inspect_suggestion_runs_on_two_grids(tmp_path):
     assert len(s["variables"]) == 1
     convert(src, parse_input(s), Deadline(300), str(tmp_path / "o.csv"))
     src.close()
+
+
+def test_long_export_skips_grid_outside_bbox(tmp_path):
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "two.nc"
+    _curvilinear_two_grids(path)
+    src = NetCDFAdapter().open(str(path))
+    req = parse_input(
+        {"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["a", "b"], "bbox": [49, 49, 52, 52]}
+    )
+    res = convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    assert {r["variable"] for r in rows_csv(tmp_path / "o.csv")} == {"b"} and res.rows == 4
+    assert any("a: no values" in n for n in res.notes)
+    req = parse_input(
+        {"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["a", "b"], "bbox": [100, 60, 101, 61]}
+    )
+    with pytest.raises(ActorError) as e:
+        convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    assert e.value.code == "EMPTY_SELECTION"
+    src.close()

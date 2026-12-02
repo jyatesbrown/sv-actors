@@ -15,7 +15,7 @@ from sv_core.limits import Deadline
 from .adapters import OpenedSource
 from .config import BLOCK_ELEMENTS, HARD_LIMITS, MAX_AUX_ELEMENTS
 from .coords import LAT, LON, TIME, VERT, grid_key, iso_times, time_encoding
-from .errors import INCOMPATIBLE_DIMENSIONS, UNSUPPORTED_STRUCTURE
+from .errors import EMPTY_SELECTION, INCOMPATIBLE_DIMENSIONS, UNSUPPORTED_STRUCTURE
 from .inputs import Request, bad
 from .model import (
     VarRef,
@@ -337,9 +337,21 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
             + "; ".join(f"{list(k[1])}: {', '.join(r.path for r in v[:6])}" for k, v in groups.items()),
         )
     plans: list[tuple[Plan, list[VarRef]]] = []
+    empty: ActorError | None = None
+    skipped: list[str] = []
     for (group, _grid), members in groups.items():
-        plan = plan_for(src.groups[group], group, [m.name for m in members], req)
+        try:
+            plan = plan_for(src.groups[group], group, [m.name for m in members], req)
+        except ActorError as exc:
+            # In long layout a grid outside the filters is skipped; the run fails only if every grid is empty.
+            if exc.code != EMPTY_SELECTION or len(groups) == 1:
+                raise
+            empty = empty or exc
+            skipped.append(f"{', '.join(m.path for m in members)}: no values inside the filters; skipped.")
+            continue
         plans.append((plan, members))
+    if not plans:
+        raise empty
     per_plan = [(p, p.estimated_rows * (len(m) if req.layout == "long" else 1)) for p, m in plans]
     estimate = sum(r for _, r in per_plan)
     limit = min(req.max_rows, HARD_LIMITS.max_output_rows)
@@ -401,7 +413,7 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
     stats: dict[str, Stats] = {}
     buffer: list[dict] | None = []
     small = HARD_LIMITS.small_result_rows
-    notes = [n for p, _ in plans for n in p.notes]
+    notes = [n for p, _ in plans for n in p.notes] + skipped
     if req.gzip and req.output_format == "parquet":
         notes.append("gzip was not applied: Parquet files are already compressed (zstd).")
     if any(not p.estimate_exact for p, _ in plans) or req.drop_missing:
