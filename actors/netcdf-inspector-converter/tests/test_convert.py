@@ -167,3 +167,65 @@ def test_float32_time_offsets_not_rounded():
     t = np.array([1078800.5], dtype="float32")
     ds = xr.Dataset({"time": ("time", t, {"units": "hours since 1900-01-01", "calendar": "standard"})})
     assert _CoordCache(ds).full("time", "time").tolist() == ["2023-01-26T00:30:00Z"]
+
+
+def _curvilinear_two_grids(path):
+    import netCDF4
+
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("y", 2)
+        nc.createDimension("x", 2)
+        for tag, base in (("a", 0.0), ("b", 50.0)):
+            lat = nc.createVariable(f"lat_{tag}", "f8", ("y", "x"))
+            lat.standard_name, lat.units = "latitude", "degrees_north"
+            lat[:] = [[base, base], [base + 1, base + 1]]
+            lon = nc.createVariable(f"lon_{tag}", "f8", ("y", "x"))
+            lon.standard_name, lon.units = "longitude", "degrees_east"
+            lon[:] = [[base, base + 1], [base, base + 1]]
+            v = nc.createVariable(tag, "f8", ("y", "x"))
+            v.coordinates = f"lat_{tag} lon_{tag}"
+            v[:] = [[1, 2], [3, 4]]
+
+
+def test_variables_with_different_coordinates_use_their_own(tmp_path):
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "two.nc"
+    _curvilinear_two_grids(path)
+    src = NetCDFAdapter().open(str(path))
+    req = parse_input(
+        {"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["a", "b"], "bbox": [0.5, -1, 51, 50.5]}
+    )
+    res = convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    rows = rows_csv(tmp_path / "o.csv")
+    b = [(float(r["latitude"]), float(r["longitude"]), float(r["value"])) for r in rows if r["variable"] == "b"]
+    assert sorted(b) == [(50.0, 50.0, 1.0), (50.0, 51.0, 2.0)] and res.rows == 4
+    src.close()
+
+
+def test_coordinate_column_names_do_not_collide(tmp_path):
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "c.nc"
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("latitude", 2)
+        nc.createDimension("x", 2)
+        lat = nc.createVariable("nav_lat", "f8", ("latitude", "x"))
+        lat.standard_name = "latitude"
+        lat[:] = [[10.5, 10.5], [11.5, 11.5]]
+        lon = nc.createVariable("nav_lon", "f8", ("latitude", "x"))
+        lon.standard_name = "longitude"
+        lon[:] = [[20.5, 21.5], [20.5, 21.5]]
+        v = nc.createVariable("v", "f8", ("latitude", "x"))
+        v.coordinates = "nav_lat nav_lon"
+        v[:] = [[1, 2], [3, 4]]
+    src = NetCDFAdapter().open(str(path))
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "layout": "wide"})
+    res = convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    rows = rows_csv(tmp_path / "o.csv")
+    assert "latitude" in res.columns and "latitude_index" in res.columns
+    assert sorted({float(r["latitude"]) for r in rows}) == [10.5, 11.5]
+    assert sorted({r["latitude_index"] for r in rows}) == ["0", "1"]
+    src.close()

@@ -14,7 +14,7 @@ from sv_core.limits import Deadline
 
 from .adapters import OpenedSource
 from .config import BLOCK_ELEMENTS, HARD_LIMITS, MAX_AUX_ELEMENTS
-from .coords import LAT, LON, TIME, VERT, iso_times, time_encoding
+from .coords import LAT, LON, TIME, VERT, coords_for, iso_times, time_encoding
 from .errors import INCOMPATIBLE_DIMENSIONS, UNSUPPORTED_STRUCTURE
 from .inputs import Request, bad
 from .model import VarRef, data_variables, is_numeric, mask_default_fill, ragged_variables, resolve_variables
@@ -116,6 +116,12 @@ def _columns_for(ds, plan: Plan) -> list[Col]:
         if ds[ref.name].size <= MAX_AUX_ELEMENTS:
             cols.append(Col(ref.name, "aux", ref.name, ref.dims, _units(ds, ref.name), typ))
             covered.add(ref.name)
+    used: set[str] = set()
+    for c in cols:
+        # e.g. a 2D coordinate shown as "latitude" next to an index-only dimension named "latitude".
+        while c.name in used:
+            c.name += "_index" if c.source is None else f"_{c.kind}"
+        used.add(c.name)
     return cols
 
 
@@ -269,16 +275,19 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
     groups: dict[tuple, list[VarRef]] = {}
     for r in refs:
         var = src.groups[r.group][r.name]
-        groups.setdefault((r.group, tuple(var.dims)), []).append(r)
+        vc = coords_for(src.groups[r.group], r.name)
+        # Same dimensions are not enough: each plan uses one set of coordinates for all its variables.
+        coord_key = (tuple(sorted((a, c.name) for a, c in vc.by_axis.items())), tuple(c.name for c in vc.aux))
+        groups.setdefault((r.group, tuple(var.dims), coord_key), []).append(r)
     if req.layout == "wide" and len(groups) > 1:
         raise ActorError(
             INCOMPATIBLE_DIMENSIONS,
-            "layout=wide needs variables with the same dimensions; the selection has several dimension sets.",
+            "layout=wide needs variables with the same dimensions and coordinates; the selection has several sets.",
             "Use layout=long, or pick variables from one set: "
             + "; ".join(f"{list(k[1])}: {', '.join(r.path for r in v[:6])}" for k, v in groups.items()),
         )
     plans: list[tuple[Plan, list[VarRef]]] = []
-    for (group, _dims), members in groups.items():
+    for (group, _dims, _coords), members in groups.items():
         plan = plan_for(src.groups[group], group, [m.name for m in members], req)
         plans.append((plan, members))
     per_plan = [(p, p.estimated_rows * (len(m) if req.layout == "long" else 1)) for p, m in plans]
@@ -301,6 +310,8 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
         cols = _columns_for(src.groups[plan.group], plan)
         plan_cols.append(cols)
         for c in cols:
+            while c.name in union and (union[c.name].kind, union[c.name].pa_type) != (c.kind, c.pa_type):
+                c.name += f"_{c.kind}"
             union.setdefault(c.name, c)
 
     def out_name(name: str, units: str | None, kind: str) -> str:
