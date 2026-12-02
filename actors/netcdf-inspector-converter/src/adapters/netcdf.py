@@ -103,8 +103,8 @@ def _inherit_coordinates(
 ) -> xr.Dataset:
     """Add the coordinate variable of each dimension defined in an ancestor group, as NetCDF4 scoping does.
 
-    A dimension resolves to the nearest group that defines it; a dimension defined in this group (shadowing a
-    parent's) never takes the parent's coordinate.
+    The coordinate is the nearest ancestor variable named like the dimension, searching no farther than the group
+    that defines it; a dimension defined in this group (shadowing a parent's) never takes the parent's coordinate.
     """
     if gpath == "/":
         return ds
@@ -114,12 +114,16 @@ def _inherit_coordinates(
     for d in ds.dims:
         if d in ds.variables or d in group_dims.get(gpath, ()):
             continue
-        owner = next((a for a in ancestors if d in group_dims.get(a, ())), None)
-        parent = opened.get(owner) if owner else None
-        if parent is not None and d in parent.variables and parent[d].dims == (d,):
-            var = parent.variables[d].copy()
-            var.encoding = {**var.encoding, INHERITED: owner}
-            add[d] = var
+        # Nearest coordinate variable first (CF search by proximity), up to the group that defines the dimension.
+        for a in ancestors:
+            parent = opened.get(a)
+            if parent is not None and d in parent.variables and parent[d].dims == (d,):
+                var = parent.variables[d].copy()
+                var.encoding = {**var.encoding, INHERITED: var.encoding.get(INHERITED, a)}
+                add[d] = var
+                break
+            if d in group_dims.get(a, ()):
+                break
     return ds.assign_coords(add) if add else ds
 
 

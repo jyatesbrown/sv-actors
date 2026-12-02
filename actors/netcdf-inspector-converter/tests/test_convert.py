@@ -493,3 +493,48 @@ def test_dimension_coordinate_keeps_flag(tmp_path):
         convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
         assert [(r["station"], r["station_QC"]) for r in rows_csv(tmp_path / "o.csv")] == [("101", "1"), ("102", "4")]
     src.close()
+
+
+def test_intermediate_group_coordinate_is_nearest(tmp_path):
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "n.nc"
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("x", 2)
+        nc.createVariable("x", "f8", ("x",))[:] = [0, 1]
+        a = nc.createGroup("a")
+        a.createVariable("x", "f8", ("x",))[:] = [10, 20]
+        a.createGroup("b").createVariable("v", "f8", ("x",))[:] = [1.5, 2.5]
+    src = NetCDFAdapter().open(str(path))
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["/a/b/v"]})
+    convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    assert [(r["x"], r["value"]) for r in rows_csv(tmp_path / "o.csv")] == [("10", "1.5"), ("20", "2.5")]
+    src.close()
+
+
+def test_filters_that_never_overlap_are_empty_selection(tmp_path):
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "m.nc"
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("y", 2)
+        nc.createDimension("x", 2)
+        lat = nc.createVariable("lat", "f8", ("y",))
+        lat.standard_name, lat.units = "latitude", "degrees_north"
+        lat[:] = [10, 20]
+        lon = nc.createVariable("lon", "f8", ("y", "x"))
+        lon.standard_name, lon.units = "longitude", "degrees_east"
+        lon[:] = [[100, 100], [0, 0]]
+        v = nc.createVariable("v", "f8", ("y", "x"))
+        v.coordinates = "lat lon"
+        v[:] = [[1, 2], [3, 4]]
+    src = NetCDFAdapter().open(str(path))
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["v"], "bbox": [-1, 9, 1, 11]})
+    with pytest.raises(ActorError) as e:
+        convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    assert e.value.code == "EMPTY_SELECTION"
+    src.close()
