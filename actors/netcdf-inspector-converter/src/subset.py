@@ -29,9 +29,15 @@ def lon180(values: np.ndarray) -> np.ndarray:
 
 def lon_in_bbox(lon_values: np.ndarray, min_lon: float, max_lon: float) -> np.ndarray:
     v = lon180(lon_values)
-    if min_lon <= max_lon:
-        return (v >= min_lon) & (v <= max_lon)
-    return (v >= min_lon) | (v <= max_lon)
+    # -180 and +180 are the same meridian: test both spellings so edge cells match either bbox edge.
+    alt = np.where(v == 180.0, -180.0, np.where(v == -180.0, 180.0, v))
+
+    def inside(x: np.ndarray) -> np.ndarray:
+        if min_lon <= max_lon:
+            return (x >= min_lon) & (x <= max_lon)
+        return (x >= min_lon) | (x <= max_lon)
+
+    return inside(v) | inside(alt)
 
 
 def to_segments(indices: np.ndarray) -> list[slice]:

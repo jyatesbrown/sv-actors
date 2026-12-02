@@ -149,3 +149,11 @@ def test_ragged_is_unsupported(tmp_path):
     with pytest.raises(ActorError) as ei:
         convert(NetCDFAdapter().open(str(p)), req, Deadline(60), str(tmp_path / "o.csv"))
     assert ei.value.code == "UNSUPPORTED_STRUCTURE"
+
+
+def test_lon_in_bbox_antimeridian_edges():
+    from src.subset import lon_in_bbox
+
+    lons = np.array([-180.0, -179.5, 0.0, 179.5, 180.0])
+    assert lon_in_bbox(lons, -180, -179).tolist() == [True, True, False, False, True]
+    assert lon_in_bbox(lons, 179, 180).tolist() == [True, False, False, True, True]
