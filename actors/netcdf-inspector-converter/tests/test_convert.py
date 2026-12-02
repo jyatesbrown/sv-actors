@@ -452,3 +452,25 @@ def test_flag_uses_grid_of_flagged_value_and_not_drop_missing(tmp_path):
         assert "station" in res.columns and "TEMP_QC" in res.columns
         assert [(r["station"], r["TEMP"], r["TEMP_QC"]) for r in rows] == [("7", "1", "1"), ("9", "3", "1")]
     src.close()
+
+
+def test_coordinate_flag_default_fill_is_null(tmp_path):
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "q.nc"
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("n", 2)
+        p = nc.createVariable("PRES", "f8", ("n",))
+        p.axis, p.standard_name, p.units = "Z", "sea_water_pressure", "dbar"
+        p[:] = [5, 10]
+        q = nc.createVariable("PRES_QC", "i1", ("n",))
+        q.set_auto_maskandscale(False)
+        q[:] = np.array([1, -127], dtype="i1")
+        nc.createVariable("v", "f8", ("n",))[:] = [1, 2]
+    src = NetCDFAdapter().open(str(path))
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["v"]})
+    convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    assert [r["PRES_QC"] for r in rows_csv(tmp_path / "o.csv")] == ["1", ""]
+    src.close()

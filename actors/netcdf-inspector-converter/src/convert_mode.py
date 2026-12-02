@@ -203,6 +203,7 @@ class _CoordCache:
 def _coord_values(var, vals: np.ndarray, kind: str) -> np.ndarray:
     if kind == "qc":
         if np.issubdtype(vals.dtype, np.number):
+            vals = mask_default_fill(vals)
             return np.array([str(int(x)) if np.isfinite(x) else None for x in vals.ravel()], dtype=object).reshape(
                 vals.shape
             )
