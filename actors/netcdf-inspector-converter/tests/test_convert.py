@@ -374,3 +374,26 @@ def test_long_export_skips_grid_outside_bbox(tmp_path):
         convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
     assert e.value.code == "EMPTY_SELECTION"
     src.close()
+
+
+def test_child_dimension_shadowing_parent_keeps_own_index(tmp_path):
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "s.nc"
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("time", 2)
+        t = nc.createVariable("time", "f8", ("time",))
+        t.units, t.standard_name = "days since 2024-01-01", "time"
+        t[:] = [0, 1]
+        g = nc.createGroup("obs")
+        g.createDimension("time", 2)
+        g.createVariable("v", "f8", ("time",))[:] = [1.5, 2.5]
+    src = NetCDFAdapter().open(str(path))
+    assert "time" not in src.groups["/obs"].variables
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["/obs/v"]})
+    convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    rows = rows_csv(tmp_path / "o.csv")
+    assert [(r["time"], r["value"]) for r in rows] == [("0", "1.5"), ("1", "2.5")]
+    src.close()

@@ -79,14 +79,15 @@ class NetCDFAdapter(FormatAdapter):
         try:
             fmt, version = FORMAT_NAMES.get(nc.data_model, (nc.data_model, None))
             dims = _dims(nc)
-            group_paths = [g for g, _ in _walk_groups(nc)]
+            group_dims = {g: set(grp.dimensions) for g, grp in _walk_groups(nc)}
+            group_paths = list(group_dims)
             disk_format = getattr(nc, "disk_format", None)
         finally:
             nc.close()
         groups: dict[str, xr.Dataset] = {}
         for gpath in group_paths:
             ds = xr.open_dataset(path_or_url, engine="netcdf4", group=None if gpath == "/" else gpath, **OPEN_KWARGS)
-            groups[gpath] = _inherit_coordinates(ds, gpath, groups)
+            groups[gpath] = _inherit_coordinates(ds, gpath, groups, group_dims)
         return OpenedSource(
             format_name=fmt,
             format_version=version,
@@ -97,23 +98,28 @@ class NetCDFAdapter(FormatAdapter):
         )
 
 
-def _inherit_coordinates(ds: xr.Dataset, gpath: str, opened: dict[str, xr.Dataset]) -> xr.Dataset:
-    """Add coordinate variables of dimensions defined in an ancestor group (nearest first), as NetCDF4 scoping does."""
+def _inherit_coordinates(
+    ds: xr.Dataset, gpath: str, opened: dict[str, xr.Dataset], group_dims: dict[str, set[str]]
+) -> xr.Dataset:
+    """Add the coordinate variable of each dimension defined in an ancestor group, as NetCDF4 scoping does.
+
+    A dimension resolves to the nearest group that defines it; a dimension defined in this group (shadowing a
+    parent's) never takes the parent's coordinate.
+    """
     if gpath == "/":
         return ds
     parts = gpath.strip("/").split("/")
     ancestors = ["/" + "/".join(parts[:i]) if i else "/" for i in range(len(parts) - 1, -1, -1)]
     add = {}
     for d in ds.dims:
-        if d in ds.variables:
+        if d in ds.variables or d in group_dims.get(gpath, ()):
             continue
-        for a in ancestors:
-            parent = opened.get(a)
-            if parent is not None and d in parent.variables and parent[d].dims == (d,):
-                var = parent.variables[d].copy()
-                var.encoding = {**var.encoding, INHERITED: a}
-                add[d] = var
-                break
+        owner = next((a for a in ancestors if d in group_dims.get(a, ())), None)
+        parent = opened.get(owner) if owner else None
+        if parent is not None and d in parent.variables and parent[d].dims == (d,):
+            var = parent.variables[d].copy()
+            var.encoding = {**var.encoding, INHERITED: owner}
+            add[d] = var
     return ds.assign_coords(add) if add else ds
 
 
