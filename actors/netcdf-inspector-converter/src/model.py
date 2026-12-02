@@ -53,8 +53,13 @@ class VarRef:
         return join_path(self.group, self.name)
 
 
+def own_variables(ds: xr.Dataset) -> list[str]:
+    """Variables defined in this group, without coordinates inherited from an ancestor group."""
+    return [str(n) for n, v in ds.variables.items() if "inherited_from_group" not in v.encoding]
+
+
 def all_variables(src: OpenedSource) -> list[VarRef]:
-    return [VarRef(g, str(n)) for g, ds in src.groups.items() for n in ds.variables]
+    return [VarRef(g, n) for g, ds in src.groups.items() for n in own_variables(ds)]
 
 
 def is_numeric(var: xr.DataArray) -> bool:
@@ -83,7 +88,7 @@ def role_of(ds: xr.Dataset, name: str) -> str:
 def data_variables(src: OpenedSource) -> list[VarRef]:
     out = []
     for g, ds in src.groups.items():
-        for n in ds.variables:
+        for n in own_variables(ds):
             if role_of(ds, str(n)) == "data":
                 out.append(VarRef(g, str(n)))
     return out

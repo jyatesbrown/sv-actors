@@ -11,7 +11,7 @@ import numpy as np
 from .adapters import OpenedSource
 from .config import DEFAULT_MAX_ROWS, HARD_LIMITS, MAX_ATTR_CHARS, MAX_GLOBAL_ATTRS, SUGGEST_TARGET_ROWS
 from .coords import LAT, LON, TIME, VERT, classify, coords_for, decode_times, iso, time_encoding, time_step
-from .model import VarRef, data_variables, join_path, mask_default_fill, role_of, structure, valid_float
+from .model import VarRef, data_variables, join_path, mask_default_fill, own_variables, role_of, structure, valid_float
 
 CF_STANDARD_HINT = {"degree", "degrees", "deg"}
 
@@ -256,8 +256,8 @@ def suggest_convert(src: OpenedSource, source_input: dict, primary: list[VarRef]
 def inspect(src: OpenedSource, source_info: dict) -> dict:
     variables = []
     for g, ds in src.groups.items():
-        for n in ds.variables:
-            variables.append(_variable_entry(ds, g, str(n)))
+        for n in own_variables(ds):
+            variables.append(_variable_entry(ds, g, n))
     data_vars = data_variables(src)
     primary = dominant_group(src, data_vars)
     struct = structure(src, primary)

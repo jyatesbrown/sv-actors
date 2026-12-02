@@ -249,3 +249,27 @@ def test_2d_coordinates_read_per_block(tmp_path, monkeypatch):
     rows = rows_csv(tmp_path / "o.csv")
     assert [(r["latitude"], r["longitude"]) for r in rows] == [("50", "50"), ("51", "50")]
     src.close()
+
+
+def test_child_group_uses_parent_coordinates(tmp_path):
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+    from src.inspect_mode import inspect
+
+    path = tmp_path / "g.nc"
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("time", 2)
+        t = nc.createVariable("time", "f8", ("time",))
+        t.units, t.standard_name = "days since 2024-01-01", "time"
+        t[:] = [0, 1]
+        v = nc.createGroup("obs").createVariable("v", "f8", ("time",))
+        v[:] = [1.5, 2.5]
+    src = NetCDFAdapter().open(str(path))
+    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "timeRange": ["2024-01-02", "2024-01-02"]})
+    convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+    rows = rows_csv(tmp_path / "o.csv")
+    assert [(r["time"], r["variable"], r["value"]) for r in rows] == [("2024-01-02T00:00:00Z", "/obs/v", "2.5")]
+    paths = [v["name"] for v in inspect(src, {"source": "x", "sizeBytes": 1})["variables"]]
+    assert sorted(paths) == ["/obs/v", "time"]
+    src.close()

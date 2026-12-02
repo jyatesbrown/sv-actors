@@ -39,6 +39,9 @@ def _dims(nc: netCDF4.Dataset) -> list[DimInfo]:
     return out
 
 
+INHERITED = "inherited_from_group"
+
+
 class NetCDFAdapter(FormatAdapter):
     """NetCDF3 classic/64-bit and NetCDF4 (HDF5) files on local disk."""
 
@@ -82,9 +85,8 @@ class NetCDFAdapter(FormatAdapter):
             nc.close()
         groups: dict[str, xr.Dataset] = {}
         for gpath in group_paths:
-            groups[gpath] = xr.open_dataset(
-                path_or_url, engine="netcdf4", group=None if gpath == "/" else gpath, **OPEN_KWARGS
-            )
+            ds = xr.open_dataset(path_or_url, engine="netcdf4", group=None if gpath == "/" else gpath, **OPEN_KWARGS)
+            groups[gpath] = _inherit_coordinates(ds, gpath, groups)
         return OpenedSource(
             format_name=fmt,
             format_version=version,
@@ -93,6 +95,26 @@ class NetCDFAdapter(FormatAdapter):
             size_bytes=os.path.getsize(path_or_url),
             extra={"diskFormat": disk_format, "dataModel": fmt},
         )
+
+
+def _inherit_coordinates(ds: xr.Dataset, gpath: str, opened: dict[str, xr.Dataset]) -> xr.Dataset:
+    """Add coordinate variables of dimensions defined in an ancestor group (nearest first), as NetCDF4 scoping does."""
+    if gpath == "/":
+        return ds
+    parts = gpath.strip("/").split("/")
+    ancestors = ["/" + "/".join(parts[:i]) if i else "/" for i in range(len(parts) - 1, -1, -1)]
+    add = {}
+    for d in ds.dims:
+        if d in ds.variables:
+            continue
+        for a in ancestors:
+            parent = opened.get(a)
+            if parent is not None and d in parent.variables and parent[d].dims == (d,):
+                var = parent.variables[d].copy()
+                var.encoding = {**var.encoding, INHERITED: a}
+                add[d] = var
+                break
+    return ds.assign_coords(add) if add else ds
 
 
 class OPeNDAPAdapter(FormatAdapter):
