@@ -125,7 +125,7 @@ def _columns_for(ds, plan: Plan) -> list[Col]:
             cols.append(Col(ref.name, "aux", ref.name, ref.dims, _units(ds, ref.name), typ))
             covered.add(ref.name)
     for c in list(cols):
-        if c.source is None or c.kind == "dim":
+        if c.source is None:
             continue
         qcs = [qc_companion(ds, c.source)]
         if c.kind in ("lat", "lon") and "POSITION_QC" in ds.variables and ds["POSITION_QC"].dims == c.dims:

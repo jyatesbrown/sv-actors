@@ -474,3 +474,22 @@ def test_coordinate_flag_default_fill_is_null(tmp_path):
     convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
     assert [r["PRES_QC"] for r in rows_csv(tmp_path / "o.csv")] == ["1", ""]
     src.close()
+
+
+def test_dimension_coordinate_keeps_flag(tmp_path):
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+
+    path = tmp_path / "d.nc"
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.createDimension("station", 2)
+        nc.createVariable("station", "i4", ("station",))[:] = [101, 102]
+        nc.createVariable("station_QC", "S1", ("station",))[:] = np.array([b"1", b"4"])
+        nc.createVariable("v", "f8", ("station",))[:] = [1, 2]
+    src = NetCDFAdapter().open(str(path))
+    for layout in ("long", "wide"):
+        req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["v"], "layout": layout})
+        convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
+        assert [(r["station"], r["station_QC"]) for r in rows_csv(tmp_path / "o.csv")] == [("101", "1"), ("102", "4")]
+    src.close()
