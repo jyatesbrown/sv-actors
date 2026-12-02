@@ -1,11 +1,11 @@
 # v1 report: NetCDF Inspector & Converter
 
-Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.8). Not published. No pricing configured.
+Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.11). Not published. No pricing configured. Failed/timed-out runs alert by email (Apify monitoring alert).
 
 ## Tests
 
-- `core`: 28 passed.
-- Actor: 44 passed, 0 failed, 0 skipped (`pytest -rA tests`), including the live HYCOM OPeNDAP test.
+- `core`: 31 passed.
+- Actor: 64 passed, 0 failed, 0 skipped (`pytest -rA tests`), including the live HYCOM OPeNDAP test.
 - `ruff check` and `ruff format --check`: clean.
 
 ## Fixtures
@@ -17,7 +17,8 @@ Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.8).
 | hycom | 4D ocean model over OPeNDAP, packed | pass (live; skips if the server is unreachable) |
 | a1b_360day, ref_360day | 360_day calendar | pass |
 | groups | NetCDF4 nested groups | pass |
-| argo | Argo profiles (DSG trajectoryProfile) | pass (converted via auxiliary coordinates) |
+| argo | Argo profiles (DSG trajectoryProfile) | pass (raw, `*_ADJUSTED` and `*_QC` kept; QC in `qc` column / `*_QC` columns) |
+| netcdf3_classic | NETCDF3_CLASSIC generated with netCDF4-python (`scripts/make_netcdf3_classic.py`) | pass (inspect, convert, gzip) |
 | gold_noncf, crm032, bad_units | messy non-CF files | pass (CF hints reported, default fill masked) |
 | truncated, html | non-NetCDF input | pass (`NOT_NETCDF`) |
 | bad_url | 404 | pass (`HTTP_ERROR`) |
@@ -88,11 +89,19 @@ All runs listed in `cost_runs.json`, plus golden/health-check runs HoBKNeYzaiEhg
    limited-permission run token cannot open the owner's named store.
 5. Coordinate values stored at the NetCDF default fill (9.97e36) are treated as missing.
 
+6. gzip applies to CSV, JSON and NDJSON. With Parquet it is ignored and a note is added to the summary, rather
+   than failing the run.
+7. Quality flags: a variable is treated as the flag of another when it is a CF `ancillary_variables` entry with
+   `flag_values`/`flag_meanings`, or is named `<name>_QC`; Argo `POSITION_QC` is attached to latitude/longitude.
+   In wide layout the flags of the selected variables are added as columns automatically.
+8. Variables with the same dimensions but different coordinates are converted as separate parts (long layout) or
+   rejected with `INCOMPATIBLE_DIMENSIONS` (wide layout).
+
 ## Open questions
 
-1. Approve or change the prices in `pricing.md`; charge failed runs a start fee or not.
-2. GitHub token for health-check issues (fine-grained, issues:write on `sv-actors` only), or keep email alerts.
-3. Store category: Apify has no science category.
+1. Synthetic events when pricing is configured: remove `apify-actor-start` and `apify-default-dataset-item` (see `pricing.md`).
+2. GitHub token for health-check issues: not now (your decision); failures alert by Apify monitoring email.
+3. Icon: coming from you.
 4. Google autocomplete / People Also Ask terms were not collected.
 
 ## v2 items
@@ -100,5 +109,4 @@ All runs listed in `cost_runs.json`, plus golden/health-check runs HoBKNeYzaiEhg
 - GRIB2 adapter (`cfgrib`/`eccodes`); generic HDF5 adapter.
 - Ragged DSG (contiguous and indexed) conversion.
 - Zarr and NetCDF output; GeoTIFF for 2D grids.
-- Cheaper large CSV (gzip output option).
 - Polygon selection, nearest-point extraction for a list of stations.

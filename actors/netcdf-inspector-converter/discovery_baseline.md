@@ -15,7 +15,4 @@ agent finds today, to compare after release.
 | hdf5 file reader | 5 | none (RSS readers, HTML to PDF) |
 | ocean data extraction | 5 | none (TikTok) |
 
-Reading: only the literal keyword `netcdf` returns a NetCDF tool; task phrasings ("netcdf to csv", "sea surface
-temperature", "hdf5 file reader") return unrelated scrapers. Listing text should contain the phrases "NetCDF to CSV",
-"OPeNDAP", "HDF5-based NetCDF4", "sea surface temperature", "climate model output" and "ocean model" so that these
-queries match.
+Reading: only the literal keyword `netcdf` returns a NetCDF tool; task phrasings ("netcdf to csv", "sea surface temperature") return unrelated scrapers. Listing text contains the phrases "NetCDF to CSV", "OPeNDAP", "NetCDF4 (HDF5-based)", "CF time", "sea surface temperature", "climate model output" and "ocean model" so that these queries match. "hdf5 file reader" is kept above as a recorded query but is not a target: generic HDF5 is not supported yet.

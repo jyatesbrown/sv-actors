@@ -1,26 +1,28 @@
 # Listing draft (not published)
 
-**Title (Store):** NetCDF Inspector & Converter (CSV, Parquet, JSON, OPeNDAP)
+**Title (Store, 60 chars):** NetCDF to CSV Converter & Inspector (Parquet, JSON, OPeNDAP)
 
-**Short description (≤ 300 chars):** Inspect NetCDF3, NetCDF4 and OPeNDAP datasets: variables, dimensions, units, coordinate ranges, CF time and calendars. Then convert a subset by bounding box, time range, depth and stride to CSV, Parquet, JSON or NDJSON.
+**Short description (262 of 300 chars):** NetCDF to CSV, Parquet or JSON. Inspect NetCDF3, NetCDF4 (HDF5-based) and OPeNDAP datasets, then convert a subset by bbox, time, depth and stride. Decodes CF time, calendars and fill values. For sea surface temperature, climate model output and ocean model data.
 
 **SEO title (≤ 60 chars):** NetCDF to CSV & Parquet Converter with OPeNDAP Subsetting
 
 **SEO description (≤ 155 chars):** Convert NetCDF and OPeNDAP data to CSV, Parquet or JSON. Subset by bbox, time and depth; decodes CF time, calendars, packing and fill values.
 
-**Categories:** Developer tools; Open source / Other (Apify has no science category; final choice in Console).
+**Categories:** Developer tools; AI. Not Open source.
 
-**Tags / search terms:** netcdf, netcdf to csv, netcdf to parquet, netcdf viewer, opendap, thredds, erddap griddap, cf conventions, climate model output, ocean model, sea surface temperature, hdf5 netcdf4, argo profiles, scientific data converter.
+**Tags / search terms:** netcdf, netcdf to csv, netcdf to parquet, netcdf viewer, opendap, thredds, erddap griddap, cf conventions, cf time, climate model output, ocean model, sea surface temperature, netcdf4, scientific data converter.
 
-Search-term sources: Store titles of competing Actors (jumblemog/grib-netcdf-reader "GRIB2 & NetCDF Reader API: Weather Data to CSV, JSON & Maps"; yadroo/nasa-earthdata-search), and the blind-discovery queries in `../discovery_baseline.md`. Google autocomplete and People Also Ask were not collected in this session (no browser search run); open item.
+Not targeted: generic HDF5 (not supported yet; the text says "NetCDF4 (HDF5-based)"), and "argo profiles" (held back until you confirm the Argo handling in the README).
 
-## Site-link block (for stratavitae pages)
+Search-term sources: Store titles of competing Actors (jumblemog/grib-netcdf-reader "GRIB2 & NetCDF Reader API: Weather Data to CSV, JSON & Maps"; yadroo/nasa-earthdata-search), and the blind-discovery queries in `../discovery_baseline.md`. Search Console exports are pending; the listing will be revised when they arrive.
 
-> **NetCDF Inspector & Converter** — inspect NetCDF and OPeNDAP datasets and convert subsets to CSV, Parquet or JSON. [Run on Apify](https://apify.com/<username>/netcdf-inspector-converter)
+### Site-link block (for stratavitae pages)
 
-## AI-agent / MCP example
+> **NetCDF to CSV Converter & Inspector**: inspect NetCDF and OPeNDAP datasets and convert subsets to CSV, Parquet or JSON. [Run on Apify](https://apify.com/rhincodontypus/netcdf-inspector-converter)
 
-Prompt: "What variables are in https://www.ncei.noaa.gov/.../oisst-avhrr-v02r01.20240101.nc, and give me SST for 40–45°N, 10–20°W as CSV."
+### AI-agent / MCP example
 
-1. Agent calls the Actor with `{"mode": "inspect", "fileUrl": "..."}` and reads `dataVariables`, `coordinates` and `suggestedConvertInput`.
-2. Agent calls `{"mode": "convert", "fileUrl": "...", "variables": ["sst"], "bbox": [-20, 40, -10, 45]}` and reads the rows from the dataset (up to 10,000) or `fileUrl` from the result record.
+Prompt: "What variables are in https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc, and give me SST for 40–45°N, 10–20°W as CSV."
+
+1. Agent calls the Actor with `{"mode": "inspect", "fileUrl": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc"}` and reads `dataVariables`, `coordinates` and `suggestedConvertInput`.
+2. Agent calls `{"mode": "convert", "fileUrl": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc", "variables": ["sst"], "bbox": [-20, 40, -10, 45]}` and reads the rows from the dataset (up to 10,000) or `fileUrl` from the result record.

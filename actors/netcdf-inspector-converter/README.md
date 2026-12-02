@@ -1,11 +1,11 @@
-# NetCDF Inspector & Converter
+# NetCDF to CSV Converter & Inspector (Parquet, JSON, OPeNDAP)
 
-Inspect a NetCDF file or OPeNDAP dataset, then convert a subset of it to CSV, Parquet, JSON or NDJSON.
+NetCDF to CSV, Parquet, JSON or NDJSON: inspect a NetCDF file or OPeNDAP dataset, then convert a subset of it to a table. Typical inputs are sea surface temperature grids, climate model output and ocean model output.
 
 - **Inspect** lists groups, dimensions, variables, units, fill values, packing (scale_factor / add_offset), coordinate ranges, the time range and calendar, the vertical range, global attributes and CF-convention hints. It returns a `suggestedConvertInput` you can run as-is.
 - **Convert** extracts the variables you choose, filtered by bounding box, time range, vertical range and stride, into a table with coordinates first and units in the column names.
 
-Supported inputs: NetCDF3 (classic, 64-bit offset, 64-bit data), NetCDF4 / HDF5-based NetCDF including groups, and OPeNDAP (DAP2) dataset URLs such as THREDDS `dodsC` links. GRIB2 and generic HDF5 are not supported in this version.
+Supported inputs: NetCDF3 (classic, 64-bit offset, 64-bit data), NetCDF4 (HDF5-based) including groups, and OPeNDAP (DAP2) dataset URLs such as THREDDS `dodsC` links. Generic HDF5 files that are not NetCDF4 are not supported yet, and neither is GRIB2.
 
 ## How to use it
 
@@ -48,6 +48,7 @@ Output (first rows; the box crosses the antimeridian and the file uses 0..360 lo
 | `stride` | Keep every Nth index, e.g. `{"lat": 4, "lon": 4}`. |
 | `layout` | `long` (default): one row per value with `variable`, `value`, `units`. `wide`: one column per variable; the variables must share dimensions. |
 | `outputFormat` | `csv` (default), `parquet`, `json`, `ndjson`. |
+| `gzip` | Compress a CSV, JSON or NDJSON result file with gzip (`output.csv.gz`). Off by default. Ignored for Parquet, which is already compressed. |
 | `includeStats` | Count, missing, min, max and mean per variable for the subset. |
 | `dropMissing` | Skip rows where every value is missing. |
 | `maxRows` | Stop before extracting if the subset would be larger (default 1,000,000; hard limit 5,000,000). |
@@ -55,16 +56,34 @@ Output (first rows; the box crosses the antimeridian and the file uses 0..360 lo
 ## Output
 
 - **Inspect:** one dataset record and the `OUTPUT` key-value record, with the full report.
-- **Convert:** the result file is saved in the run's key-value store as `output.<format>`. Up to 10,000 rows are also written to the dataset; larger results write one dataset record with the file URL, row count, columns and units. The `OUTPUT` record holds a summary (and statistics when requested).
+- **Convert:** the result file is saved in the run's key-value store as `output.<format>`, or `output.<format>.gz` with `gzip`. Up to 10,000 rows are also written to the dataset; larger results write one dataset record with the file URL, row count, columns and units. The `OUTPUT` record holds a summary (and statistics when requested).
 - **Errors:** one dataset record with `error`, `message` and `fix`, and the run fails with the same message.
 
 Conversion details:
 
 - `scale_factor` and `add_offset` are applied; `_FillValue`, `missing_value` and netCDF default fill values become null.
-- Time is written as ISO 8601 UTC. Non-standard CF calendars (`noleap`, `365_day`, `360_day`, `all_leap`, `julian`) are decoded with cftime; dates that do not exist in the proleptic Gregorian calendar (for example 30 February in `360_day`) are written as they are.
+- CF time is written as ISO 8601 UTC. Non-standard CF calendars (`noleap`, `365_day`, `360_day`, `all_leap`, `julian`) are decoded with cftime; dates that do not exist in the proleptic Gregorian calendar (for example 30 February in `360_day`) are written as they are.
 - Longitudes are written in -180..180.
 - CSV column names carry units (`sst_degC`); Parquet stores units in each field's metadata.
 - Files with several coordinate sets (Argo `N_PROF × N_LEVELS` profiles, curvilinear grids) are converted using their auxiliary coordinates. Ragged-array discrete sampling geometries (`sample_dimension`, `instance_dimension`) return `UNSUPPORTED_STRUCTURE`.
+- Quality flags are kept next to the values they describe. A flag variable is a CF `ancillary_variables` entry with `flag_values` or `flag_meanings`, or a variable named `<name>_QC`. In `long` layout the flag of each value is in the `qc` column; in `wide` layout the flag variables of the selected variables are added as columns. Flags of coordinates (for example `PRES_QC`, `JULD_QC`, `POSITION_QC`) are added as columns in both layouts.
+
+### Argo profiles
+
+Argo files hold raw values (`TEMP`, `PSAL`, `PRES`), adjusted values (`TEMP_ADJUSTED`, `PSAL_ADJUSTED`, `PRES_ADJUSTED`) and their QC flags. All of them are kept: raw and adjusted variables are both converted, `PRES_ADJUSTED` is a column next to `PRES`, and every flag is in the output as described above.
+
+Use the `*_ADJUSTED` values where they are present, and check the QC flags before using a value. Flag meanings are listed in Argo reference table 2 (the flag variables' `conventions` attribute names the table).
+
+```json
+{
+  "mode": "convert",
+  "fileUrl": "https://data-argo.ifremer.fr/dac/coriolis/6902746/profiles/D6902746_001.nc",
+  "variables": ["TEMP", "TEMP_ADJUSTED", "PSAL", "PSAL_ADJUSTED"],
+  "layout": "wide"
+}
+```
+
+Columns: `time, latitude, longitude, PRES_dbar, N_PROF, N_LEVELS, PRES_ADJUSTED_dbar, JULD_QC, POSITION_QC, PRES_QC, PRES_ADJUSTED_QC, TEMP_degC, TEMP_ADJUSTED_degC, PSAL_psu, PSAL_ADJUSTED_psu, TEMP_QC, TEMP_ADJUSTED_QC, PSAL_QC, PSAL_ADJUSTED_QC`.
 
 ## OPeNDAP
 
@@ -122,6 +141,11 @@ Pricing is not set yet.
 
 The Actor runs through the [Apify MCP server](https://mcp.apify.com). An agent should call it twice: first `mode: inspect`, then `mode: convert` with the returned `suggestedConvertInput`, narrowed as needed. Error records carry a `fix` field that states what to change.
 
+Example prompt: "What variables are in https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc, and give me SST for 40–45°N, 10–20°W as CSV."
+
+1. `{"mode": "inspect", "fileUrl": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc"}` returns `dataVariables`, `coordinates` and `suggestedConvertInput`.
+2. `{"mode": "convert", "fileUrl": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc", "variables": ["sst"], "bbox": [-20, 40, -10, 45]}` returns the rows in the dataset (up to 10,000) and the file URL in the `OUTPUT` record.
+
 ## FAQ
 
 **How do I convert NetCDF to CSV?** Run inspect, then convert with `outputFormat: csv`. Each row has time, latitude, longitude and vertical coordinates followed by the values.
@@ -134,4 +158,4 @@ The Actor runs through the [Apify MCP server](https://mcp.apify.com). An agent s
 
 **Can it read NetCDF4 groups?** Yes. Inspect lists the groups; name variables as `/group/variable`.
 
-**Does it read GRIB2 or HDF5?** Not in this version.
+**Does it read GRIB2 or HDF5?** NetCDF4 files, which are HDF5-based, are supported. Generic HDF5 files that are not NetCDF4, and GRIB2, are not supported yet.

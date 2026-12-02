@@ -223,5 +223,83 @@
    "PROXY_SERPS": 0,
    "PROXY_UNBLOCKER_UNITS": 0
   }
+ },
+ {
+  "case": "tiny-convert-10-rows",
+  "runId": "Qejn575TfpKSuo086",
+  "status": "SUCCEEDED",
+  "statusMessage": "",
+  "runTimeSecs": 10.188,
+  "computeUnits": 0.00283,
+  "memMaxMB": 105,
+  "usageTotalUsd": 0.0007736520807296038,
+  "usage": {
+   "ACTOR_COMPUTE_UNITS": 0.000566,
+   "DATASET_READS": 0,
+   "DATASET_WRITES": 5e-05,
+   "KEY_VALUE_STORE_READS": 5e-06,
+   "KEY_VALUE_STORE_WRITES": 0.00015000000000000001,
+   "KEY_VALUE_STORE_LISTS": 0,
+   "REQUEST_QUEUE_READS": 0,
+   "REQUEST_QUEUE_WRITES": 0,
+   "DATA_TRANSFER_INTERNAL_GBYTES": 1.0857824236154558e-06,
+   "DATA_TRANSFER_EXTERNAL_GBYTES": 1.566298305988312e-06,
+   "PROXY_RESIDENTIAL_TRANSFER_GBYTES": 0,
+   "PROXY_SERPS": 0,
+   "PROXY_UNBLOCKER_UNITS": 0
+  },
+  "build": "0.1.10"
+ },
+ {
+  "case": "error-output-too-large-gzip",
+  "runId": "BKZkBRqnJB9FmjtG8",
+  "status": "FAILED",
+  "statusMessage": "OUTPUT_TOO_LARGE: The request would produce about 1,036,800 rows; the limit for this run is 1,000,000. Fix: Add a bbox, timeRange, verticalRange or stride; estimated 1,036,800 rows, limit 1,000,000.",
+  "runTimeSecs": 8.795,
+  "computeUnits": 0.0024430555555555555,
+  "memMaxMB": 106,
+  "usageTotalUsd": 0.0006024813152021832,
+  "usage": {
+   "ACTOR_COMPUTE_UNITS": 0.0004886111111111111,
+   "DATASET_READS": 0,
+   "DATASET_WRITES": 5e-06,
+   "KEY_VALUE_STORE_READS": 5e-06,
+   "KEY_VALUE_STORE_WRITES": 0.0001,
+   "KEY_VALUE_STORE_LISTS": 0,
+   "REQUEST_QUEUE_READS": 0,
+   "REQUEST_QUEUE_WRITES": 0,
+   "DATA_TRANSFER_INTERNAL_GBYTES": 1.0102521628141403e-06,
+   "DATA_TRANSFER_EXTERNAL_GBYTES": 2.9666349291801453e-06,
+   "PROXY_RESIDENTIAL_TRANSFER_GBYTES": 0,
+   "PROXY_SERPS": 0,
+   "PROXY_UNBLOCKER_UNITS": 0
+  },
+  "build": "0.1.10"
+ },
+ {
+  "case": "large-convert-csv-gzip",
+  "runId": "mBBijdZtxD8Yl4E1e",
+  "status": "SUCCEEDED",
+  "statusMessage": "",
+  "runTimeSecs": 12.574,
+  "computeUnits": 0.003492777777777778,
+  "memMaxMB": 321,
+  "usageTotalUsd": 0.0010556019453588459,
+  "usage": {
+   "ACTOR_COMPUTE_UNITS": 0.0006985555555555556,
+   "DATASET_READS": 0,
+   "DATASET_WRITES": 5e-06,
+   "KEY_VALUE_STORE_READS": 5e-06,
+   "KEY_VALUE_STORE_WRITES": 0.00015000000000000001,
+   "KEY_VALUE_STORE_LISTS": 0,
+   "REQUEST_QUEUE_READS": 0,
+   "REQUEST_QUEUE_WRITES": 0,
+   "DATA_TRANSFER_INTERNAL_GBYTES": 0.00019081677310168744,
+   "DATA_TRANSFER_EXTERNAL_GBYTES": 6.229616701602936e-06,
+   "PROXY_RESIDENTIAL_TRANSFER_GBYTES": 0,
+   "PROXY_SERPS": 0,
+   "PROXY_UNBLOCKER_UNITS": 0
+  },
+  "build": "0.1.10"
  }
 ]
