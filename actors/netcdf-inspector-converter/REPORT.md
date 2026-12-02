@@ -1,6 +1,6 @@
 # v1 report: NetCDF Inspector & Converter
 
-Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.11). Not published. No pricing configured. Failed/timed-out runs alert by email (Apify monitoring alert).
+Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.12). Not published. No pricing configured. Failed/timed-out runs alert by email (Apify monitoring alert).
 
 ## Tests
 
@@ -96,6 +96,18 @@ All runs listed in `cost_runs.json`, plus golden/health-check runs HoBKNeYzaiEhg
    In wide layout the flags of the selected variables are added as columns automatically.
 8. Variables with the same dimensions but different coordinates are converted as separate parts (long layout) or
    rejected with `INCOMPATIBLE_DIMENSIONS` (wide layout).
+
+9. The health-check golden record gained `"gzip": false` (new summary field); the first run on the new build failed
+   on that field alone (run vxRthrpdDOb9YsaR1), the rerun passed (run I5fbp36g2hVil2A5e).
+10. Failure alerts: Apify monitoring alert "Run failed or timed out" on this Actor, email to jyatesbrown@gmail.com
+    plus Console notification. Aborted runs are not alerted.
+11. Store categories cannot be chosen before publishing: Console says they are auto-assigned after publication. Target
+    Developer tools and AI; if Apify assigns others, use its category feedback link.
+
+## Test runs this round (exclude from demand metrics)
+
+Qejn575TfpKSuo086 (10-row convert), BKZkBRqnJB9FmjtG8 (gzip run rejected by `maxRows`), mBBijdZtxD8Yl4E1e (1 M-row gzip
+CSV), vxRthrpdDOb9YsaR1 and I5fbp36g2hVil2A5e (health check). Earlier runs are listed in `cost_runs.json`.
 
 ## Open questions
 
