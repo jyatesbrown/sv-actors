@@ -1,6 +1,6 @@
 # v1 report: NetCDF Inspector & Converter
 
-Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.15). Not published. No pricing configured. Failed/timed-out runs alert by email (Apify monitoring alert).
+Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.15). Not published. Pay-per-event pricing configured 2026-12-02 (four custom events, no `apify-actor-start` or `apify-default-dataset-item`); icon set. Failed/timed-out runs alert by email (Apify monitoring alert).
 
 ## Tests
 
@@ -58,7 +58,7 @@ Actors and not this one. The pre-publish checks Console does show, as of build 0
 | Dataset schema, key-value store schema (`OUTPUT`, `output.*`), output schema | done (Console shows a generic "Consider adding these schemas" hint on published Actors that have them too) |
 | Custom SEO title and description | set (private until publish) |
 | Limited permissions | set |
-| Icon | missing; needs an image from Jonathan |
+| Icon | set (Jonathan's image) |
 | Categories | Apify assigns them after publication |
 | Monetization | not set, by instruction |
 
@@ -107,13 +107,13 @@ All runs listed in `cost_runs.json`, plus golden/health-check runs HoBKNeYzaiEhg
 ## Test runs this round (exclude from demand metrics)
 
 Qejn575TfpKSuo086 (10-row convert), BKZkBRqnJB9FmjtG8 (gzip run rejected by `maxRows`), mBBijdZtxD8Yl4E1e (1 M-row gzip
-CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv and kugM8V6K2tbJDtbbG (health check). Earlier runs are listed in `cost_runs.json`.
+CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv and kugM8V6K2tbJDtbbG (health check), ifgPouROqh2gR7Wkl and 4uHeJKbXIsW8GaYF2 (pricing check: success charged `file-converted` 1 and `rows-converted` 1; `URL_NOT_ALLOWED` failure charged nothing). Earlier runs are listed in `cost_runs.json`.
 
 ## Open questions
 
-1. Synthetic events when pricing is configured: remove `apify-actor-start` and `apify-default-dataset-item` (see `pricing.md`).
+1. Synthetic events: removed (your decision); failed runs cost the customer nothing and we absorb their platform cost. Fail-fast URL validation and HEAD/DDS size checks stay before any download.
 2. GitHub token for health-check issues: not now (your decision); failures alert by Apify monitoring email.
-3. Icon: coming from you.
+3. Icon: set.
 4. Google autocomplete / People Also Ask terms were not collected.
 
 ## v2 items
