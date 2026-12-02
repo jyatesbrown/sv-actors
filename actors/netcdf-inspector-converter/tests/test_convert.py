@@ -399,6 +399,38 @@ def test_child_dimension_shadowing_parent_keeps_own_index(tmp_path):
     src.close()
 
 
+def test_ancestor_dimension_shadowed_by_local_namesake_is_unsupported(tmp_path):
+    """netCDF4-python cannot write this (it resolves names), so the file is built with the C library."""
+    import ctypes
+    import glob
+    import os
+
+    import netCDF4
+
+    from src.adapters import NetCDFAdapter
+
+    libs = glob.glob(os.path.join(os.path.dirname(netCDF4.__file__), "..", "netcdf4.libs", "libnetcdf*"))
+    if not libs:
+        pytest.skip("bundled libnetcdf not found")
+    lib, c, ref = ctypes.CDLL(libs[0]), ctypes.c_int, ctypes.byref
+    path = str(tmp_path / "shadow.nc")
+    nc, rt, tv, g, gt, gtv, w = (c() for _ in range(7))
+    for rc in (
+        lib.nc_create(path.encode(), 0x1000, ref(nc)),
+        lib.nc_def_dim(nc, b"time", 3, ref(rt)),
+        lib.nc_def_var(nc, b"time", 6, 1, ref(rt), ref(tv)),
+        lib.nc_def_grp(nc, b"obs", ref(g)),
+        lib.nc_def_dim(g, b"time", 2, ref(gt)),
+        lib.nc_def_var(g, b"time", 6, 1, ref(gt), ref(gtv)),
+        lib.nc_def_var(g, b"w", 6, 1, ref(rt), ref(w)),
+        lib.nc_close(nc),
+    ):
+        assert rc == 0
+    with pytest.raises(ActorError) as ei:
+        NetCDFAdapter().open(path)
+    assert ei.value.code == "UNSUPPORTED_STRUCTURE" and ei.value.details["variables"] == ["/obs/w"]
+
+
 def test_selected_aux_coordinate_does_not_merge_grids(tmp_path):
     import netCDF4
 

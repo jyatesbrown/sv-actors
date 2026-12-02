@@ -5,7 +5,7 @@ Private Actor: https://console.apify.com/actors/68y6NryuovYYiJihL (build 0.1.15)
 ## Tests
 
 - `core`: 31 passed.
-- Actor: 74 passed, 0 failed, 0 skipped (`pytest -rA tests`), including the live HYCOM OPeNDAP test.
+- Actor: 76 passed, 0 failed, 0 skipped (`pytest -rA tests`), including the live HYCOM OPeNDAP test and a live ERDDAP griddap test (`erdMH1chla8day`) checked value by value against ERDDAP's own CSV subset.
 - `ruff check` and `ruff format --check`: clean.
 
 ## Fixtures
@@ -80,6 +80,8 @@ All runs listed in `cost_runs.json`, plus golden/health-check runs HoBKNeYzaiEhg
 2slA0w7v6Qh2xDzoe, K1n4c4KTeQrIPQBFV, x065XSun0dojMvYlG. All were started from the owner account.
 
 ## Decisions not covered by the specification
+
+- A NetCDF4 variable that uses a parent group's dimension while its own group defines one with the same name is read by netCDF4-python/xarray with the child's length and coordinates (wrong values). Such files are now detected at open (HDF5 dimension-scale references) and fail with `UNSUPPORTED_STRUCTURE`, charging nothing.
 
 1. Large CSV outputs cost more than expected: platform bills them as external data transfer (about $0.011 per 1 M
    rows) even when uploaded via the internal API address. Kept CSV as the default as specified.
