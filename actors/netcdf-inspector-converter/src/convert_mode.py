@@ -17,7 +17,15 @@ from .config import BLOCK_ELEMENTS, HARD_LIMITS, MAX_AUX_ELEMENTS
 from .coords import LAT, LON, TIME, VERT, coords_for, iso_times, time_encoding
 from .errors import INCOMPATIBLE_DIMENSIONS, UNSUPPORTED_STRUCTURE
 from .inputs import Request, bad
-from .model import VarRef, data_variables, is_numeric, mask_default_fill, ragged_variables, resolve_variables
+from .model import (
+    VarRef,
+    data_variables,
+    is_numeric,
+    mask_default_fill,
+    qc_companion,
+    ragged_variables,
+    resolve_variables,
+)
 from .subset import Plan, lon180, plan_for
 from .units import with_units
 from .writers import TableWriter
@@ -26,7 +34,7 @@ from .writers import TableWriter
 @dataclass
 class Col:
     name: str
-    kind: str  # time | lat | lon | vertical | dim | aux
+    kind: str  # time | lat | lon | vertical | dim | aux | qc
     source: str | None
     dims: tuple[str, ...]
     units: str | None
@@ -116,6 +124,16 @@ def _columns_for(ds, plan: Plan) -> list[Col]:
         if ds[ref.name].size <= MAX_AUX_ELEMENTS:
             cols.append(Col(ref.name, "aux", ref.name, ref.dims, _units(ds, ref.name), typ))
             covered.add(ref.name)
+    for c in list(cols):
+        if c.source is None or c.kind == "dim":
+            continue
+        qcs = [qc_companion(ds, c.source)]
+        if c.kind in ("lat", "lon") and "POSITION_QC" in ds.variables and ds["POSITION_QC"].dims == c.dims:
+            qcs.append("POSITION_QC")
+        for qc in qcs:
+            if qc and qc not in covered and qc not in plan.variables:
+                cols.append(Col(qc, "qc", qc, c.dims, None, pa.string()))
+                covered.add(qc)
     used: set[str] = set()
     for c in cols:
         # e.g. a 2D coordinate shown as "latitude" next to an index-only dimension named "latitude".
@@ -183,6 +201,12 @@ class _CoordCache:
 
 
 def _coord_values(var, vals: np.ndarray, kind: str) -> np.ndarray:
+    if kind == "qc":
+        if np.issubdtype(vals.dtype, np.number):
+            return np.array([str(int(x)) if np.isfinite(x) else None for x in vals.ravel()], dtype=object).reshape(
+                vals.shape
+            )
+        return np.array([_text(x) for x in vals.ravel()], dtype=object).reshape(vals.shape)
     if vals.dtype == np.float32:
         # Time offsets are decoded unrounded, matching the timeRange filter in plan_for.
         vals = vals.astype("float64") if kind == "time" else f32_to_f64(vals)
@@ -198,6 +222,8 @@ def _coord_values(var, vals: np.ndarray, kind: str) -> np.ndarray:
 
 
 def _text(x) -> str | None:
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return None
     if isinstance(x, bytes):
         x = x.decode("utf-8", "replace")
     s = str(x).strip()
@@ -232,6 +258,14 @@ def _data_block(var, sl: dict[str, slice]) -> np.ndarray:
     return np.array([_text(x) for x in raw.ravel()], dtype=object).reshape(raw.shape)
 
 
+def _flags(var, sl: dict[str, slice]) -> np.ndarray:
+    """Quality flags as text: Argo char flags as-is, numeric flags as integers ("1", not "1.0")."""
+    v = _data_block(var, sl).ravel()
+    if v.dtype == object:
+        return v
+    return np.array([None if not np.isfinite(x) else str(int(x)) for x in v], dtype=object)
+
+
 def _pick_variables(src: OpenedSource, req: Request) -> list[VarRef]:
     if req.variables:
         refs = resolve_variables(src, req.variables)
@@ -239,6 +273,13 @@ def _pick_variables(src: OpenedSource, req: Request) -> list[VarRef]:
         refs = data_variables(src)
         if not refs:
             raise bad("The file has no data variables to convert.", "Name variables explicitly; see mode=inspect.")
+    if req.layout == "wide":
+        chosen = {(r.group, r.name) for r in refs}
+        for r in list(refs):
+            qc = qc_companion(src.groups[r.group], r.name)
+            if qc and (r.group, qc) not in chosen:
+                refs.append(VarRef(r.group, qc))
+                chosen.add((r.group, qc))
     for r in refs:
         var = src.groups[r.group][r.name]
         if var.ndim == 0:
@@ -284,11 +325,13 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
         )
     refs = _pick_variables(src, req)
     groups: dict[tuple, list[VarRef]] = {}
+    selected = {(r.group, r.name) for r in refs}
     for r in refs:
         var = src.groups[r.group][r.name]
         vc = coords_for(src.groups[r.group], r.name)
         # Same dimensions are not enough: each plan uses one set of coordinates for all its variables.
-        coord_key = (tuple(sorted((a, c.name) for a, c in vc.by_axis.items())), tuple(c.name for c in vc.aux))
+        aux = tuple(c.name for c in vc.aux if (r.group, c.name) not in selected)
+        coord_key = (tuple(sorted((a, c.name) for a, c in vc.by_axis.items())), aux)
         groups.setdefault((r.group, tuple(var.dims), coord_key), []).append(r)
     if req.layout == "wide" and len(groups) > 1:
         raise ActorError(
@@ -336,8 +379,11 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
         if c.units:
             units_map[n] = c.units
     var_names: dict[str, str] = {}
+    qc_of = {m.path: qc_companion(src.groups[p.group], m.name) for p, ms in plans for m in ms}
     if req.layout == "long":
         fields += [pa.field("variable", pa.string()), pa.field("value", pa.float64()), pa.field("units", pa.string())]
+        if any(qc_of.values()):
+            fields.append(pa.field("qc", pa.string(), metadata={"description": "quality flag of value"}))
     else:
         plan, members = plans[0]
         ds = src.groups[plan.group]
@@ -398,6 +444,10 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
                             table = table.append_column("variable", pa.array([m.path] * k, pa.string()))
                             table = table.append_column("value", pa.array(v[rk], pa.float64(), from_pandas=True))
                             table = table.append_column("units", pa.array([units_by_var[m.path]] * k, pa.string()))
+                            if "qc" in schema.names:
+                                qc = qc_of[m.path]
+                                flags = _flags(ds[qc], sl)[rk] if qc else [None] * k
+                                table = table.append_column("qc", pa.array(flags, pa.string(), from_pandas=True))
                             buffer = _emit(writer, table, buffer, small)
                     else:
                         rk = keep

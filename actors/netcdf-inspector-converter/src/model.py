@@ -85,6 +85,18 @@ def role_of(ds: xr.Dataset, name: str) -> str:
     return "data"
 
 
+def qc_companion(ds: xr.Dataset, name: str) -> str | None:
+    """Quality-flag variable for ``name``: a CF ancillary variable with flags, or ``<name>_QC`` (Argo)."""
+    var = ds[name]
+    for a in str(var.attrs.get("ancillary_variables", "")).split():
+        if a in ds.variables and ds[a].dims == var.dims:
+            av = ds[a].attrs
+            if "flag_values" in av or "flag_meanings" in av or a.upper().endswith("_QC"):
+                return a
+    qc = f"{name}_QC"
+    return qc if qc in ds.variables and ds[qc].dims == var.dims else None
+
+
 def data_variables(src: OpenedSource) -> list[VarRef]:
     out = []
     for g, ds in src.groups.items():

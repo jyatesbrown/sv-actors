@@ -273,3 +273,16 @@ def test_child_group_uses_parent_coordinates(tmp_path):
     paths = [v["name"] for v in inspect(src, {"source": "x", "sizeBytes": 1})["variables"]]
     assert sorted(paths) == ["/obs/v", "time"]
     src.close()
+
+
+def test_argo_keeps_adjusted_and_qc(open_fx, tmp_path):
+    res, out = run(open_fx, tmp_path, "argo", variables=["TEMP", "TEMP_ADJUSTED"], layout="wide")
+    rows = rows_csv(out)
+    for col in ("TEMP_degC", "TEMP_ADJUSTED_degC", "TEMP_QC", "TEMP_ADJUSTED_QC", "PRES_ADJUSTED_dbar", "PRES_QC"):
+        assert col in res.columns, col
+    assert {"JULD_QC", "POSITION_QC"} <= set(res.columns)
+    assert {r["TEMP_QC"] for r in rows} <= set("0123456789AB ") | {""}
+    res, out = run(open_fx, tmp_path, "argo", variables=["TEMP", "TEMP_ADJUSTED"])
+    rows = rows_csv(out)
+    assert {r["variable"] for r in rows} == {"TEMP", "TEMP_ADJUSTED"} and "qc" in res.columns
+    assert all(r["qc"] for r in rows if r["value"])
