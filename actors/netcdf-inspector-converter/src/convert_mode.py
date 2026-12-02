@@ -430,6 +430,7 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
     if any(not p.estimate_exact for p, _ in plans) or req.drop_missing:
         notes.append("estimatedRows is an upper bound.")
 
+    inside = False
     try:
         for (plan, members), cols in zip(plans, plan_cols, strict=True):
             ds = src.groups[plan.group]
@@ -445,6 +446,7 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
                     for m in plan.masks:
                         sub = m.values[np.ix_(*(idx[d] for d in m.dims))]
                         keep &= _bcast(sub, m.dims, plan.dims, shape)
+                    inside = inside or bool(keep.any())
                     coord_arrays: dict[str, Any] = {}
                     for c in cols:
                         if c.source is None:
@@ -488,6 +490,13 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
                         buffer = _emit(writer, table, buffer, small)
     finally:
         writer.close()
+    if not inside:
+        # estimatedRows can be an upper bound when masks on different dimensions never overlap.
+        raise ActorError(
+            EMPTY_SELECTION,
+            "No points of the selected variables lie inside all the filters at once.",
+            "Widen bbox, timeRange or verticalRange. mode=inspect shows the coordinate ranges of the file.",
+        )
     return ConvertResult(
         rows=writer.rows,
         columns=schema.names,

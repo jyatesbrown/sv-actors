@@ -519,21 +519,31 @@ def test_filters_that_never_overlap_are_empty_selection(tmp_path):
 
     from src.adapters import NetCDFAdapter
 
+    # The bbox keeps (0,1) and (1,0); the depth range keeps (0,0) and (1,1): each dimension overlaps, the points do not.
     path = tmp_path / "m.nc"
     with netCDF4.Dataset(path, "w") as nc:
-        nc.createDimension("y", 2)
-        nc.createDimension("x", 2)
-        lat = nc.createVariable("lat", "f8", ("y",))
-        lat.standard_name, lat.units = "latitude", "degrees_north"
-        lat[:] = [10, 20]
-        lon = nc.createVariable("lon", "f8", ("y", "x"))
-        lon.standard_name, lon.units = "longitude", "degrees_east"
-        lon[:] = [[100, 100], [0, 0]]
-        v = nc.createVariable("v", "f8", ("y", "x"))
-        v.coordinates = "lat lon"
-        v[:] = [[1, 2], [3, 4]]
+        for d, n in (("z", 1), ("y", 2), ("x", 2)):
+            nc.createDimension(d, n)
+        for name, std, units in (("lat", "latitude", "degrees_north"), ("lon", "longitude", "degrees_east")):
+            c = nc.createVariable(name, "f8", ("y", "x"))
+            c.standard_name, c.units = std, units
+            c[:] = [[0, 10], [10, 0]]
+        dep = nc.createVariable("depth", "f8", ("z", "y", "x"))
+        dep.standard_name, dep.units, dep.positive, dep.axis = "depth", "m", "down", "Z"
+        dep[:] = [[[5, 100], [100, 5]]]
+        v = nc.createVariable("v", "f8", ("z", "y", "x"))
+        v.coordinates = "depth lat lon"
+        v[:] = [[[1, 2], [3, 4]]]
     src = NetCDFAdapter().open(str(path))
-    req = parse_input({"fileUrl": "https://e.org/x.nc", "mode": "convert", "variables": ["v"], "bbox": [-1, 9, 1, 11]})
+    req = parse_input(
+        {
+            "fileUrl": "https://e.org/x.nc",
+            "mode": "convert",
+            "variables": ["v"],
+            "bbox": [5, 5, 15, 15],
+            "verticalRange": [0, 10],
+        }
+    )
     with pytest.raises(ActorError) as e:
         convert(src, req, Deadline(300), str(tmp_path / "o.csv"))
     assert e.value.code == "EMPTY_SELECTION"
