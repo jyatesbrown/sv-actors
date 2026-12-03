@@ -143,15 +143,15 @@ async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list
     vc = coords_for(ds, var)
     lat_ref, lon_ref = vc.by_axis.get(LAT), vc.by_axis.get(LON)
     lat_dim, lon_dim = axis_dim(ds, lat_ref, vc.dims), axis_dim(ds, lon_ref, vc.dims)
-    if not (lat_dim and lon_dim) or lat_dim == lon_dim:
+    t_ref, z_ref = vc.by_axis.get(TIME), vc.by_axis.get(VERT)
+    t_dim = t_ref.name if t_ref and t_ref.is_dim_coord else None
+    z_dim = z_ref.name if z_ref and z_ref.is_dim_coord else None
+    if not (lat_dim and lon_dim) or len({lat_dim, lon_dim, t_dim, z_dim} - {None}) < 2 + bool(t_dim) + bool(z_dim):
         raise ActorError(
             NOT_GRIDDED,
             f"Variable {var!r} has no 1D latitude and longitude dimensions (dims: {', '.join(vc.dims)}).",
             "v1 supports regular and rectilinear lat/lon grids. Curvilinear (2D lat/lon) grids are not supported yet.",
         )
-    t_ref, z_ref = vc.by_axis.get(TIME), vc.by_axis.get(VERT)
-    t_dim = t_ref.name if t_ref and t_ref.is_dim_coord else None
-    z_dim = z_ref.name if z_ref and z_ref.is_dim_coord else None
     for d in vc.dims:
         if d not in (lat_dim, lon_dim, t_dim, z_dim) and ds.sizes[d] > 1:
             raise ActorError(
