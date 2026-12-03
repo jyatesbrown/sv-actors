@@ -240,3 +240,43 @@ def test_value_near_fill_kept():
     da.encoding = {"_FillValue": -9.99}
     vals, _ = mask(da.values, da)
     assert np.isnan(vals[0]) and vals[1] == -9.9900101
+
+
+def test_transect_lat_along_time_not_gridded(local, tmp_path, monkeypatch):
+    import numpy as np
+    import xarray as xr
+
+    import conftest
+
+    monkeypatch.setattr(conftest, "FIX", tmp_path)
+    xr.Dataset(
+        {"v": (("time", "x"), np.ones((3, 2), "float32"))},
+        coords={
+            "time": ("time", [0.0, 1.0, 2.0], {"units": "days since 2020-01-01"}),
+            "lat": ("time", [0.0, 1.0, 2.0], {"standard_name": "latitude", "units": "degrees_north"}),
+            "lon": ("x", [10.0, 11.0], {"standard_name": "longitude", "units": "degrees_east"}),
+        },
+    ).to_netcdf(tmp_path / "tr.nc")
+    with pytest.raises(ActorError) as e:
+        local("tr.nc", {"variable": "v", "points": [{"lat": 0, "lon": 10}], "timestamps": ["2020-01-01"]})
+    assert e.value.code == "NOT_GRIDDED"
+
+
+def test_monthly_31_day_interval_midpoint_matches():
+    import numpy as np
+
+    from src.grid import TimeAxis
+
+    days = np.array([15.0, 45.0, 76.0, 106.0, 137.0])  # 30, 31, 30, 31 day steps
+    from sv_core.netcdf.coords import TimeEncoding
+
+    ax = TimeAxis(days, TimeEncoding("days since 2000-01-01", "standard"))
+    assert ax.match("2000-03-03T00:00:00Z") is not None  # 15.5 days after step 45
+
+
+def test_single_level_float32_depth_matches():
+    import numpy as np
+
+    from src.grid import Axis
+
+    assert Axis(np.array([0.1], "float32")).locate(0.1) is not None
