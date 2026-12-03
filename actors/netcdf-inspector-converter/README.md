@@ -148,6 +148,12 @@ Example prompt: "What variables are in https://www.ncei.noaa.gov/data/sea-surfac
 1. `{"mode": "inspect", "fileUrl": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc"}` returns `dataVariables`, `coordinates` and `suggestedConvertInput`.
 2. `{"mode": "convert", "fileUrl": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc", "variables": ["sst"], "bbox": [-20, 40, -10, 45]}` returns the rows in the dataset (up to 10,000) and the file URL in the `OUTPUT` record.
 
+## Related
+
+Need values at specific lat/lon points over time instead of a bounding box? Use
+[Gridded Point Extractor](https://apify.com/rhincodontypus/gridded-point-extractor): up to 500 points × 1,000 times
+per run from ERDDAP, OPeNDAP or NetCDF, with the grid cell used, its distance and fill flags per row.
+
 ## FAQ
 
 **How do I convert NetCDF to CSV?** Run inspect, then convert with `outputFormat: csv`. Each row has time, latitude, longitude and vertical coordinates followed by the values.

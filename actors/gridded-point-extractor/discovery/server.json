@@ -1,0 +1,15 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.jyatesbrown/gridded-point-extractor",
+  "description": "Point time series (lat, lon, optional depth) from ERDDAP griddap, OPeNDAP and NetCDF grids, through the Apify MCP server.",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=rhincodontypus/gridded-point-extractor",
+      "headers": [
+        {"name": "Authorization", "description": "Bearer <Apify API token>", "isRequired": true, "isSecret": true}
+      ]
+    }
+  ]
+}

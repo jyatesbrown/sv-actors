@@ -52,7 +52,7 @@ class FakeLedger:
 
 @pytest.fixture
 def actor(monkeypatch):
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     fake = FakeActor()
     monkeypatch.setattr(main, "Actor", fake)

@@ -5,14 +5,12 @@ from __future__ import annotations
 import asyncio
 import os
 import tempfile
-from datetime import UTC, datetime
 
 from apify import Actor
 
+from sv_core import runtime
 from sv_core.billing import Ledger, units
-from sv_core.errors import ActorError, internal_error
 from sv_core.limits import Deadline
-from sv_core.logging import log_event
 
 from .config import EVENT_CONVERTED, EVENT_INSPECT, EVENT_ROWS, EVENT_STATS, HARD_LIMITS, ROWS_PER_UNIT
 from .convert_mode import convert
@@ -23,44 +21,11 @@ from .writers import CONTENT_TYPES, GZIP_CONTENT_TYPE, GZIP_FORMATS
 
 
 def run_deadline() -> Deadline:
-    budget = HARD_LIMITS.run_timeout_s
-    timeout_at = os.environ.get("ACTOR_TIMEOUT_AT") or os.environ.get("APIFY_TIMEOUT_AT")
-    if timeout_at:
-        try:
-            end = datetime.fromisoformat(timeout_at.replace("Z", "+00:00"))
-            budget = min(budget, (end - datetime.now(UTC)).total_seconds())
-        except ValueError:
-            pass
-    return Deadline(max(30.0, budget - HARD_LIMITS.timeout_margin_s))
+    return runtime.run_deadline(HARD_LIMITS)
 
 
 async def store_file(key: str, path: str, content_type: str) -> str:
-    """Write a result file to the default key-value store and return its URL."""
-    store = await Actor.open_key_value_store()
-    store_id = os.environ.get("ACTOR_DEFAULT_KEY_VALUE_STORE_ID")
-    token = os.environ.get("APIFY_TOKEN")
-    if Actor.is_at_home() and store_id and token:
-        import httpx
-
-        # The internal API base URL keeps the upload off billed external data transfer.
-        base = str(Actor.configuration.api_base_url or "https://api.apify.com").rstrip("/")
-        Actor.log.info(f"Uploading result file via {base.split('//')[-1].split('/')[0]}")
-        url = f"{base}/v2/key-value-stores/{store_id}/records/{key}"
-
-        async def body():
-            with open(path, "rb") as fh:
-                while chunk := fh.read(1 << 20):
-                    yield chunk
-
-        async with httpx.AsyncClient(timeout=httpx.Timeout(300.0)) as client:
-            resp = await client.put(
-                url, content=body(), headers={"Content-Type": content_type, "Authorization": f"Bearer {token}"}
-            )
-            resp.raise_for_status()
-    else:
-        with open(path, "rb") as fh:
-            await store.set_value(key, fh.read(), content_type=content_type)
-    return await store.get_public_url(key)
+    return await runtime.store_file(Actor, key, path, content_type)
 
 
 async def process(raw: dict, ledger: Ledger) -> dict:
@@ -141,20 +106,4 @@ async def process(raw: dict, ledger: Ledger) -> dict:
 
 
 async def main() -> None:
-    async with Actor:
-        raw = await Actor.get_input() or {}
-        ledger = Ledger()
-        try:
-            await process(raw, ledger)
-        except Exception as exc:  # noqa: BLE001
-            ledger.discard()
-            err = exc if isinstance(exc, ActorError) else internal_error(exc)
-            if not isinstance(exc, ActorError):
-                Actor.log.exception("Unexpected error")
-            record = err.to_record()
-            log_event(Actor.log, "error", **record)
-            await Actor.push_data({"type": "error", **record})
-            await Actor.set_value("OUTPUT", record)
-            await Actor.fail(status_message=err.status_message())
-            return
-        await ledger.commit()
+    await runtime.run_actor(process)

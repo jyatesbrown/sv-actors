@@ -243,7 +243,7 @@ def iso_times(values: np.ndarray, enc: TimeEncoding) -> np.ndarray:
 
 def parse_iso_to_num(text: str, enc: TimeEncoding) -> float:
     """ISO 8601 string -> numeric value in the variable's units and calendar."""
-    from .inputs import parse_iso
+    from .timeparse import parse_iso
 
     dt = parse_iso(text)
     if dt.tzinfo is not None:

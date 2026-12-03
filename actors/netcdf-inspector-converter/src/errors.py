@@ -1,9 +1,17 @@
-"""Error codes specific to this Actor (shared codes live in sv_core.errors)."""
+"""Error codes specific to this Actor (shared codes live in sv_core.errors and sv_core.netcdf.errors)."""
 
-NOT_NETCDF = "NOT_NETCDF"
-OPENDAP_FAILED = "OPENDAP_FAILED"
-UNSUPPORTED_STRUCTURE = "UNSUPPORTED_STRUCTURE"
-VARIABLE_NOT_FOUND = "VARIABLE_NOT_FOUND"
+from sv_core.netcdf.errors import NOT_NETCDF, OPENDAP_FAILED, UNSUPPORTED_STRUCTURE, VARIABLE_NOT_FOUND
+
 INCOMPATIBLE_DIMENSIONS = "INCOMPATIBLE_DIMENSIONS"
 EMPTY_SELECTION = "EMPTY_SELECTION"
 COORDINATE_NOT_FOUND = "COORDINATE_NOT_FOUND"
+
+__all__ = [
+    "COORDINATE_NOT_FOUND",
+    "EMPTY_SELECTION",
+    "INCOMPATIBLE_DIMENSIONS",
+    "NOT_NETCDF",
+    "OPENDAP_FAILED",
+    "UNSUPPORTED_STRUCTURE",
+    "VARIABLE_NOT_FOUND",
+]
