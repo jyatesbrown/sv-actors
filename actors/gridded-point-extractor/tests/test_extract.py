@@ -144,3 +144,31 @@ def test_unknown_variable(local):
     with pytest.raises(ActorError) as e:
         local("lon0360.nc", {"variable": "sst", "points": PTS, "timestamps": ["2020-01-01"]})
     assert e.value.code == "VARIABLE_NOT_FOUND"
+
+
+def test_busy_server_is_retried(local, monkeypatch):
+    import src.extract as ex
+
+    real, calls = ex.read, []
+
+    async def flaky(dset, var, sel):
+        calls.append(1)
+        if len(calls) == 1:
+            raise ActorError("HTTP_ERROR", "503", "retry", httpStatus=503)
+        return await real(dset, var, sel)
+
+    monkeypatch.setattr(ex, "read", flaky)
+    monkeypatch.setattr(ex, "RETRY_PAUSES_S", (0.0,))
+    rows, _ = local("lon0360.nc", {"variable": "temp", "points": PTS[:1], "timestamps": ["2020-01-01"]})
+    assert len(calls) == 2 and rows[0]["flag"] == "OK"
+
+
+def test_not_found_is_not_retried(local, monkeypatch):
+    import src.extract as ex
+
+    async def missing(dset, var, sel):
+        raise ActorError("HTTP_ERROR", "404", "check", httpStatus=404)
+
+    monkeypatch.setattr(ex, "read", missing)
+    with pytest.raises(ActorError):
+        local("lon0360.nc", {"variable": "temp", "points": PTS[:1], "timestamps": ["2020-01-01"]})

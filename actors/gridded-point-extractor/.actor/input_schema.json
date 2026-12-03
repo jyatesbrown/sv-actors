@@ -1,0 +1,90 @@
+{
+    "title": "Gridded Data Point Extractor input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "sourceUrl": {
+            "title": "Dataset URL",
+            "type": "string",
+            "editor": "textfield",
+            "description": "ERDDAP griddap dataset URL (for example https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg_LonPM180), OPeNDAP URL (THREDDS dodsC, Hyrax) or direct NetCDF file URL. ERDDAP and OPeNDAP are subset on the server; a direct NetCDF file is downloaded once (max 2 GB). THREDDS fileServer links are read through the server's OPeNDAP endpoint when it has one.",
+            "prefill": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg_LonPM180"
+        },
+        "variable": {
+            "title": "Variable",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Name of the gridded variable, for example sst. Case-insensitive; use the NetCDF Inspector & Converter Actor to list a file's variables.",
+            "prefill": "sst"
+        },
+        "points": {
+            "title": "Points",
+            "type": "array",
+            "editor": "json",
+            "description": "Up to 500 points: objects with id (optional, defaults to p1, p2, ...), lat, lon (-180–180 or 0–360) and optional depth in the dataset's vertical units. [lat, lon] pairs also work.",
+            "prefill": [
+                {
+                    "id": "monterey-bay",
+                    "lat": 36.6,
+                    "lon": -122.1
+                },
+                {
+                    "id": "hawaii",
+                    "lat": 21.3,
+                    "lon": -157.9
+                }
+            ]
+        },
+        "timestamps": {
+            "title": "Timestamps",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Up to 1,000 ISO 8601 times. A date (2024-01-15) matches the time step on that date; a date-time matches the nearest time step within half a step. Use timestamps or timeRange, not both.",
+            "prefill": [
+                "2024-01-15",
+                "2024-07-15"
+            ]
+        },
+        "timeRange": {
+            "title": "Time range",
+            "type": "array",
+            "editor": "stringList",
+            "description": "[start, end], both inclusive (an end date includes that whole day). Every time step in the range is returned, up to 1,000 steps."
+        },
+        "method": {
+            "title": "Method",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "nearest",
+                "bilinear"
+            ],
+            "enumTitles": [
+                "Nearest grid cell (default)",
+                "Bilinear interpolation of the 4 surrounding cells"
+            ],
+            "default": "nearest",
+            "description": "nearest returns the value of the closest grid cell. bilinear interpolates the four surrounding cells; missing cells are left out and the row is flagged PARTIAL_FILL."
+        },
+        "outputFormat": {
+            "title": "Output format",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "json",
+                "csv"
+            ],
+            "enumTitles": [
+                "JSON dataset rows (default)",
+                "CSV file in the key-value store"
+            ],
+            "default": "json",
+            "description": "json pushes one dataset row per point per time. csv writes output.csv to the key-value store and pushes one row with its URL."
+        }
+    },
+    "required": [
+        "sourceUrl",
+        "variable",
+        "points"
+    ]
+}

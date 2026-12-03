@@ -1,0 +1,103 @@
+[
+ {
+  "case": "1-point",
+  "runId": "kMyRowMzerYPyJ3Gh",
+  "status": "SUCCEEDED",
+  "statusMessage": null,
+  "runTimeSecs": 11.144,
+  "computeUnits": 0.0030955555555555554,
+  "memMaxMB": 118,
+  "usageTotalUsd": 0.0006800801903224654,
+  "usage": {
+   "ACTOR_COMPUTE_UNITS": 0.0006191111111111111,
+   "DATASET_READS": 0,
+   "DATASET_WRITES": 0,
+   "KEY_VALUE_STORE_READS": 5e-06,
+   "KEY_VALUE_STORE_WRITES": 5e-05,
+   "KEY_VALUE_STORE_LISTS": 0,
+   "REQUEST_QUEUE_READS": 0,
+   "REQUEST_QUEUE_WRITES": 0,
+   "DATA_TRANSFER_INTERNAL_GBYTES": 1.1497177183628083e-07,
+   "DATA_TRANSFER_EXTERNAL_GBYTES": 5.854107439517975e-06,
+   "PROXY_RESIDENTIAL_TRANSFER_GBYTES": 0,
+   "PROXY_SERPS": 0,
+   "PROXY_UNBLOCKER_UNITS": 0
+  },
+  "rows": 1,
+  "billableValues": 1,
+  "subsetRequests": 1,
+  "valuesFetched": 1,
+  "bytesFetched": 7692,
+  "flags": {
+   "OK": 1
+  }
+ },
+ {
+  "case": "500x30-consecutive",
+  "runId": "dh70aUaz6G8Y6c9MA",
+  "status": "SUCCEEDED",
+  "statusMessage": null,
+  "runTimeSecs": 134.012,
+  "computeUnits": 0.03722555555555555,
+  "memMaxMB": 179,
+  "usageTotalUsd": 0.0051020946040600534,
+  "usage": {
+   "ACTOR_COMPUTE_UNITS": 0.007445111111111111,
+   "DATASET_READS": 0,
+   "DATASET_WRITES": 0.05,
+   "KEY_VALUE_STORE_READS": 5e-06,
+   "KEY_VALUE_STORE_WRITES": 5e-05,
+   "KEY_VALUE_STORE_LISTS": 0,
+   "REQUEST_QUEUE_READS": 0,
+   "REQUEST_QUEUE_WRITES": 0,
+   "DATA_TRANSFER_INTERNAL_GBYTES": 1.4010351151227952e-06,
+   "DATA_TRANSFER_EXTERNAL_GBYTES": 0.00016001854091882706,
+   "PROXY_RESIDENTIAL_TRANSFER_GBYTES": 0,
+   "PROXY_SERPS": 0,
+   "PROXY_UNBLOCKER_UNITS": 0
+  },
+  "rows": 15000,
+  "billableValues": 15000,
+  "subsetRequests": 175,
+  "valuesFetched": 4320360,
+  "bytesFetched": 18700384,
+  "flags": {
+   "OK": 11370,
+   "FILL": 3630
+  }
+ },
+ {
+  "case": "500x30-monthly",
+  "runId": "3ia9C6PoKGsvYZ5Tq",
+  "status": "SUCCEEDED",
+  "statusMessage": null,
+  "runTimeSecs": 310.651,
+  "computeUnits": 0.08629194444444445,
+  "memMaxMB": 288,
+  "usageTotalUsd": 0.015181374968177739,
+  "usage": {
+   "ACTOR_COMPUTE_UNITS": 0.01725838888888889,
+   "DATASET_READS": 0,
+   "DATASET_WRITES": 0.07500000000000001,
+   "KEY_VALUE_STORE_READS": 5e-06,
+   "KEY_VALUE_STORE_WRITES": 0.0001,
+   "KEY_VALUE_STORE_LISTS": 0,
+   "REQUEST_QUEUE_READS": 0,
+   "REQUEST_QUEUE_WRITES": 0,
+   "DATA_TRANSFER_INTERNAL_GBYTES": 1.5538651496171952e-06,
+   "DATA_TRANSFER_EXTERNAL_GBYTES": 0.001124355010688305,
+   "PROXY_RESIDENTIAL_TRANSFER_GBYTES": 0,
+   "PROXY_SERPS": 0,
+   "PROXY_UNBLOCKER_UNITS": 0
+  },
+  "rows": 15000,
+  "billableValues": 15000,
+  "subsetRequests": 1680,
+  "valuesFetched": 13328130,
+  "bytesFetched": 67314840,
+  "flags": {
+   "OK": 11370,
+   "FILL": 3630
+  }
+ }
+]

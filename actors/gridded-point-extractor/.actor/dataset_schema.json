@@ -1,0 +1,213 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "pointId": {
+                "type": "string",
+                "description": "Point id from the input."
+            },
+            "requestedLatitude": {
+                "type": "number",
+                "description": "Latitude as given."
+            },
+            "requestedLongitude": {
+                "type": "number",
+                "description": "Longitude as given."
+            },
+            "requestedDepth": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Depth as given, or null."
+            },
+            "gridLatitude": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Latitude of the grid cell used (nearest cell for bilinear); null when out of bounds."
+            },
+            "gridLongitude": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Longitude of the grid cell used, in the convention of the requested longitude."
+            },
+            "gridDepth": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Vertical level used, in the dataset's units."
+            },
+            "distanceKm": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Great-circle distance from the requested point to the grid cell centre, km."
+            },
+            "requestedTime": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Timestamp or time range as given."
+            },
+            "time": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Time of the grid step used, ISO 8601 (CF time decoded, any calendar)."
+            },
+            "variable": {
+                "type": "string",
+                "description": "Variable name."
+            },
+            "value": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Value after scale_factor/add_offset; null when missing or out of bounds."
+            },
+            "units": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Units of the variable."
+            },
+            "flag": {
+                "type": "string",
+                "description": "OK, FILL (fill/missing value), PARTIAL_FILL (bilinear with some cells missing), OUT_OF_VALID_RANGE or OUT_OF_BOUNDS."
+            },
+            "method": {
+                "type": "string",
+                "description": "nearest or bilinear."
+            },
+            "cellsUsed": {
+                "type": "integer",
+                "description": "Grid cells that contributed to the value."
+            },
+            "type": {
+                "type": "string",
+                "description": "result-file (CSV output) or error; data rows have no type."
+            },
+            "error": {
+                "type": "string",
+                "description": "Error code, for example LIMIT_EXCEEDED, VARIABLE_NOT_FOUND, NOT_GRIDDED."
+            },
+            "message": {
+                "type": "string",
+                "description": "What went wrong."
+            },
+            "fix": {
+                "type": "string",
+                "description": "What to change in the input."
+            },
+            "fileUrl": {
+                "type": "string",
+                "description": "CSV output URL (result-file row)."
+            }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Point time series",
+            "transformation": {
+                "fields": [
+                    "pointId",
+                    "requestedLatitude",
+                    "requestedLongitude",
+                    "requestedDepth",
+                    "gridLatitude",
+                    "gridLongitude",
+                    "gridDepth",
+                    "distanceKm",
+                    "requestedTime",
+                    "time",
+                    "variable",
+                    "value",
+                    "units",
+                    "flag",
+                    "method",
+                    "cellsUsed"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "pointId": {
+                        "label": "pointId",
+                        "format": "text"
+                    },
+                    "requestedLatitude": {
+                        "label": "requestedLatitude",
+                        "format": "number"
+                    },
+                    "requestedLongitude": {
+                        "label": "requestedLongitude",
+                        "format": "number"
+                    },
+                    "requestedDepth": {
+                        "label": "requestedDepth",
+                        "format": "number"
+                    },
+                    "gridLatitude": {
+                        "label": "gridLatitude",
+                        "format": "number"
+                    },
+                    "gridLongitude": {
+                        "label": "gridLongitude",
+                        "format": "number"
+                    },
+                    "gridDepth": {
+                        "label": "gridDepth",
+                        "format": "number"
+                    },
+                    "distanceKm": {
+                        "label": "distanceKm",
+                        "format": "number"
+                    },
+                    "requestedTime": {
+                        "label": "requestedTime",
+                        "format": "text"
+                    },
+                    "time": {
+                        "label": "time",
+                        "format": "text"
+                    },
+                    "variable": {
+                        "label": "variable",
+                        "format": "text"
+                    },
+                    "value": {
+                        "label": "value",
+                        "format": "number"
+                    },
+                    "units": {
+                        "label": "units",
+                        "format": "text"
+                    },
+                    "flag": {
+                        "label": "flag",
+                        "format": "text"
+                    },
+                    "method": {
+                        "label": "method",
+                        "format": "text"
+                    },
+                    "cellsUsed": {
+                        "label": "cellsUsed",
+                        "format": "text"
+                    }
+                }
+            }
+        }
+    }
+}

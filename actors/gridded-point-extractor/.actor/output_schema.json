@@ -1,0 +1,21 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "Gridded Data Point Extractor output",
+    "properties": {
+        "results": {
+            "type": "string",
+            "title": "Point time series rows",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        },
+        "summary": {
+            "type": "string",
+            "title": "Run summary (grid, flags, billable values)",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+        },
+        "csv": {
+            "type": "string",
+            "title": "CSV output (outputFormat csv)",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/output.csv"
+        }
+    }
+}

@@ -7,14 +7,23 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from sv_core.errors import ActorError
+from sv_core.errors import FETCH_FAILED, ActorError
 from sv_core.limits import Deadline
 from sv_core.netcdf.coords import LAT, LON, TIME, VERT, coords_for, time_encoding
 from sv_core.netcdf.errors import UNSUPPORTED_STRUCTURE
 from sv_core.netcdf.model import resolve_variables
 from sv_core.netcdf.values import OUT_OF_VALID_RANGE, VALID
 
-from .config import CONCURRENCY, MAX_FETCH_ELEMENTS, MAX_TIMESTAMPS, MERGE_ELEMENTS, TILE
+from .config import (
+    CONCURRENCY,
+    MAX_FETCH_ELEMENTS,
+    MAX_GAP_STEPS,
+    MAX_TIMESTAMPS,
+    MERGE_ELEMENTS,
+    REQUEST_VALUES,
+    RETRY_PAUSES_S,
+    TILES,
+)
 from .errors import LIMIT_EXCEEDED, NOT_GRIDDED
 from .grid import Axis, TimeAxis, haversine_km, like_request, lon_axis, to_convention
 from .inputs import Point, Request, bad
@@ -72,14 +81,46 @@ class Group:
         return min(la), max(la), min(lo), max(lo)
 
 
+def retryable(exc: ActorError) -> bool:
+    """Timeouts and busy-server responses (public ERDDAP servers answer 503 when overloaded)."""
+    status = (exc.details or {}).get("httpStatus")
+    return exc.code == FETCH_FAILED or status in (429, 500, 502, 503, 504)
+
+
 def time_runs(indices: list[int], per_step: int) -> list[tuple[int, int]]:
     runs: list[list[int]] = []
     for i in indices:
-        if runs and (i - runs[-1][1] - 1) * per_step <= MERGE_ELEMENTS:
+        gap = i - runs[-1][1] - 1 if runs else 0
+        if runs and gap <= MAX_GAP_STEPS and gap * per_step <= MERGE_ELEMENTS:
             runs[-1][1] = i
         else:
             runs.append([i, i])
     return [(a, b) for a, b in runs]
+
+
+def plan(placed: list[Placed], t_needed: list[int], has_time: bool):
+    """Pick the tile size with the lowest cost: one request counts as REQUEST_VALUES fetched values.
+
+    Points whose cells share a tile share one request per run of time steps. Small tiles waste requests on clustered
+    points; big tiles fetch cells nobody asked for. Per-request latency dominates on ERDDAP and THREDDS.
+    """
+    best = None
+    for tile in TILES:
+        groups: dict[tuple, Group] = {}
+        for pl in placed:
+            for i, j, _ in pl.cells:
+                groups.setdefault((pl.z, i // tile, j // tile), Group(pl.z)).cells.add((i, j))
+        jobs, total = [], 0
+        for key, g in groups.items():
+            la0, la1, lo0, lo1 = g.bbox
+            per_step = (la1 - la0 + 1) * (lo1 - lo0 + 1)
+            for run in time_runs(t_needed, per_step) if has_time else [None]:
+                total += per_step * ((run[1] - run[0] + 1) if run else 1)
+                jobs.append((key, run))
+        cost = len(jobs) * REQUEST_VALUES + total
+        if best is None or (total <= MAX_FETCH_ELEMENTS and (cost < best[0] or best[4] > MAX_FETCH_ELEMENTS)):
+            best = (cost, tile, groups, jobs, total)
+    return best[1:]
 
 
 async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list[dict], dict]:
@@ -190,27 +231,13 @@ async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list
     if "depth-ignored" in notes:
         notes[notes.index("depth-ignored")] = f"Variable {var!r} has no vertical dimension; point depths were ignored."
 
-    # group cells into tiles, fetch each tile's bbox for runs of needed time indices
     t_needed = sorted({i for _, i in times if i is not None})
-    groups: dict[tuple, Group] = {}
-    for pl in placed:
-        for i, j, _ in pl.cells:
-            g = groups.setdefault((pl.z, i // TILE, j // TILE), Group(pl.z))
-            g.cells.add((i, j))
-    jobs = []
-    total = 0
-    for key, g in groups.items():
-        la0, la1, lo0, lo1 = g.bbox
-        per_step = (la1 - la0 + 1) * (lo1 - lo0 + 1)
-        for run in time_runs(t_needed, per_step) if t_dim else [None]:
-            steps = (run[1] - run[0] + 1) if run else 1
-            total += per_step * steps
-            jobs.append((key, run))
+    tile, groups, jobs, total = plan(placed, t_needed, bool(t_dim))
     if total > MAX_FETCH_ELEMENTS:
         raise ActorError(
             LIMIT_EXCEEDED,
             f"The points and times need {total:,} grid values, over the {MAX_FETCH_ELEMENTS:,} limit per run.",
-            "Use fewer timestamps spread over a long period, or split the run. Nothing was charged.",
+            "Use fewer points or timestamps per run, or split the run. Nothing was charged.",
         )
     dims = tuple(str(d) for d in da.dims)
     sem = asyncio.Semaphore(CONCURRENCY)
@@ -225,7 +252,16 @@ async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list
             sel[z_dim] = (g.z, g.z)
         async with sem:
             deadline.check("fetching the subset")
-            values, status = await read(dset, var, sel)
+            for pause in (*RETRY_PAUSES_S, None):
+                try:
+                    values, status = await read(dset, var, sel)
+                    break
+                except ActorError as exc:
+                    if pause is None or not retryable(exc):
+                        raise
+                    dset.stats["retries"] = dset.stats.get("retries", 0) + 1
+                    deadline.check("retrying a subset request")
+                    await asyncio.sleep(pause)
         order = [dims.index(t_dim)] if t_dim else []
         order += [dims.index(lat_ref.name), dims.index(lon_ref.name)]
         order += [k for k in range(len(dims)) if k not in order]
@@ -279,7 +315,7 @@ async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list
                 acc = wsum = wmiss = 0.0
                 worst = VALID
                 for i, j, w in pl.cells:
-                    g = groups[(pl.z, i // TILE, j // TILE)]
+                    g = groups[(pl.z, i // tile, j // tile)]
                     la0, _, lo0, _ = g.bbox
                     vals, st = g.store[ti]
                     v, s = vals[i - la0, j - lo0], int(st[i - la0, j - lo0])

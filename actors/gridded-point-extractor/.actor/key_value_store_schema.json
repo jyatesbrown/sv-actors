@@ -1,0 +1,22 @@
+{
+    "actorKeyValueStoreSchemaVersion": 1,
+    "title": "Gridded Data Point Extractor store",
+    "collections": {
+        "summary": {
+            "title": "Summary",
+            "description": "Run summary or structured error.",
+            "key": "OUTPUT",
+            "contentTypes": [
+                "application/json"
+            ]
+        },
+        "csv": {
+            "title": "CSV output",
+            "description": "All rows as CSV when outputFormat is csv.",
+            "key": "output.csv",
+            "contentTypes": [
+                "text/csv; charset=utf-8"
+            ]
+        }
+    }
+}
