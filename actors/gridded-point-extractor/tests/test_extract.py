@@ -293,3 +293,17 @@ def test_gap_window_and_float64_edge_tolerance():
     assert ax.match("2020-01-02T11:00:00Z") == 1
     t = Axis(np.array([1.7e9]))
     assert t.locate(1.7e9 + 60) is None and t.locate(1.7e9) is not None
+
+
+def test_single_meridian_and_float32_snapshot_match():
+    import numpy as np
+
+    from src.grid import TimeAxis, lon_axis, to_convention
+    from sv_core.netcdf.coords import TimeEncoding
+
+    for dt in ("float32", "float64"):
+        ax, conv = lon_axis(np.array([0.1], dt))
+        assert ax.locate(to_convention(0.1, conv)) is not None
+    hours = np.array([1_000_003.0], "float32")  # stored as 1000003.0 exactly; 1000003.1 rounds to it
+    ax = TimeAxis(np.array([1_000_003.1], "float32"), TimeEncoding("hours since 1900-01-01", "standard"))
+    assert ax.axis.locate(float(np.float64(1_000_003.1))) is not None and hours.dtype == np.float32

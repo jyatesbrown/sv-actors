@@ -33,13 +33,18 @@ class Located:
     w: float  # weight of i1 for linear interpolation (0 -> all on i0)
 
 
+def storage_eps(values) -> float:
+    dt = np.asarray(values).dtype
+    return float(np.finfo(dt if dt.kind == "f" else np.float64).eps)
+
+
 class Axis:
     """A monotonic 1D coordinate axis, ascending or descending, optionally periodic (global longitude)."""
 
-    def __init__(self, values, periodic: bool = False) -> None:
-        raw = np.asarray(values)
-        self.eps = float(np.finfo(raw.dtype if raw.dtype.kind == "f" else np.float64).eps)
-        v = raw.astype("float64").ravel()
+    def __init__(self, values, periodic: bool = False, eps: float | None = None) -> None:
+        """``eps`` is the storage precision when ``values`` were widened from float32 by the caller."""
+        self.eps = storage_eps(values) if eps is None else eps
+        v = np.asarray(values, dtype="float64").ravel()
         self.values = v
         self.order = np.argsort(v, kind="stable")
         self.sorted = v[self.order]
@@ -66,7 +71,8 @@ class Axis:
             hi_val = s[p] if p < n else s[0] + 360.0
             lo = lo % n
         else:
-            tol = 4 * self.eps * max(1.0, abs(x))  # storage rounding only (0.1 in float32 is 0.10000000149)
+            # storage rounding (0.1 in float32 is 0.10000000149) plus float64 arithmetic such as longitude wrapping
+            tol = max(4 * self.eps, 1e-12) * max(1.0, abs(x))
             if n == 1:
                 return (
                     Located(int(self.order[0]), int(self.order[0]), int(self.order[0]), 0.0)
@@ -90,7 +96,7 @@ def lon_axis(values) -> tuple[Axis, str]:
     """Longitude axis and its convention ("0-360" or "-180-180"); global grids wrap around."""
     v = np.asarray(values, dtype="float64")
     convention = "0-360" if np.nanmax(v) > 180.0 else "-180-180"
-    ax = Axis(v)
+    ax = Axis(v, eps=storage_eps(values))
     if ax.n > 2:
         wrap_gap = 360.0 - (ax.sorted[-1] - ax.sorted[0])
         ax.periodic = bool(0 < wrap_gap <= float(np.max(np.diff(ax.sorted))) * (1 + 1e-6))
@@ -118,7 +124,7 @@ class TimeAxis:
         self.enc = enc
         self.decoded = decode_times(self.num, enc)
         self.iso = [iso(d) for d in self.decoded]
-        self.axis = Axis(self.num)
+        self.axis = Axis(self.num, eps=storage_eps(values))
         self.day = parse_iso_to_num("2000-01-02", enc) - parse_iso_to_num("2000-01-01", enc)
 
     def match(self, text: str) -> int | None:
