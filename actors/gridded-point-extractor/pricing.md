@@ -1,4 +1,4 @@
-# Cost table and pricing (proposed, not configured on Apify)
+# Cost table and pricing (configured on Apify 2026-12-03)
 
 ## Measured platform cost
 
@@ -48,4 +48,5 @@ Only paid-plan users count toward profit; free-plan usage is covered by Apify.
 
 `src/config.py`: `points-extracted` (units of 10 values, `sv_core.billing.units`) and `run-completed` (1 per run).
 Both are collected during the run and charged by `sv_core.runtime.run_actor` only after output is saved; on any error
-they are discarded. Pricing is not yet set on the Apify Actor: it needs your approval.
+they are discarded. Both events were set on the Apify Actor on 2026-12-03 after approval, with no start event. The Actor's default run
+memory is 1,024 MB, the memory these costs were measured at.

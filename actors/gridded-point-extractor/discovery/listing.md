@@ -1,4 +1,4 @@
-# Listing draft (not published)
+# Store listing (published 2026-12-03)
 
 **Title (Store, 61 chars):** Gridded Point Extractor: lat lon time series, NetCDF & ERDDAP
 
@@ -36,4 +36,4 @@ Agent call: `{"sourceUrl": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdc
 
 ### MCP Registry
 
-`server.json` is ready (not submitted). Submit after the Actor is public.
+`server.json` is ready (not submitted). The Actor is public; submission still needs approval.
