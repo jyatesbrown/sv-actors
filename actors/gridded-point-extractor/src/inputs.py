@@ -133,7 +133,9 @@ def parse_input(raw: dict[str, Any] | None) -> Request:
             rng = [rng.get("start"), rng.get("end")]
         if not isinstance(rng, list) or len(rng) != 2 or not all(rng):
             raise bad("timeRange must be [start, end].", 'Use ["2024-01-01", "2024-01-31"] (both ends inclusive).')
-        if parse_iso(str(rng[0])) > parse_iso(str(rng[1])):
+        end = str(rng[1]).strip()
+        date_end = re.match(r"^\d{4}-\d{2}(-\d{2})?$", end)
+        if (str(rng[0]).strip()[: len(end)] > end) if date_end else parse_iso(str(rng[0])) > parse_iso(end):
             raise bad("timeRange start is after its end.", "Swap the two dates.")
         req.time_range = (str(rng[0]).strip(), str(rng[1]).strip())
     method = str(raw.get("method") or "nearest").lower()

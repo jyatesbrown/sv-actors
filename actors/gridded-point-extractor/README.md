@@ -68,7 +68,7 @@ One dataset row per point per time:
 | `FILL` | Grid cell holds a fill or missing value (for example land in a sea surface temperature grid) | `null` |
 | `PARTIAL_FILL` | Bilinear only: some of the 4 cells were missing; the value uses the remaining cells | number |
 | `OUT_OF_VALID_RANGE` | Value outside the variable's `valid_range` / `valid_min` / `valid_max` | `null` |
-| `OUT_OF_BOUNDS` | Point outside the grid, depth outside the levels, or time outside the time axis | `null` |
+| `OUT_OF_BOUNDS` | Point outside the grid, depth not on the levels, time outside the time axis, or no time step on the requested date (gaps in daily data are not filled from a neighbouring day) | `null` |
 
 `gridLatitude`/`gridLongitude` is the cell used (for bilinear, the nearest of the 4 cells), in the longitude
 convention you used for the point. `distanceKm` is the great-circle distance to that cell's centre.

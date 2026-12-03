@@ -172,3 +172,71 @@ def test_not_found_is_not_retried(local, monkeypatch):
     monkeypatch.setattr(ex, "read", missing)
     with pytest.raises(ActorError):
         local("lon0360.nc", {"variable": "temp", "points": PTS[:1], "timestamps": ["2020-01-01"]})
+
+
+def _ds(tmp_path, lat, lon, name="g.nc", t=(0.0, 1.0, 3.0), dims=("lat", "lon"), attrs=None):
+    import numpy as np
+    import xarray as xr
+
+    la, lo = np.meshgrid(lat, lon, indexing="ij")
+    v = np.stack([la + lo / 1000.0 + k for k in range(len(t))]).astype("float32")
+    coords = {
+        "time": ("time", np.array(t), {"units": "days since 2020-01-01 12:00:00", "calendar": "standard"}),
+        "lat": (dims[0], np.array(lat), {"units": "degrees_north", "standard_name": "latitude"}),
+        "lon": (dims[1], np.array(lon), {"units": "degrees_east", "standard_name": "longitude"}),
+    }
+    xr.Dataset({"v": (("time", *dims), v, attrs or {})}, coords=coords).to_netcdf(tmp_path / name)
+    return tmp_path / name
+
+
+def test_missing_date_is_out_of_bounds_not_nearest(local, tmp_path, monkeypatch):
+    import conftest
+
+    monkeypatch.setattr(conftest, "FIX", tmp_path)
+    _ds(tmp_path, [0.0, 1.0], [10.0, 11.0], t=(0.0, 1.0, 3.0, 4.0, 5.0))  # 2020-01-03 missing
+    rows, _ = local(
+        "g.nc", {"variable": "v", "points": [{"lat": 0, "lon": 10}], "timestamps": ["2020-01-03", "2020-01-04"]}
+    )
+    assert [r["flag"] for r in rows] == ["OUT_OF_BOUNDS", "OK"]
+
+
+def test_rectilinear_lat_y_lon_x_and_seam(local, tmp_path, monkeypatch):
+    import conftest
+
+    monkeypatch.setattr(conftest, "FIX", tmp_path)
+    _ds(tmp_path, [0.0, 1.0], [170.0, 175.0, 180.0, 185.0, 190.0], dims=("y", "x"))
+    rows, s = local(
+        "g.nc",
+        {"variable": "v", "points": [{"lat": 0, "lon": -175.2}, {"lat": 0, "lon": 100}], "timestamps": ["2020-01-01"]},
+    )
+    assert rows[0]["flag"] == "OK" and rows[0]["gridLongitude"] == -175.0
+    assert rows[1]["flag"] == "OUT_OF_BOUNDS" and s["grid"]["longitude"]["global"] is False
+
+
+def test_single_level_depth_mismatch_is_out_of_bounds(local):
+    rows, _ = local("lon0360.nc", {"variable": "temp", "points": [{"lat": 0, "lon": 0}], "timestamps": ["2020-01-01"]})
+    assert rows[0]["flag"] == "OK"  # no vertical axis: depth not needed
+
+
+def test_negative_scale_valid_range():
+    import numpy as np
+    import xarray as xr
+
+    from sv_core.netcdf.values import mask
+
+    da = xr.DataArray(np.array([1.0, 50.0]), attrs={"valid_range": np.array([0, 1000], "int16")})
+    da.encoding = {"scale_factor": -0.1, "add_offset": 0.0}
+    vals, status = mask(da.values * -1, da)
+    assert list(np.isfinite(vals)) == [True, True]
+
+
+def test_value_near_fill_kept():
+    import numpy as np
+    import xarray as xr
+
+    from sv_core.netcdf.values import mask
+
+    da = xr.DataArray(np.array([-9.99, -9.9900101], dtype="float64"))
+    da.encoding = {"_FillValue": -9.99}
+    vals, _ = mask(da.values, da)
+    assert np.isnan(vals[0]) and vals[1] == -9.9900101

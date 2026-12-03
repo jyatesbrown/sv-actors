@@ -54,7 +54,7 @@ def valid_bounds(var: xr.DataArray) -> tuple[float, float]:
         hi = _numbers(vmax)[0] if _numbers(vmax) else hi
         ref = vmin if vmin is not None else vmax
     if packed and ref is not None and np.issubdtype(np.asarray(ref).dtype, np.integer):
-        lo, hi = lo * scale + offset, hi * scale + offset
+        lo, hi = sorted((lo * scale + offset, hi * scale + offset))
     return lo, hi
 
 
@@ -63,7 +63,7 @@ def mask(values, var: xr.DataArray) -> tuple[np.ndarray, np.ndarray]:
     out = mask_default_fill(values)
     status = np.zeros(out.shape, dtype="int8")
     for f in fill_values(var):
-        hit = np.isclose(out, f, rtol=1e-6, atol=0.0) if f != 0 else out == 0
+        hit = np.isclose(out, f, rtol=2.5e-7, atol=0.0)  # float32 rounding of the sentinel only if f != 0 else out == 0
         out[hit] = np.nan
     status[~np.isfinite(out)] = FILL
     lo, hi = valid_bounds(var)

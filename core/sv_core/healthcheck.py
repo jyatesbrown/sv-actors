@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
 from collections.abc import Awaitable, Callable
@@ -23,8 +24,19 @@ async def run_health_check(
     store_name: str,
     actor_name: str,
     ignore: frozenset[str],
+    key_env: str | None = None,
 ) -> dict:
+    """With ``key_env``, the run must pass ``healthCheck.key`` equal to that secret env var (maintainers only)."""
     from apify import Actor
+
+    if key_env:
+        expected = os.environ.get(key_env) or ""
+        if not expected or not hmac.compare_digest(str(spec.get("key") or ""), expected):
+            raise ActorError(
+                "INVALID_INPUT",
+                "healthCheck is reserved for the Actor's maintainers.",
+                "Remove healthCheck from the input.",
+            )
 
     cases = spec.get("cases") or []
     if not cases:

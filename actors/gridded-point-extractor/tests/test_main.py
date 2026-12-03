@@ -117,3 +117,16 @@ def test_failures_charge_nothing(actor):
         with pytest.raises(ActorError):
             run(raw, url)
     assert actor.pushed == []
+
+
+def test_csv_formula_text_escaped():
+    assert (
+        main.csv_cell("=HYPERLINK(1)") == "'=HYPERLINK(1)" and main.csv_cell(-4.5) == -4.5 and main.csv_cell(None) == ""
+    )
+
+
+def test_health_check_needs_key(actor, monkeypatch):
+    monkeypatch.delenv("HEALTH_CHECK_KEY", raising=False)
+    with pytest.raises(ActorError) as e:
+        asyncio.run(main.process({"healthCheck": {"cases": [{"input": {}, "goldenKey": "x"}]}}, Ledger()))
+    assert "maintainers" in e.value.message

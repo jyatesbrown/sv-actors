@@ -89,7 +89,9 @@ def lon_axis(values) -> tuple[Axis, str]:
     v = np.asarray(values, dtype="float64")
     convention = "0-360" if np.nanmax(v) > 180.0 else "-180-180"
     ax = Axis(v)
-    ax.periodic = ax.n > 2 and ax.step > 0 and ax.step * ax.n >= 360.0 - 1e-6 * 360
+    if ax.n > 2:
+        wrap_gap = 360.0 - (ax.sorted[-1] - ax.sorted[0])
+        ax.periodic = bool(0 < wrap_gap <= float(np.max(np.diff(ax.sorted))) * (1 + 1e-6))
     return ax, convention
 
 
@@ -115,6 +117,7 @@ class TimeAxis:
         self.decoded = decode_times(self.num, enc)
         self.iso = [iso(d) for d in self.decoded]
         self.axis = Axis(self.num)
+        self.day = parse_iso_to_num("2000-01-02", enc) - parse_iso_to_num("2000-01-01", enc)
 
     def match(self, text: str) -> int | None:
         """Index of the time step for one requested timestamp, or None when it is outside the axis.
@@ -131,7 +134,13 @@ class TimeAxis:
                 return hits[0]
         x = parse_iso_to_num(s, self.enc)
         loc = self.axis.locate(x)
-        return None if loc is None else loc.nearest
+        if loc is None:
+            return None
+        if (_DAY.match(s) or _MONTH.match(s)) and self.axis.step <= self.day:
+            return None  # sub-daily or daily data with no step on that date
+        if abs(self.num[loc.nearest] - x) > self.axis.step / 2 * (1 + 1e-9) and not (_DAY.match(s) or _MONTH.match(s)):
+            return None  # gap in the time axis
+        return loc.nearest
 
     def in_range(self, start: str, end: str) -> list[int]:
         """Steps in [start, end], ascending in time; a date or month as end includes that whole day or month."""

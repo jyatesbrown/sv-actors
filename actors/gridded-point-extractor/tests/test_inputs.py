@@ -45,3 +45,8 @@ def test_at_limits_ok():
 )
 def test_invalid(raw):
     assert err(raw).code == "INVALID_INPUT"
+
+
+def test_same_day_range_with_afternoon_start_ok():
+    req = parse_input({**BASE, "points": [{"lat": 0, "lon": 0}], "timeRange": ["2024-01-15T15:00:00Z", "2024-01-15"]})
+    assert req.time_range == ("2024-01-15T15:00:00Z", "2024-01-15")

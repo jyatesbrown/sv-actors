@@ -98,6 +98,16 @@ def time_runs(indices: list[int], per_step: int) -> list[tuple[int, int]]:
     return [(a, b) for a, b in runs]
 
 
+def axis_dim(ds, ref, var_dims) -> str | None:
+    """Dimension a 1D lat or lon coordinate runs along: its own name, or e.g. lat(y) on a rectilinear grid."""
+    if ref is None:
+        return None
+    if ref.is_dim_coord:
+        return ref.name
+    c = ds[ref.name]
+    return str(c.dims[0]) if c.ndim == 1 and str(c.dims[0]) in var_dims else None
+
+
 def plan(placed: list[Placed], t_needed: list[int], has_time: bool):
     """Pick the tile size with the lowest cost: one request counts as REQUEST_VALUES fetched values.
 
@@ -132,7 +142,8 @@ async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list
     da = ds[var]
     vc = coords_for(ds, var)
     lat_ref, lon_ref = vc.by_axis.get(LAT), vc.by_axis.get(LON)
-    if not (lat_ref and lon_ref and lat_ref.is_dim_coord and lon_ref.is_dim_coord):
+    lat_dim, lon_dim = axis_dim(ds, lat_ref, vc.dims), axis_dim(ds, lon_ref, vc.dims)
+    if not (lat_dim and lon_dim) or lat_dim == lon_dim:
         raise ActorError(
             NOT_GRIDDED,
             f"Variable {var!r} has no 1D latitude and longitude dimensions (dims: {', '.join(vc.dims)}).",
@@ -142,7 +153,7 @@ async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list
     t_dim = t_ref.name if t_ref and t_ref.is_dim_coord else None
     z_dim = z_ref.name if z_ref and z_ref.is_dim_coord else None
     for d in vc.dims:
-        if d not in (lat_ref.name, lon_ref.name, t_dim, z_dim) and ds.sizes[d] > 1:
+        if d not in (lat_dim, lon_dim, t_dim, z_dim) and ds.sizes[d] > 1:
             raise ActorError(
                 UNSUPPORTED_STRUCTURE,
                 f"Variable {var!r} has an extra dimension {d!r} of size {ds.sizes[d]}.",
@@ -207,7 +218,7 @@ async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list
                     )
                 pl.z = 0
             else:
-                loc = z_ax.locate(p.depth) if z_ax.n > 1 else z_ax.locate(float(z_ax.sorted[0]))
+                loc = z_ax.locate(p.depth)
                 if loc is None:
                     pl.reason = "depth"
                     continue
@@ -215,7 +226,9 @@ async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list
         elif p.depth is not None and "depth-ignored" not in notes:
             notes.append("depth-ignored")
         la = lat_ax.locate(p.lat)
-        lo = lon_ax.locate(to_convention(p.lon, convention))
+        lon_c = to_convention(p.lon, convention)
+        # a regional grid can reach past its convention's seam (for example 170 to 190 in -180..180)
+        lo = next((x for x in (lon_ax.locate(c) for c in (lon_c, lon_c - 360.0, lon_c + 360.0)) if x), None)
         if la is None or lo is None:
             pl.reason = "latitude" if la is None else "longitude"
             continue
@@ -245,7 +258,7 @@ async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list
     async def fetch_job(key, run):
         g = groups[key]
         la0, la1, lo0, lo1 = g.bbox
-        sel = {lat_ref.name: (la0, la1), lon_ref.name: (lo0, lo1)}
+        sel = {lat_dim: (la0, la1), lon_dim: (lo0, lo1)}
         if t_dim:
             sel[t_dim] = run
         if z_dim:
@@ -263,7 +276,7 @@ async def extract(dset: Dataset, req: Request, deadline: Deadline) -> tuple[list
                     deadline.check("retrying a subset request")
                     await asyncio.sleep(pause)
         order = [dims.index(t_dim)] if t_dim else []
-        order += [dims.index(lat_ref.name), dims.index(lon_ref.name)]
+        order += [dims.index(lat_dim), dims.index(lon_dim)]
         order += [k for k in range(len(dims)) if k not in order]
         values = np.transpose(values, order).reshape(((run[1] - run[0] + 1) if run else 1, la1 - la0 + 1, -1))
         status = np.transpose(status, order).reshape(values.shape)

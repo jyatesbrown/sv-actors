@@ -17,12 +17,21 @@ from .inputs import parse_input
 from .source import open_dataset
 
 
+def csv_cell(v):
+    """Text from remote metadata (units, names) must not run as a spreadsheet formula."""
+    if v is None:
+        return ""
+    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + v
+    return v
+
+
 def write_csv(rows: list[dict], path: str) -> None:
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=COLUMNS)
         w.writeheader()
         for r in rows:
-            w.writerow({k: "" if r.get(k) is None else r[k] for k in COLUMNS})
+            w.writerow({k: csv_cell(r.get(k)) for k in COLUMNS})
 
 
 async def process(raw: dict, ledger: Ledger) -> dict:
