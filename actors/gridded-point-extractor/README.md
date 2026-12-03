@@ -8,6 +8,9 @@ Works with **ERDDAP griddap** datasets, **OPeNDAP** endpoints (THREDDS dodsC, Hy
 (NetCDF3 and NetCDF4). ERDDAP and OPeNDAP sources are subset on the server, so only the cells around your points
 are transferred, never the whole grid.
 
+**Works on any ERDDAP griddap, OPeNDAP or NetCDF URL. Reports the grid cell actually used and its distance from the
+requested point.**
+
 ## What it does
 
 - **Nearest grid cell by default; bilinear interpolation as an option.** Every row says which method was used.
