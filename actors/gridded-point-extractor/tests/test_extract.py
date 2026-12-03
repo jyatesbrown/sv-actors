@@ -280,3 +280,16 @@ def test_single_level_float32_depth_matches():
     from src.grid import Axis
 
     assert Axis(np.array([0.1], "float32")).locate(0.1) is not None
+
+
+def test_gap_window_and_float64_edge_tolerance():
+    import numpy as np
+
+    from src.grid import Axis, TimeAxis
+    from sv_core.netcdf.coords import TimeEncoding
+
+    ax = TimeAxis(np.array([0.5, 1.5, 3.5, 4.5, 5.5]), TimeEncoding("days since 2020-01-01", "standard"))
+    assert ax.match("2020-01-03T00:00:00Z") is None and ax.match("2020-01-03T13:00:00Z") is None
+    assert ax.match("2020-01-02T11:00:00Z") == 1
+    t = Axis(np.array([1.7e9]))
+    assert t.locate(1.7e9 + 60) is None and t.locate(1.7e9) is not None

@@ -37,7 +37,9 @@ class Axis:
     """A monotonic 1D coordinate axis, ascending or descending, optionally periodic (global longitude)."""
 
     def __init__(self, values, periodic: bool = False) -> None:
-        v = np.asarray(values, dtype="float64").ravel()
+        raw = np.asarray(values)
+        self.eps = float(np.finfo(raw.dtype if raw.dtype.kind == "f" else np.float64).eps)
+        v = raw.astype("float64").ravel()
         self.values = v
         self.order = np.argsort(v, kind="stable")
         self.sorted = v[self.order]
@@ -64,7 +66,7 @@ class Axis:
             hi_val = s[p] if p < n else s[0] + 360.0
             lo = lo % n
         else:
-            tol = 1e-6 * max(1.0, abs(x))  # coordinates are often float32 (0.1 is stored as 0.10000000149)
+            tol = 4 * self.eps * max(1.0, abs(x))  # storage rounding only (0.1 in float32 is 0.10000000149)
             if n == 1:
                 return (
                     Located(int(self.order[0]), int(self.order[0]), int(self.order[0]), 0.0)
@@ -138,9 +140,11 @@ class TimeAxis:
             return None
         if (_DAY.match(s) or _MONTH.match(s)) and self.axis.step <= self.day:
             return None  # sub-daily or daily data with no step on that date
-        # 0.55 of the median step: tolerates 28 to 31 day months and leap years, still rejects a missing step
-        if abs(self.num[loc.nearest] - x) > self.axis.step * 0.55 and not (_DAY.match(s) or _MONTH.match(s)):
-            return None  # gap in the time axis
+        # in a gap (interval over 1.5 median steps, e.g. a missing day) only a step under half a step away counts;
+        # regular intervals such as 28 to 31 day months always match their nearest step
+        gap = abs(self.num[loc.i1] - self.num[loc.i0]) > 1.5 * self.axis.step
+        if gap and abs(self.num[loc.nearest] - x) >= self.axis.step / 2 and not (_DAY.match(s) or _MONTH.match(s)):
+            return None
         return loc.nearest
 
     def in_range(self, start: str, end: str) -> list[int]:
