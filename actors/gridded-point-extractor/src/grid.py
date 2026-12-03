@@ -64,7 +64,7 @@ class Axis:
             hi_val = s[p] if p < n else s[0] + 360.0
             lo = lo % n
         else:
-            tol = 1e-9 * max(1.0, abs(x))
+            tol = 1e-6 * max(1.0, abs(x))  # coordinates are often float32 (0.1 is stored as 0.10000000149)
             if n == 1:
                 return (
                     Located(int(self.order[0]), int(self.order[0]), int(self.order[0]), 0.0)
@@ -138,7 +138,8 @@ class TimeAxis:
             return None
         if (_DAY.match(s) or _MONTH.match(s)) and self.axis.step <= self.day:
             return None  # sub-daily or daily data with no step on that date
-        if abs(self.num[loc.nearest] - x) > self.axis.step / 2 * (1 + 1e-9) and not (_DAY.match(s) or _MONTH.match(s)):
+        # 0.55 of the median step: tolerates 28 to 31 day months and leap years, still rejects a missing step
+        if abs(self.num[loc.nearest] - x) > self.axis.step * 0.55 and not (_DAY.match(s) or _MONTH.match(s)):
             return None  # gap in the time axis
         return loc.nearest
 
