@@ -1,7 +1,7 @@
 [project]
 name = "sv-core"
-version = "0.1.0"
-description = "Shared helpers for Strata Vitae Labs Apify Actors: safe fetch, structured errors, billing, limits, logging, fixture testing."
+version = "0.2.0"
+description = "Shared helpers for Strata Vitae Labs Apify Actors: safe fetch, structured errors, billing, limits, logging, fixture testing, NetCDF/OPeNDAP engine."
 requires-python = ">=3.11"
 dependencies = [
     "httpx>=0.28,<0.29",
@@ -10,6 +10,15 @@ dependencies = [
 [project.optional-dependencies]
 apify = ["apify>=4.0,<5"]
 requests = ["requests>=2.31,<3"]
+netcdf = [
+    "numpy>=2",
+    "xarray>=2025.1",
+    "netCDF4>=1.7",
+    "h5py>=3.10",
+    "cftime>=1.6",
+    "pydap>=3.5",
+    "requests>=2.31,<3",
+]
 
 [build-system]
 requires = ["setuptools>=69"]

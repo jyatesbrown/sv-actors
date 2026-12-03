@@ -14,9 +14,9 @@ import numpy as np
 import xarray as xr
 
 from sv_core.errors import ActorError
+from sv_core.netcdf.coords import AXES, LAT, LON, TIME, VERT, VarCoords, coords_for, parse_iso_to_num, time_encoding
 
 from .config import MAX_AUX_ELEMENTS
-from .coords import AXES, LAT, LON, TIME, VERT, VarCoords, coords_for, parse_iso_to_num, time_encoding
 from .errors import COORDINATE_NOT_FOUND, EMPTY_SELECTION
 from .inputs import AXIS_ALIASES, Request
 

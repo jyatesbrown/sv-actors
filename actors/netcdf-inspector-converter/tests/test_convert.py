@@ -134,7 +134,7 @@ def test_bbox_on_file_without_coordinates(open_fx, tmp_path):
 def test_ragged_is_unsupported(tmp_path):
     import xarray as xr
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     p = tmp_path / "ragged.nc"
     ds = xr.Dataset(
@@ -188,7 +188,7 @@ def _curvilinear_two_grids(path):
 
 
 def test_variables_with_different_coordinates_use_their_own(tmp_path):
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "two.nc"
     _curvilinear_two_grids(path)
@@ -206,7 +206,7 @@ def test_variables_with_different_coordinates_use_their_own(tmp_path):
 def test_coordinate_column_names_do_not_collide(tmp_path):
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "c.nc"
     with netCDF4.Dataset(path, "w") as nc:
@@ -232,8 +232,8 @@ def test_coordinate_column_names_do_not_collide(tmp_path):
 
 
 def test_2d_coordinates_read_per_block(tmp_path, monkeypatch):
-    from src.adapters import NetCDFAdapter
     from src.convert_mode import _CoordCache
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     def no_full(self, name, kind):
         assert self.ds[name].ndim <= 1, f"{name} loaded in full"
@@ -254,8 +254,8 @@ def test_2d_coordinates_read_per_block(tmp_path, monkeypatch):
 def test_child_group_uses_parent_coordinates(tmp_path):
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
     from src.inspect_mode import inspect
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "g.nc"
     with netCDF4.Dataset(path, "w") as nc:
@@ -326,7 +326,7 @@ def test_gzip_ignored_for_parquet(open_fx, tmp_path):
 def test_coordinate_order_does_not_split_wide(tmp_path):
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "o.nc"
     _curvilinear_two_grids(path)
@@ -342,8 +342,8 @@ def test_coordinate_order_does_not_split_wide(tmp_path):
 
 
 def test_inspect_suggestion_runs_on_two_grids(tmp_path):
-    from src.adapters import NetCDFAdapter
     from src.inspect_mode import inspect
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "two.nc"
     _curvilinear_two_grids(path)
@@ -356,7 +356,7 @@ def test_inspect_suggestion_runs_on_two_grids(tmp_path):
 
 
 def test_long_export_skips_grid_outside_bbox(tmp_path):
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "two.nc"
     _curvilinear_two_grids(path)
@@ -379,7 +379,7 @@ def test_long_export_skips_grid_outside_bbox(tmp_path):
 def test_child_dimension_shadowing_parent_keeps_own_index(tmp_path):
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "s.nc"
     with netCDF4.Dataset(path, "w") as nc:
@@ -407,7 +407,7 @@ def test_ancestor_dimension_shadowed_by_local_namesake_is_unsupported(tmp_path):
 
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     libs = glob.glob(os.path.join(os.path.dirname(netCDF4.__file__), "..", "netcdf4.libs", "libnetcdf*"))
     if not libs:
@@ -434,7 +434,7 @@ def test_ancestor_dimension_shadowed_by_local_namesake_is_unsupported(tmp_path):
 def test_selected_aux_coordinate_does_not_merge_grids(tmp_path):
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "p.nc"
     with netCDF4.Dataset(path, "w") as nc:
@@ -457,7 +457,7 @@ def test_selected_aux_coordinate_does_not_merge_grids(tmp_path):
 def test_flag_uses_grid_of_flagged_value_and_not_drop_missing(tmp_path):
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "f.nc"
     with netCDF4.Dataset(path, "w") as nc:
@@ -489,7 +489,7 @@ def test_flag_uses_grid_of_flagged_value_and_not_drop_missing(tmp_path):
 def test_coordinate_flag_default_fill_is_null(tmp_path):
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "q.nc"
     with netCDF4.Dataset(path, "w") as nc:
@@ -511,7 +511,7 @@ def test_coordinate_flag_default_fill_is_null(tmp_path):
 def test_dimension_coordinate_keeps_flag(tmp_path):
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "d.nc"
     with netCDF4.Dataset(path, "w") as nc:
@@ -530,7 +530,7 @@ def test_dimension_coordinate_keeps_flag(tmp_path):
 def test_intermediate_group_coordinate_is_nearest(tmp_path):
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     path = tmp_path / "n.nc"
     with netCDF4.Dataset(path, "w") as nc:
@@ -549,7 +549,7 @@ def test_intermediate_group_coordinate_is_nearest(tmp_path):
 def test_filters_that_never_overlap_are_empty_selection(tmp_path):
     import netCDF4
 
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     # The bbox keeps (0,1) and (1,0); the depth range keeps (0,0) and (1,1): each dimension overlaps, the points do not.
     path = tmp_path / "m.nc"

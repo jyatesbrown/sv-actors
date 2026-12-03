@@ -11,13 +11,9 @@ import pyarrow as pa
 
 from sv_core.errors import OUTPUT_TOO_LARGE, ActorError
 from sv_core.limits import Deadline
-
-from .adapters import OpenedSource
-from .config import BLOCK_ELEMENTS, HARD_LIMITS, MAX_AUX_ELEMENTS
-from .coords import LAT, LON, TIME, VERT, grid_key, iso_times, time_encoding
-from .errors import EMPTY_SELECTION, INCOMPATIBLE_DIMENSIONS, UNSUPPORTED_STRUCTURE
-from .inputs import Request, bad
-from .model import (
+from sv_core.netcdf.adapters import OpenedSource
+from sv_core.netcdf.coords import LAT, LON, TIME, VERT, grid_key, iso_times, time_encoding
+from sv_core.netcdf.model import (
     VarRef,
     data_variables,
     is_numeric,
@@ -26,6 +22,10 @@ from .model import (
     ragged_variables,
     resolve_variables,
 )
+
+from .config import BLOCK_ELEMENTS, HARD_LIMITS, MAX_AUX_ELEMENTS
+from .errors import EMPTY_SELECTION, INCOMPATIBLE_DIMENSIONS, UNSUPPORTED_STRUCTURE
+from .inputs import Request, bad
 from .subset import Plan, lon180, plan_for
 from .units import with_units
 from .writers import TableWriter

@@ -20,7 +20,7 @@ def fx(fid: str) -> str:
 
 @pytest.fixture
 def open_fx():
-    from src.adapters import NetCDFAdapter
+    from sv_core.netcdf.adapters import NetCDFAdapter
 
     opened = []
 

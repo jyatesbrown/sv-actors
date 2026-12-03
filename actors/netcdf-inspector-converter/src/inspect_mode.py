@@ -8,10 +8,32 @@ from typing import Any
 
 import numpy as np
 
-from .adapters import OpenedSource
+from sv_core.netcdf.adapters import OpenedSource
+from sv_core.netcdf.coords import (
+    LAT,
+    LON,
+    TIME,
+    VERT,
+    classify,
+    coords_for,
+    decode_times,
+    grid_key,
+    iso,
+    time_encoding,
+    time_step,
+)
+from sv_core.netcdf.model import (
+    VarRef,
+    data_variables,
+    join_path,
+    mask_default_fill,
+    own_variables,
+    role_of,
+    structure,
+    valid_float,
+)
+
 from .config import DEFAULT_MAX_ROWS, HARD_LIMITS, MAX_ATTR_CHARS, MAX_GLOBAL_ATTRS, SUGGEST_TARGET_ROWS
-from .coords import LAT, LON, TIME, VERT, classify, coords_for, decode_times, grid_key, iso, time_encoding, time_step
-from .model import VarRef, data_variables, join_path, mask_default_fill, own_variables, role_of, structure, valid_float
 
 CF_STANDARD_HINT = {"degree", "degrees", "deg"}
 
