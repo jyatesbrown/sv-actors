@@ -21,3 +21,18 @@ Reading: only the literal keywords `netcdf` and `erddap` return scientific-data 
 unrelated scrapers. The listing therefore repeats the literal terms ERDDAP, griddap, OPeNDAP, NetCDF, lat lon and
 time series in the title, description and first README paragraph. Rerun these queries 7 and 30 days after release.
 Google results: not checked in this session (no Search Console export supplied).
+
+## Day 0 (after listing)
+
+Date: 2026-12-04, the day after publishing. Same 9 queries, limit 5, through the Store API and through the Apify MCP
+`search-actors` tool. Store categories assigned by Apify: Developer tools, AI and ML, Government and public data, MCP
+server. Open source is not among them.
+
+| Query | Before release | Store API, day 0 | MCP `search-actors`, day 0 |
+|---|---|---|---|
+| netcdf | not listed | rank 1 (then jumblemog/grib-netcdf-reader, rhincodontypus/netcdf-inspector-converter) | not in top 5 (jumblemog/grib-netcdf-reader, rhincodontypus/netcdf-inspector-converter) |
+| erddap | not listed | rank 2, after parseforge/noaa-coastwatch-erddap-scraper | rank 1 |
+| extract netcdf values at lat lon points, erddap time series, sea surface temperature at coordinates, point time series from gridded data, opendap point extraction, climate data for a location, ocean temperature time series | not listed | not in top 5 | not in top 5 |
+
+Reading: on day 0 only the literal keywords find the Actor; every task phrasing still returns unrelated scrapers.
+Rerun on 2026-12-17 (day 14).
