@@ -109,7 +109,7 @@ All runs listed in `cost_runs.json`, plus golden/health-check runs HoBKNeYzaiEhg
 ## Test runs this round (exclude from demand metrics)
 
 Qejn575TfpKSuo086 (10-row convert), BKZkBRqnJB9FmjtG8 (gzip run rejected by `maxRows`), mBBijdZtxD8Yl4E1e (1 M-row gzip
-CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv and kugM8V6K2tbJDtbbG (health check), ifgPouROqh2gR7Wkl and 4uHeJKbXIsW8GaYF2 (pricing check: success charged `file-converted` 1 and `rows-converted` 1; `URL_NOT_ALLOWED` failure charged nothing). Build 0.1.16: k2yuKMAcCI6heWUkx (ERDDAP griddap convert, 25 rows) and vi3Kq7WqnfH2mcMaV (health check, passed). Earlier runs are listed in `cost_runs.json`.
+CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv and kugM8V6K2tbJDtbbG (health check), ifgPouROqh2gR7Wkl and 4uHeJKbXIsW8GaYF2 (pricing check: success charged `file-converted` 1 and `rows-converted` 1; `URL_NOT_ALLOWED` failure charged nothing). Build 0.1.16: k2yuKMAcCI6heWUkx (ERDDAP griddap convert, 25 rows) and vi3Kq7WqnfH2mcMaV (health check, passed); 2026-12-04 TTKcbuEKNT9otWZf6 (prefilled input only, to check the quality-score reliability flag; succeeded in 9.4 s). Earlier runs are listed in `cost_runs.json`.
 
 ## Open questions
 
@@ -124,3 +124,9 @@ CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv
 - Ragged DSG (contiguous and indexed) conversion.
 - Zarr and NetCDF output; GeoTIFF for 2D grids.
 - Polygon selection, nearest-point extraction for a list of stations.
+
+## Store quality score (2026-12-04)
+
+68/100 ("better than 15% of Actors"); input schema better than 99%. Flags:
+- **Improve Actor reliability** (low success rate or prefilled input fails): the prefilled input succeeds (run TTKcbuEKNT9otWZf6). The success rate is 22/29 runs, and all 7 failures were ours on 2026-12-02: 4 deliberate error-path tests (`OUTPUT_TOO_LARGE` x3, `URL_NOT_ALLOWED`), 1 health-check golden mismatch fixed in 0.1.12, and 2 key-value-store permission errors on builds 0.1.5-0.1.6, fixed before 0.1.7. No code fix; the rate rises with real runs. Extra runs to raise it are not made (usage rule).
+- **Enable Store discounts**, **Publish a task**, **Grow your user base**: pricing, public and promotion decisions for Jonathan; not changed.
