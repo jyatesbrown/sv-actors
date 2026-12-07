@@ -130,3 +130,12 @@ def test_health_check_needs_key(actor, monkeypatch):
     with pytest.raises(ActorError) as e:
         asyncio.run(main.process({"healthCheck": {"cases": [{"input": {}, "goldenKey": "x"}]}}, Ledger()))
     assert "maintainers" in e.value.message
+
+
+def test_health_check_ignores_growing_time_axis():
+    from src.healthcheck import IGNORE
+    from sv_core.testing import compare
+
+    golden = {"grid": {"time": {"name": "time", "size": 15315}}, "rows": 10}
+    assert compare({"grid": {"time": {"name": "time", "size": 15318}}, "rows": 10}, golden, ignore=IGNORE) == []
+    assert compare({"grid": {"time": {"name": "t", "size": 15318}}, "rows": 10}, golden, ignore=IGNORE)

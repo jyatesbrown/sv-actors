@@ -5,7 +5,8 @@ from __future__ import annotations
 from sv_core import healthcheck
 
 STORE = "gridded-point-extractor-health"
-IGNORE = frozenset({"fileUrl", "url", "notes", "bytesFetched"})
+# "size": live aggregates such as OISST gain a time step every day.
+IGNORE = frozenset({"fileUrl", "url", "notes", "bytesFetched", "size"})
 
 
 async def run_health_check(spec: dict) -> dict:
