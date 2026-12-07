@@ -82,6 +82,8 @@ one row with its URL.
 
 ## Example: NOAA OISST sea surface temperature
 
+Ready to run as a task: [Sea surface temperature time series at lat lon (NOAA OISST)](https://apify.com/rhincodontypus/gridded-point-extractor/tasks/sea-surface-temperature-time-series-oisst).
+
 ```json
 {
   "sourceUrl": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg_LonPM180",
@@ -143,6 +145,8 @@ Pay per event, no start fee, failed runs charge nothing:
 - `run-completed`: $0.003 per successful run.
 
 A 1-point, 1-date run costs $0.004. 500 points × 30 dates (15,000 values) costs $1.503.
+
+Apify Scale plans get 10% off and Business plans 20% off both events.
 
 ## Limits (v1)
 
