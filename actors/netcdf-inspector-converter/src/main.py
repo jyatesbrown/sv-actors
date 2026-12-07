@@ -11,6 +11,7 @@ from apify import Actor
 
 from sv_core import runtime
 from sv_core.billing import Ledger, units
+from sv_core.errors import INVALID_INPUT, ActorError
 from sv_core.limits import Deadline
 
 from .config import (
@@ -43,6 +44,12 @@ def row_budget(req) -> int | None:
         return None
     info = Actor.get_charging_manager().get_pricing_info()
     prices = info.per_event_prices
+    if info.is_pay_per_event and EVENT_DATASET_ROWS not in prices:
+        raise ActorError(
+            INVALID_INPUT,
+            "writeAllRowsToDataset is not available yet.",
+            "Turn off writeAllRowsToDataset: the first 100 rows go to the dataset and the full result to the file.",
+        )
     per_unit = float(prices.get(EVENT_ROWS, 0)) + float(prices.get(EVENT_DATASET_ROWS, 0))
     limit = float(info.max_total_charge_usd)
     if not info.is_pay_per_event or not per_unit or math.isinf(limit):

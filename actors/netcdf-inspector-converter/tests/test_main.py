@@ -31,9 +31,10 @@ class FakeActor:
         self.pushed = []
         self.log = SimpleNamespace(info=lambda *a, **k: None)
         self.max_total = "inf"
+        self.priced = True
 
     def get_charging_manager(self):
-        return FakeChargingManager(self.max_total)
+        return FakeChargingManager(self.max_total, self.priced)
 
     def is_at_home(self):
         return False
@@ -49,8 +50,9 @@ class FakeActor:
 
 
 class FakeChargingManager:
-    def __init__(self, max_total):
+    def __init__(self, max_total, priced=True):
         self.max_total = max_total
+        self.priced = priced
 
     def get_pricing_info(self):
         from decimal import Decimal
@@ -157,3 +159,12 @@ def test_row_budget_from_max_charge(actor):
     req.write_all_rows_to_dataset = False
     actor.max_total = "0.01"
     assert main.row_budget(req) is None
+
+
+def test_write_all_refused_while_event_unpriced(actor):
+    from sv_core.errors import ActorError
+
+    actor.priced = False
+    with pytest.raises(ActorError) as ei:
+        process({"mode": "convert", **STRIDED_OISST, "writeAllRowsToDataset": True})
+    assert ei.value.code == "INVALID_INPUT" and not actor.pushed
