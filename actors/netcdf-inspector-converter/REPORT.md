@@ -129,4 +129,6 @@ CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv
 
 68/100 ("better than 15% of Actors"); input schema better than 99%. Flags:
 - **Improve Actor reliability** (low success rate or prefilled input fails): the prefilled input succeeds (run TTKcbuEKNT9otWZf6). The success rate is 22/29 runs, and all 7 failures were ours on 2026-12-02: 4 deliberate error-path tests (`OUTPUT_TOO_LARGE` x3, `URL_NOT_ALLOWED`), 1 health-check golden mismatch fixed in 0.1.12, and 2 key-value-store permission errors on builds 0.1.5-0.1.6, fixed before 0.1.7. No code fix; the rate rises with real runs. Extra runs to raise it are not made (usage rule).
-- **Enable Store discounts**, **Publish a task**, **Grow your user base**: pricing, public and promotion decisions for Jonathan; not changed.
+- **Publish a task**: done 2026-12-06 on Jonathan's approval. Public task `rhincodontypus/netcdf-to-csv-noaa-oisst` "NetCDF to CSV: NOAA sea surface temperature (OISST)" (ID 33f6JnGKcsZXneNWn): OISST 2024-01-01 `sst`, bbox [-20, 40, -10, 45], CSV. Check run 2XnLtjqvdyyJ9a6FK succeeded in 10.8 s. Shown at https://apify.com/rhincodontypus/netcdf-inspector-converter/examples/netcdf-to-csv-noaa-oisst.
+- **Enable Store discounts**: Jonathan chose Free/Bronze at list price, Silver -10%, Gold -20%; awaiting his OK on the per-tier numbers before applying.
+- **Grow your user base**: skipped for now; revisit after the 2026-12-17 discovery recheck.
