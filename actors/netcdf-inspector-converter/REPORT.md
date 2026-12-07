@@ -130,5 +130,46 @@ CSV), vxRthrpdDOb9YsaR1, I5fbp36g2hVil2A5e, PRiN81GuJt1VAjZ5N, A54YMhrSFHUaPxSDv
 68/100 ("better than 15% of Actors"); input schema better than 99%. Flags:
 - **Improve Actor reliability** (low success rate or prefilled input fails): the prefilled input succeeds (run TTKcbuEKNT9otWZf6). The success rate is 22/29 runs, and all 7 failures were ours on 2026-12-02: 4 deliberate error-path tests (`OUTPUT_TOO_LARGE` x3, `URL_NOT_ALLOWED`), 1 health-check golden mismatch fixed in 0.1.12, and 2 key-value-store permission errors on builds 0.1.5-0.1.6, fixed before 0.1.7. No code fix; the rate rises with real runs. Extra runs to raise it are not made (usage rule).
 - **Publish a task**: done 2026-12-06 on Jonathan's approval. Public task `rhincodontypus/netcdf-to-csv-noaa-oisst` "NetCDF to CSV: NOAA sea surface temperature (OISST)" (ID 33f6JnGKcsZXneNWn): OISST 2024-01-01 `sst`, bbox [-20, 40, -10, 45], CSV. Check run 2XnLtjqvdyyJ9a6FK succeeded in 10.8 s. Shown at https://apify.com/rhincodontypus/netcdf-inspector-converter/examples/netcdf-to-csv-noaa-oisst.
-- **Enable Store discounts**: Jonathan chose Free/Bronze at list price, Silver -10%, Gold -20%; awaiting his OK on the per-tier numbers before applying.
+- **Enable Store discounts**: applied 2026-12-07 on Jonathan's "apply discounts" (Console pricing dialog; confirmed via `GET /v2/acts/68y6NryuovYYiJihL`, pricing record started 2026-12-07T01:44:53Z). Base prices unchanged.
+
+  | Event | Free / Bronze | Silver (-10%) | Gold (-20%) |
+  |---|---|---|---|
+  | file-converted | $0.003 | $0.0027 | $0.0024 |
+  | file-inspected | $0.005 | $0.0045 | $0.004 |
+  | rows-converted (per 1,000) | $0.0005 | $0.00045 | $0.0004 |
+  | stats-computed | $0.002 | $0.0018 | $0.0016 |
+
+  Not covered by the instruction: Apify also stores Platinum and Diamond tiers; it set them to the Gold price.
 - **Grow your user base**: skipped for now; revisit after the 2026-12-17 discovery recheck.
+
+## Inspect vs convert cost (2026-12-07)
+
+Question: `file-inspected` ($0.005) costs more than `file-converted` ($0.003), and inspect is usually a new user's first run. Does inspect do more work? No new runs were made; all figures come from existing runs on the same OISST file (`oisst-avhrr-v02r01.20240101.nc`, 1.5 MB, NetCDF4), 1,024 MB memory.
+
+| Run | Mode | Rows | Duration | Compute units | Peak memory | Downloaded | Platform cost | of which dataset writes |
+|---|---|---|---|---|---|---|---|---|
+| TTKcbuEKNT9otWZf6 (0.1.16) | inspect | - | 9.4 s | 0.00261 | 107 MB | 26 KB | $0.00073 | $0.000005 |
+| hXwdBNAg0Sa4kxgYg (0.1.3) | inspect | - | 8.7 s | 0.00243 | 115 MB | 0.7 MB | $0.00054 | $0 |
+| Qejn575TfpKSuo086 | convert | 10 | 10.2 s | 0.00283 | 105 MB | | $0.00077 | $0.00005 |
+| 2XnLtjqvdyyJ9a6FK (0.1.16, public task) | convert | 800 | 10.8 s | 0.00299 | 121 MB | 1.6 MB | $0.00486 | $0.004 |
+| 6AG9sHIjUbkg4aFt6 | convert | 64,800 | 10.0 s | 0.00277 | 147 MB | | $0.00126 | $0 |
+
+Findings:
+- Inspect does less work than convert. It reads the file's metadata and the coordinate arrays (time, zlev, lat, lon) to report ranges; it never reads a data variable, writes no result file, and stores one dataset item. Convert reads the same metadata plus the selected data, subsets it, writes and uploads the result file, and stores the rows. On build 0.1.16 inspect fetched 26 KB, convert 1.6 MB.
+- Both runs are dominated by a fixed cost: about 9 s of container start and Python imports, about $0.0005-0.0006 of compute. That is why compute differs by only 13% (0.00261 vs 0.00299 CU) and duration by 1.4 s.
+- The large difference in platform cost is dataset writes, not compute. Apify charges $0.005 per 1,000 dataset items; convert pushes every row to the dataset when the result has at most 10,000 rows (`small_result_rows`). The 800-row task run paid $0.004 for that, 82% of its cost.
+- The current $0.005 came from matching jumblemog/grib-netcdf-reader's $0.005 per file read, not from measured cost.
+
+Proposed inspect prices (not applied; prices change only after Jonathan approves):
+
+| Tier | Now | Proposed | Owner net per inspect at $0.00073 cost (0.8 x price - cost) |
+|---|---|---|---|
+| Free | $0.005 | $0.002 | $0.00087 |
+| Bronze | $0.005 | $0.002 | $0.00087 |
+| Silver (-10%) | $0.0045 | $0.0018 | $0.00071 |
+| Gold (-20%) | $0.004 | $0.0016 | $0.00055 |
+
+Reasoning: $0.002 keeps every tier profitable at the measured inspect cost and makes the first event cheaper than a conversion. An inspect plus a small convert falls from $0.0085 to $0.0055 for a Free user. $0.001 would lose money at Gold ($0.0008 x 0.8 = $0.00064 < $0.00073).
+
+Related finding (no change made): converts that put rows in the dataset lose money above about 400 rows. With dataset writes at $0.000005 per row, an 800-row convert nets -$0.0021 (revenue $0.0035), 5,000 rows about -$0.022, and 10,000 rows about -$0.044. Above 10,000 rows only one summary item is stored, so those converts are profitable. Options for Jonathan: lower `small_result_rows` (code change; agents then read small results from `fileUrl`), or raise the row price for dataset-stored rows.
+
