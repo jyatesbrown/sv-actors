@@ -63,6 +63,8 @@ class FakeChargingManager:
             "dataset-rows-written": Decimal("0.015"),
             "stats-computed": Decimal("0.002"),
         }
+        if not self.priced:
+            del prices["dataset-rows-written"]
         return SimpleNamespace(
             is_pay_per_event=True, max_total_charge_usd=Decimal(self.max_total), per_event_prices=prices
         )
