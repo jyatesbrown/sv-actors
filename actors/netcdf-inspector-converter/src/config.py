@@ -7,9 +7,10 @@ HARD_LIMITS = Limits(
     max_output_rows=5_000_000,
     run_timeout_s=900,
     timeout_margin_s=45,
-    small_result_rows=10_000,
 )
 DEFAULT_MAX_ROWS = 1_000_000
+# Rows written to the dataset as a preview unless writeAllRowsToDataset is on.
+PREVIEW_ROWS = 100
 SUGGEST_TARGET_ROWS = 100_000
 # Upper bound on elements read into memory at once (one block of one variable).
 BLOCK_ELEMENTS = 2_000_000
@@ -22,4 +23,6 @@ EVENT_INSPECT = "file-inspected"
 EVENT_CONVERTED = "file-converted"
 EVENT_ROWS = "rows-converted"
 EVENT_STATS = "stats-computed"
+EVENT_DATASET_ROWS = "dataset-rows-written"
+DATASET_PUSH_ROWS = 10_000
 ROWS_PER_UNIT = 1000

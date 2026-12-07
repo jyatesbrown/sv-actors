@@ -33,7 +33,7 @@ def test_antimeridian_and_packed_values(open_fx, tmp_path):
     # packed int16 * 0.01: values have at most two decimals and are plausible tropical SST
     vals = [float(r["value"]) for r in rows]
     assert all(abs(v * 100 - round(v * 100)) < 1e-6 for v in vals) and 25 < min(vals) < max(vals) < 32
-    assert res.stats["sst"]["count"] == 64 and res.buffer is not None and len(res.buffer) == 64
+    assert res.stats["sst"]["count"] == 64 and len(res.preview) == 64
 
 
 def test_fill_values_become_null(open_fx, tmp_path):
@@ -65,7 +65,7 @@ def test_360_day_time_range(open_fx, tmp_path):
         timeRange=["2070-09-01", "2070-09-30"],
         stride={"percentile": 50},
     )
-    assert res.rows > 0 and res.buffer[0]["time"] == "2070-09-16T00:00:00Z"
+    assert res.rows > 0 and res.preview[0]["time"] == "2070-09-16T00:00:00Z"
     with pytest.raises(ActorError) as ei:
         run(open_fx, tmp_path, "a1b_360day", variables=["cdf_temp_dmax_tmean_abs"], timeRange=["2071-01-01", None])
     assert ei.value.code == "EMPTY_SELECTION"
@@ -100,12 +100,42 @@ def test_vertical_and_argo_profiles(open_fx, tmp_path):
 
 def test_stride(open_fx, tmp_path):
     res, _ = run(open_fx, tmp_path, "oisst", variables=["sst"], stride={"lat": 10, "lon": 10})
-    assert res.rows == 72 * 144 and res.buffer is None  # > 10,000 rows: file only
+    assert res.rows == 72 * 144 and len(res.preview) == 100  # preview only; full result in the file
+
+
+def test_write_all_rows_streams_every_row_to_sink(open_fx, tmp_path):
+    req = parse_input(
+        {
+            "fileUrl": "https://example.com/x.nc",
+            "mode": "convert",
+            "variables": ["sst"],
+            "stride": {"lat": 10, "lon": 10},
+        }
+    )
+    chunks = []
+    res = convert(open_fx("oisst"), req, Deadline(300), str(tmp_path / "out.csv"), chunks.append)
+    assert sum(len(c) for c in chunks) == res.rows == 72 * 144
+    assert max(len(c) for c in chunks) <= 10_000 and chunks[0][:100] == res.preview
+
+
+def test_row_budget_fails_before_extracting(open_fx, tmp_path):
+    req = parse_input(
+        {
+            "fileUrl": "https://example.com/x.nc",
+            "mode": "convert",
+            "variables": ["sst"],
+            "stride": {"lat": 10, "lon": 10},
+        }
+    )
+    chunks = []
+    with pytest.raises(ActorError) as ei:
+        convert(open_fx("oisst"), req, Deadline(300), str(tmp_path / "out.csv"), chunks.append, row_budget=5_000)
+    assert ei.value.code == "CHARGE_LIMIT_TOO_LOW" and ei.value.details["limitRows"] == 5_000 and not chunks
 
 
 def test_groups_convert(open_fx, tmp_path):
     res, _ = run(open_fx, tmp_path, "groups", variables=["/MyGroup/Group_A/dset2"])
-    assert res.rows > 0 and res.buffer[0]["variable"] == "/MyGroup/Group_A/dset2"
+    assert res.rows > 0 and res.preview[0]["variable"] == "/MyGroup/Group_A/dset2"
 
 
 def test_output_too_large(open_fx, tmp_path):

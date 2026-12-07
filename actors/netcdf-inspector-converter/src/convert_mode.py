@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -23,8 +24,8 @@ from sv_core.netcdf.model import (
     resolve_variables,
 )
 
-from .config import BLOCK_ELEMENTS, HARD_LIMITS, MAX_AUX_ELEMENTS
-from .errors import EMPTY_SELECTION, INCOMPATIBLE_DIMENSIONS, UNSUPPORTED_STRUCTURE
+from .config import BLOCK_ELEMENTS, DATASET_PUSH_ROWS, HARD_LIMITS, MAX_AUX_ELEMENTS, PREVIEW_ROWS
+from .errors import CHARGE_LIMIT_TOO_LOW, EMPTY_SELECTION, INCOMPATIBLE_DIMENSIONS, UNSUPPORTED_STRUCTURE
 from .inputs import Request, bad
 from .subset import Plan, lon180, plan_for
 from .units import with_units
@@ -76,7 +77,7 @@ class ConvertResult:
     columns: list[str]
     units: dict[str, str]
     path: str
-    buffer: list[dict] | None
+    preview: list[dict]
     stats: dict[str, dict] = field(default_factory=dict)
     estimated_rows: int = 0
     notes: list[str] = field(default_factory=list)
@@ -316,7 +317,15 @@ def _suggest(req: Request, plan_rows: list[tuple[Plan, int]], limit: int) -> dic
     return s
 
 
-def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) -> ConvertResult:
+def convert(
+    src: OpenedSource,
+    req: Request,
+    deadline: Deadline,
+    out_path: str,
+    sink: Callable[[list[dict]], None] | None = None,
+    row_budget: int | None = None,
+) -> ConvertResult:
+    """``sink`` gets every row in chunks (writeAllRowsToDataset); ``row_budget`` caps rows by the max charge."""
     ragged = ragged_variables(src)
     if ragged:
         raise ActorError(
@@ -375,6 +384,15 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
             limitRows=limit,
             suggestedInput=_suggest(req, per_plan, limit),
         )
+    if row_budget is not None and estimate > row_budget:
+        raise ActorError(
+            CHARGE_LIMIT_TOO_LOW,
+            f"Writing about {estimate:,} rows to the dataset would cost more than this run's maximum charge "
+            f"(covers {row_budget:,} rows).",
+            "Raise the run's maximum cost, narrow the subset, or turn off writeAllRowsToDataset.",
+            estimatedRows=estimate,
+            limitRows=row_budget,
+        )
 
     csv = req.output_format == "csv"
     union: dict[str, Col] = {}
@@ -422,8 +440,7 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
     schema = pa.schema(fields, metadata={"source": "netcdf-inspector-converter", "layout": req.layout})
     writer = TableWriter(out_path, req.output_format, schema, gzip=req.gzip)
     stats: dict[str, Stats] = {}
-    buffer: list[dict] | None = []
-    small = HARD_LIMITS.small_result_rows
+    preview: list[dict] = []
     notes = [n for p, _ in plans for n in p.notes] + skipped
     if req.gzip and req.output_format == "parquet":
         notes.append("gzip was not applied: Parquet files are already compressed (zstd).")
@@ -471,7 +488,7 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
                                 qc = qc_of[m.path]
                                 flags = _flags(ds[qc], sl)[rk] if qc else [None] * k
                                 table = table.append_column("qc", pa.array(flags, pa.string(), from_pandas=True))
-                            buffer = _emit(writer, table, buffer, small)
+                            _emit(writer, table, preview, sink)
                     else:
                         rk = keep
                         if req.drop_missing:
@@ -487,7 +504,7 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
                             v = values[m.path][rk]
                             typ = schema.field(var_names[m.path]).type
                             table = table.append_column(var_names[m.path], pa.array(v, typ, from_pandas=True))
-                        buffer = _emit(writer, table, buffer, small)
+                        _emit(writer, table, preview, sink)
     finally:
         writer.close()
     if not inside:
@@ -502,7 +519,7 @@ def convert(src: OpenedSource, req: Request, deadline: Deadline, out_path: str) 
         columns=schema.names,
         units=units_map,
         path=out_path,
-        buffer=buffer if buffer is not None and writer.rows <= small else None,
+        preview=preview,
         stats={k: v.to_dict() for k, v in stats.items()},
         estimated_rows=estimate,
         notes=notes,
@@ -526,11 +543,10 @@ def _table(schema, union, cols, coord_arrays, keep, out_name) -> pa.Table:
     return pa.Table.from_arrays(arrays, names=names) if names else pa.table({"_": pa.nulls(k)}).drop(["_"])
 
 
-def _emit(writer: TableWriter, table: pa.Table, buffer: list[dict] | None, small: int) -> list[dict] | None:
+def _emit(writer: TableWriter, table: pa.Table, preview: list[dict], sink) -> None:
     writer.write(table)
-    if buffer is not None:
-        if writer.rows <= small:
-            buffer.extend(table.to_pylist())
-        else:
-            buffer = None
-    return buffer
+    if len(preview) < PREVIEW_ROWS:
+        preview.extend(table.slice(0, PREVIEW_ROWS - len(preview)).to_pylist())
+    if sink is not None:
+        for start in range(0, table.num_rows, DATASET_PUSH_ROWS):
+            sink(table.slice(start, DATASET_PUSH_ROWS).to_pylist())
