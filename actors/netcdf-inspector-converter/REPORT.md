@@ -204,11 +204,11 @@ Cost model from the measured runs: fixed about $0.00085 (compute plus key-value-
 
 | Rows | Today | Proposed default (100-row preview) | With `writeAllRowsToDataset` |
 |---|---|---|---|
-| 10 | +$0.0019 | +$0.0019 | +$0.0141 |
+| 10 | +$0.0019 | +$0.0019 | +$0.0139 |
 | 800 | -$0.0021 (measured, run 2XnLtjqvdyyJ9a6FK) | +$0.0015 | +$0.0100 |
-| 5,000 | -$0.022 | +$0.0030 | +$0.042 |
-| 10,000 | -$0.044 | +$0.0049 | +$0.076 |
-| 100,000 | +$0.039 | +$0.039 | +$0.74 |
+| 5,000 | -$0.022 | +$0.0030 | +$0.038 |
+| 10,000 | -$0.045 | +$0.0049 | +$0.075 |
+| 100,000 | +$0.040 | +$0.040 | +$0.74 |
 
 For a Gold user with 10,000 rows and the option on, revenue is $0.1264 and we net +$0.050.
 
