@@ -29,6 +29,24 @@ Prices: `points-extracted` $0.001 per 10 point-time values (rounded up, `OUT_OF_
 
 **Neither case loses money.**
 
+### Store discounts (enabled 2026-12-07)
+
+| Apify plan | `points-extracted` | `run-completed` |
+|---|---|---|
+| Free, Starter (Bronze) | $0.001 | $0.003 |
+| Scale (Silver) | $0.0009 | $0.0027 |
+| Business and higher (Gold) | $0.0008 | $0.0024 |
+
+At the deepest (Gold) discount:
+
+| Case | Revenue | After 20% commission | Platform cost | Net margin |
+|---|---|---|---|---|
+| 1 point × 1 date | $0.0032 | $0.00256 | $0.00068 | **+$0.00188** |
+| 500 × 30 consecutive | $1.2024 | $0.96192 | $0.00510 | **+$0.9568** |
+| 500 × 30 spread | $1.2024 | $0.96192 | $0.01518 | **+$0.9467** |
+
+No case loses money at any discount level.
+
 Other cases worth knowing:
 
 - Failed runs earn nothing; measured failed runs cost $0.0006–0.0027 each (ERDDAP timeouts/503s before retries were
