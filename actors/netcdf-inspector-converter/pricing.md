@@ -1,4 +1,4 @@
-# Cost table and pricing (configured 2026-12-02 as proposed below; `apify-actor-start` and `apify-default-dataset-item` removed; primary event `file-converted`)
+# Cost table and pricing (configured 2026-12-02 as proposed below, `file-inspected` lowered to $0.002 on 2026-12-07; Store discounts Silver -10%, Gold -20% since 2026-12-07; `apify-actor-start` and `apify-default-dataset-item` removed; primary event `file-converted`)
 
 ## Measured platform cost
 
@@ -28,7 +28,7 @@ Findings:
 
 | Event | When charged | Proposed price |
 |---|---|---|
-| `file-inspected` | once per successful inspect | $0.005 |
+| `file-inspected` | once per successful inspect | $0.002 (was $0.005 until 2026-12-07) |
 | `file-converted` | once per successful convert, after the file is saved | $0.003 |
 | `rows-converted` | per 1,000 rows written (rounded up), after the file is saved | $0.0005 |
 | `stats-computed` | once per convert with `includeStats` | $0.002 |
@@ -82,7 +82,7 @@ automatically" (https://docs.apify.com/platform/actors/publishing/monetize/pay-p
 
 ## Rationale
 
-`file-inspected` matches the closest competitor (jumblemog/grib-netcdf-reader, $0.005 per file read).
+`file-inspected` first matched the closest competitor (jumblemog/grib-netcdf-reader, $0.005 per file read). Lowered to $0.002 on 2026-12-07 (Jonathan's approval) because inspect costs less than a convert (about $0.0007) and is usually a new user's first run; see REPORT.md, "Inspect vs convert cost".
 `file-converted` covers the fixed per-run cost (about $0.0008), so small converts are profitable. The row price keeps
 the worst case (5 M rows plain CSV, about $0.06 cost) profitable by a wide margin. An inspect plus a small convert
 costs the user about $0.009.
