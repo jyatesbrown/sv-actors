@@ -173,7 +173,7 @@ Reasoning: $0.002 keeps every tier profitable at the measured inspect cost and m
 
 Related finding (no change made; proposal in the next section): converts that put rows in the dataset lose money above about 400 rows. With dataset writes at $0.000005 per row, an 800-row convert nets -$0.0021 (revenue $0.0035), 5,000 rows about -$0.022, and 10,000 rows about -$0.044. Above 10,000 rows only one summary item is stored, so those converts are profitable. Options for Jonathan: lower `small_result_rows` (code change; agents then read small results from `fileUrl`), or raise the row price for dataset-stored rows.
 
-## Convert loss and dataset preview proposal (2026-12-07; not applied)
+## Convert loss and dataset preview proposal (2026-12-07; decisions and build below)
 
 ### Why the loss stops at 10,000 rows
 
@@ -238,3 +238,65 @@ New charge event: `dataset-rows-written`, titled "1,000 rows written to dataset"
 3. **What the dataset holds when only a preview is written:** the 100 rows only (proposed: keeps the dataset a uniform table for CSV export), or the 100 rows plus a final `result-file` item with `fileUrl` (easier for agents that read only the dataset, but it mixes two record shapes).
 4. **Push throughput:** not measured for large `writeAllRowsToDataset` runs (for example 1 M rows). One test run is needed before release.
 
+
+## Dataset preview and write-all: decisions, build and 100k test (2026-12-07; price not applied)
+
+Jonathan's decisions on the four open points above: price = 3x cost ($0.015 / $0.015 / $0.0135 / $0.012); `dataset-rows-written` charges all rows written, including the first 100; the dataset layout depends on whether agents can see a named `fileUrl` output (below); one 100k-row test instead of 1 M.
+
+### Is an output-schema `fileUrl` visible to agents?
+
+- **API run responses: yes.** `GET /v2/actor-runs/{id}` has an `output` property with the output schema's URLs, signed (checked on run 2XnLtjqvdyyJ9a6FK). Apify's docs: "the Actor run's `GET` endpoint includes them in the output property" (https://docs.apify.com/platform/actors/development/actor-definition/output-schema).
+- **Apify MCP server: no.** In apify/apify-mcp-server at 6663b2b (2026-12-04), the `call-actor` / `get-actor-run` result (`src/tools/actors/actor_run_response.ts`) carries storage IDs, key-value-store key names, a `summary` and a `nextStep` that points to `get-dataset-items`. It never includes `run.output`. `fetch-actor-details` returns only the dataset `fields` as `output.outputSchema`.
+- **Result:** following the instruction ("If not, add a final dataset item with the file URL"), a default convert writes the first 100 rows, then one `result-file` item with `fileUrl`, `rowCount`, `rowsInDataset`, columns and units.
+
+### What was built (build 0.1.18, tag `beta` only; `latest` is still 0.1.16)
+
+- Default convert: the full result goes to the key-value store as before. The dataset gets the first 100 rows and a final `result-file` item, also when the result has 100 rows or fewer. `OUTPUT` has `rowsInDataset` (a count, previously a boolean) and `datasetPreview` (true when the dataset holds only the first 100 of more rows).
+- `writeAllRowsToDataset: true`: rows stream to the dataset in chunks of 10,000 while the file is written (memory stays bounded), with no `result-file` item. Charges `dataset-rows-written` = ceil(rows / 1,000), in addition to `rows-converted`.
+- If the run's maximum cost cannot cover the estimate (`file-converted` + stats + both per-1,000 events), the run fails with `CHARGE_LIMIT_TOO_LOW` before extracting and charges nothing.
+- Until `dataset-rows-written` has a price, `writeAllRowsToDataset` fails with `INVALID_INPUT` before extracting, so rows are never written unbilled (Devin Review finding).
+- Inspect's `limits.datasetRowsInline` (10,000) became `limits.datasetPreviewRows` (100).
+- Input schema: the `writeAllRowsToDataset` field exactly as proposed above. README, dataset schema and output schema titles updated to the 100-row preview.
+
+### 100k-row write-all test (run LWTlCr0f3xcYGX1PW, build 0.1.17, 1,024 MB)
+
+Input: OISST 2024-01-01 `sst`, bbox [-100, 0, 0, 62.5], long layout, CSV, `writeAllRowsToDataset: true`.
+
+| | 100,000 rows (measured) | 1,000,000 rows (estimate) |
+|---|---:|---:|
+| Duration | 13.7 s (about 5 s of convert and dataset push, rest start-up and image pull) | about 60 s (10 x 5 s + start-up) |
+| Compute units | 0.0038 | about 0.017 |
+| Peak memory | 171 MB | about 200 MB (chunks of 10,000 rows; file on disk) |
+| Dataset writes | $0.500 (100,000 items) | $5.00 |
+| Platform cost | $0.5013 | about $5.01 |
+| Timeouts or errors | none | 900 s timeout not near |
+| Charges at Free (after approval) | $0.003 + 100 x $0.0005 + 100 x $0.015 = $1.553 | $15.503 |
+| Our net (0.8 x charges - cost) | +$0.741 | about +$7.39 |
+
+All 100,000 rows were in the dataset; `rowsInDataset` = 100,000. `dataset-rows-written` was logged as an unknown event (no price yet), so it charged nothing. The 1 M figures are linear extrapolation from one run. Dataset push rate at 1 M rows was not measured.
+
+### Health check
+
+New goldens `golden-oisst-wide-v2` (32 rows, `rowsInDataset` 32) and `golden-oisst-preview-v2` (640 rows, `rowsInDataset` 100, `datasetPreview` true) are in store 9BHh48ucLOVPu8UXH. Both passed on build 0.1.17 (run HEdpGawhwnn9CBeU6, 9.9 s, $0.0016). The weekly schedule still uses `golden-oisst-wide` against `latest` (0.1.16). It switches to the v2 cases when the new build is tagged `latest`.
+
+### Public task description (to apply on release)
+
+Current text still describes the old behavior. On release it becomes: "Converts one day of NOAA OISST v2.1 daily sea surface temperature (NetCDF, 0.25°) to CSV for a box in the North Atlantic (40–45°N, 10–20°W). The full 800-row CSV is saved as a file; the dataset shows the first 100 rows and a link to the file. Change fileUrl, variables and bbox to convert your own NetCDF file or OPeNDAP dataset."
+
+### Release steps, after the price is approved
+
+1. Add `dataset-rows-written` ("1,000 rows written to dataset") at $0.015 / $0.015 / $0.0135 / $0.012 in Console.
+2. Tag the build `latest` (version 0.1's default build tag is `beta` since these pushes; set it back to `latest`).
+3. Switch the weekly schedule to the two v2 golden cases.
+4. Update the public task description (above).
+
+### Decisions not covered by the instruction
+
+1. **`latest` left unchanged.** Releasing the preview now would ship `writeAllRowsToDataset` before it has a price, so everything is on the `beta` tag. The health check and public task description are prepared but not switched, because both must match the live build.
+2. **`result-file` item also for results of 100 rows or fewer,** so every default convert ends with the file link.
+3. **`rowsInDataset` changed from boolean to count,** with `datasetPreview` added. This breaks consumers that read `rowsInDataset` as a boolean. None are known; the Actor has no customer runs.
+4. **`CHARGE_LIMIT_TOO_LOW` fail-fast** applies only to `writeAllRowsToDataset` runs. The existing `rows-converted` charge was left as is.
+
+### Test runs (exclude from demand metrics)
+
+LWTlCr0f3xcYGX1PW (100k write-all), HEdpGawhwnn9CBeU6 (beta health check with v2 goldens).
