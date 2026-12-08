@@ -51,6 +51,7 @@ class Request:
     include_stats: bool = False
     max_rows: int = DEFAULT_MAX_ROWS
     drop_missing: bool = False
+    write_all_rows_to_dataset: bool = False
     health_check: dict | None = None
 
     @property
@@ -153,6 +154,7 @@ def parse_input(raw: dict[str, Any] | None) -> Request:
     req.gzip = bool(raw.get("gzip", False))
     req.include_stats = bool(raw.get("includeStats", False))
     req.drop_missing = bool(raw.get("dropMissing", False))
+    req.write_all_rows_to_dataset = bool(raw.get("writeAllRowsToDataset", False))
 
     max_rows = raw.get("maxRows", DEFAULT_MAX_ROWS)
     if max_rows in (None, 0):

@@ -1,4 +1,4 @@
-# Cost table and pricing (configured 2026-12-02 as proposed below; `apify-actor-start` and `apify-default-dataset-item` removed; primary event `file-converted`)
+# Cost table and pricing (configured 2026-12-02 as proposed below, `file-inspected` lowered to $0.002 on 2026-12-07; Store discounts Silver -10%, Gold -20% since 2026-12-07; `apify-actor-start` and `apify-default-dataset-item` removed; primary event `file-converted`)
 
 ## Measured platform cost
 
@@ -28,10 +28,11 @@ Findings:
 
 | Event | When charged | Proposed price |
 |---|---|---|
-| `file-inspected` | once per successful inspect | $0.005 |
+| `file-inspected` | once per successful inspect | $0.002 (was $0.005 until 2026-12-07) |
 | `file-converted` | once per successful convert, after the file is saved | $0.003 |
 | `rows-converted` | per 1,000 rows written (rounded up), after the file is saved | $0.0005 |
 | `stats-computed` | once per convert with `includeStats` | $0.002 |
+| `dataset-rows-written` | per 1,000 rows written to the dataset with `writeAllRowsToDataset` (rounded up, first 100 included), after the file is saved | $0.015 / $0.015 / $0.0135 / $0.012 (Free / Bronze / Silver / Gold; 3x the $0.005 / $0.005 / $0.0045 / $0.004 write cost); configured 2026-12-08 |
 
 Same prices for every output format (no Parquet discount). No start fee. Failed runs charge nothing: events are
 collected during the run and charged only after it succeeds.
@@ -82,7 +83,11 @@ automatically" (https://docs.apify.com/platform/actors/publishing/monetize/pay-p
 
 ## Rationale
 
-`file-inspected` matches the closest competitor (jumblemog/grib-netcdf-reader, $0.005 per file read).
+`file-inspected` first matched the closest competitor (jumblemog/grib-netcdf-reader, $0.005 per file read). Lowered to $0.002 on 2026-12-07 (Jonathan's approval) because inspect costs less than a convert (about $0.0007) and is usually a new user's first run; see REPORT.md, "Inspect vs convert cost".
 `file-converted` covers the fixed per-run cost (about $0.0008), so small converts are profitable. The row price keeps
 the worst case (5 M rows plain CSV, about $0.06 cost) profitable by a wide margin. An inspect plus a small convert
 costs the user about $0.009.
+
+## Dataset writes (2026-12-07)
+
+Apify charges $0.005 per 1,000 dataset writes on Free and Bronze, $0.0045 on Silver and $0.004 on Gold. By default a convert writes 100 preview rows and one `result-file` item (about $0.0005), so `rows-converted` no longer has to cover dataset writes. With `writeAllRowsToDataset`, `dataset-rows-written` covers them: break-even list price 0.005 / 0.8 = $0.00625 per 1,000 rows. Measured: 100,000 rows cost $0.5013 in platform usage (run LWTlCr0f3xcYGX1PW); at the proposed Free price that run nets +$0.741. See REPORT.md, "Dataset preview and write-all".

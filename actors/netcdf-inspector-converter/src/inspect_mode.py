@@ -33,7 +33,7 @@ from sv_core.netcdf.model import (
     valid_float,
 )
 
-from .config import DEFAULT_MAX_ROWS, HARD_LIMITS, MAX_ATTR_CHARS, MAX_GLOBAL_ATTRS, SUGGEST_TARGET_ROWS
+from .config import DEFAULT_MAX_ROWS, HARD_LIMITS, MAX_ATTR_CHARS, MAX_GLOBAL_ATTRS, PREVIEW_ROWS, SUGGEST_TARGET_ROWS
 
 CF_STANDARD_HINT = {"degree", "degrees", "deg"}
 
@@ -317,7 +317,7 @@ def inspect(src: OpenedSource, source_info: dict) -> dict:
         "limits": {
             "defaultMaxRows": DEFAULT_MAX_ROWS,
             "hardMaxRows": HARD_LIMITS.max_output_rows,
-            "datasetRowsInline": HARD_LIMITS.small_result_rows,
+            "datasetPreviewRows": PREVIEW_ROWS,
             "maxInputBytes": HARD_LIMITS.max_input_bytes,
         },
         "suggestedConvertInput": suggestion,

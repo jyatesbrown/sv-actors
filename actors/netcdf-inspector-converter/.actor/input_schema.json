@@ -91,6 +91,12 @@
             "description": "Skip rows whose values are all missing (fill values, land cells). Off by default so the grid stays complete.",
             "default": false
         },
+        "writeAllRowsToDataset": {
+            "title": "Write all rows to dataset",
+            "type": "boolean",
+            "description": "Write every row to the run's dataset, not just the first 100 (preview). Charged per 1,000 rows written (dataset-rows-written), in addition to rows-converted. Off by default: the full result is always saved as a file, with its URL in OUTPUT (fileUrl).",
+            "default": false
+        },
         "maxRows": {
             "title": "Maximum rows",
             "type": "integer",

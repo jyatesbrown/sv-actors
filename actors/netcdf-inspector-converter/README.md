@@ -51,12 +51,13 @@ Output (first rows; the box crosses the antimeridian and the file uses 0..360 lo
 | `gzip` | Compress a CSV, JSON or NDJSON result file with gzip (`output.csv.gz`). Off by default. Ignored for Parquet, which is already compressed. |
 | `includeStats` | Count, missing, min, max and mean per variable for the subset. |
 | `dropMissing` | Skip rows where every value is missing. |
+| `writeAllRowsToDataset` | Write every row to the dataset, not just the first 100. Charged per 1,000 rows written (`dataset-rows-written`), in addition to `rows-converted`. Off by default. |
 | `maxRows` | Stop before extracting if the subset would be larger (default 1,000,000; hard limit 5,000,000). |
 
 ## Output
 
 - **Inspect:** one dataset record and the `OUTPUT` key-value record, with the full report.
-- **Convert:** the result file is saved in the run's key-value store as `output.<format>`, or `output.<format>.gz` with `gzip`. Up to 10,000 rows are also written to the dataset; larger results write one dataset record with the file URL, row count, columns and units. The `OUTPUT` record holds a summary (and statistics when requested).
+- **Convert:** the result file is saved in the run's key-value store as `output.<format>`, or `output.<format>.gz` with `gzip`. The first 100 rows are also written to the dataset as a preview, followed by one `result-file` record with the file URL, row count, columns and units. With `writeAllRowsToDataset`, every row is written to the dataset instead (no `result-file` record); if the estimated charge is above the run's maximum cost, the run stops with `CHARGE_LIMIT_TOO_LOW` before extracting. The `OUTPUT` record holds a summary (and statistics when requested).
 - **Errors:** one dataset record with `error`, `message` and `fix`, and the run fails with the same message.
 
 Conversion details:
@@ -111,7 +112,7 @@ ERDDAP griddap dataset URLs work as they are, without an extension, e.g. `https:
 | Input file size | 2 GB | Downloaded files are held on the run's disk. |
 | Output rows | 5,000,000 (default `maxRows` 1,000,000) | Keeps result files and run time bounded. |
 | Run time | 15 minutes | Conversions are checked against the run's timeout and stop with `TIMEOUT`. |
-| Rows in the dataset | 10,000 | Larger results go to a file only. |
+| Rows in the dataset | 100 (preview) | The full result is always in the file; `writeAllRowsToDataset` writes every row. |
 
 The row count is estimated before any data is read. If it is over the limit the run stops with `OUTPUT_TOO_LARGE`, the estimate and a narrower suggested input.
 
@@ -132,6 +133,7 @@ URLs must be public http(s). Private, loopback and link-local addresses are reje
 | `EMPTY_SELECTION` | The filters select nothing; the error names the dimension that came out empty. Inspect shows the ranges. |
 | `INCOMPATIBLE_DIMENSIONS` | `layout: wide` with variables on different dimensions. |
 | `OUTPUT_TOO_LARGE` | Estimated rows exceed `maxRows`. |
+| `CHARGE_LIMIT_TOO_LOW` | With `writeAllRowsToDataset`, the estimated charge is above the run's maximum cost. |
 | `UNSUPPORTED_STRUCTURE` | Ragged-array discrete sampling geometry, or a NetCDF4 variable that uses a parent group's dimension while its own group defines one of the same name. |
 | `TIMEOUT` | The conversion did not finish within the run time. |
 
@@ -146,7 +148,7 @@ The Actor runs through the [Apify MCP server](https://mcp.apify.com). An agent s
 Example prompt: "What variables are in https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc, and give me SST for 40–45°N, 10–20°W as CSV."
 
 1. `{"mode": "inspect", "fileUrl": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc"}` returns `dataVariables`, `coordinates` and `suggestedConvertInput`.
-2. `{"mode": "convert", "fileUrl": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc", "variables": ["sst"], "bbox": [-20, 40, -10, 45]}` returns the rows in the dataset (up to 10,000) and the file URL in the `OUTPUT` record.
+2. `{"mode": "convert", "fileUrl": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc", "variables": ["sst"], "bbox": [-20, 40, -10, 45]}` saves the full CSV as a file, writes the first 100 rows and a `result-file` record with the file URL to the dataset, and puts the file URL in the `OUTPUT` record.
 
 ## Related
 

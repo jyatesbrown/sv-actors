@@ -9,7 +9,7 @@
         },
         "results": {
             "type": "string",
-            "title": "Dataset (inspect report, rows of small conversions, or a link to the result file)",
+            "title": "Dataset (inspect report, or the first 100 converted rows and a link to the full result file)",
             "template": "{{links.apiDefaultDatasetUrl}}/items"
         },
         "files": {

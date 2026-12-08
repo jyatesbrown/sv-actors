@@ -5,12 +5,13 @@
         "properties": {
             "type": {
                 "type": "string",
-                "description": "inspect, result-file or error. Rows of a small conversion (up to 10,000) have no type field; their columns are the converted table."
+                "description": "inspect, result-file or error. Converted rows (the first 100 as a preview, or all rows with writeAllRowsToDataset) have no type field; their columns are the converted table. A default convert ends with one result-file record."
             },
             "error": {"type": "string", "description": "Stable error code, for example OUTPUT_TOO_LARGE, NOT_NETCDF, UNSUPPORTED_STRUCTURE."},
             "message": {"type": "string", "description": "What went wrong."},
             "fix": {"type": "string", "description": "What to change in the input."},
-            "fileUrl": {"type": "string", "description": "Result file in the key-value store (result-file records)."},
+            "fileUrl": {"type": "string", "description": "Full result file in the key-value store (result-file records)."},
+            "rowsInDataset": {"type": "integer", "description": "Converted rows written to the dataset (result-file records)."},
             "rowCount": {"type": "integer", "description": "Rows written to the result file."},
             "gzip": {"type": "boolean", "description": "True when the result file is gzip-compressed (key ends in .gz)."},
             "suggestedConvertInput": {"type": ["object", "null"], "description": "Inspect only: a convert input that stays under the default row limit."}
