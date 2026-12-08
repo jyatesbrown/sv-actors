@@ -32,7 +32,7 @@ Findings:
 | `file-converted` | once per successful convert, after the file is saved | $0.003 |
 | `rows-converted` | per 1,000 rows written (rounded up), after the file is saved | $0.0005 |
 | `stats-computed` | once per convert with `includeStats` | $0.002 |
-| `dataset-rows-written` | per 1,000 rows written to the dataset with `writeAllRowsToDataset` (rounded up, first 100 included), after the file is saved | proposed $0.015 / $0.015 / $0.0135 / $0.012 (Free / Bronze / Silver / Gold; 3x the $0.005 / $0.005 / $0.0045 / $0.004 write cost); not configured |
+| `dataset-rows-written` | per 1,000 rows written to the dataset with `writeAllRowsToDataset` (rounded up, first 100 included), after the file is saved | $0.015 / $0.015 / $0.0135 / $0.012 (Free / Bronze / Silver / Gold; 3x the $0.005 / $0.005 / $0.0045 / $0.004 write cost); configured 2026-12-08 |
 
 Same prices for every output format (no Parquet discount). No start fee. Failed runs charge nothing: events are
 collected during the run and charged only after it succeeds.

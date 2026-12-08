@@ -239,7 +239,7 @@ New charge event: `dataset-rows-written`, titled "1,000 rows written to dataset"
 4. **Push throughput:** not measured for large `writeAllRowsToDataset` runs (for example 1 M rows). One test run is needed before release.
 
 
-## Dataset preview and write-all: decisions, build and 100k test (2026-12-07; price not applied)
+## Dataset preview and write-all: decisions, build and 100k test (2026-12-07; released 2026-12-08)
 
 Jonathan's decisions on the four open points above: price = 3x cost ($0.015 / $0.015 / $0.0135 / $0.012); `dataset-rows-written` charges all rows written, including the first 100; the dataset layout depends on whether agents can see a named `fileUrl` output (below); one 100k-row test instead of 1 M.
 
@@ -300,3 +300,10 @@ Current text still describes the old behavior. On release it becomes: "Converts 
 ### Test runs (exclude from demand metrics)
 
 LWTlCr0f3xcYGX1PW (100k write-all), HEdpGawhwnn9CBeU6 (beta health check with v2 goldens).
+
+### Release (2026-12-08, Jonathan's approval)
+
+1. `dataset-rows-written` added in Console at $0.015 / $0.015 / $0.0135 / $0.012 (Platinum and Diamond at the Gold price, set by Apify). It took effect immediately: there are no paying users. Confirmed with `GET /v2/acts/68y6NryuovYYiJihL`. The other four events are unchanged.
+2. Build 0.1.18 tagged `latest`; version 0.1's default build tag set back to `latest`.
+3. Weekly schedule ALVeHJcZTYTECG0Q3 now runs the two v2 golden cases. Run 7eIgI4o3aKf4VEmWD on `latest` (0.1.18) passed (10.2 s, $0.0017); exclude it from demand metrics.
+4. Public task 33f6JnGKcsZXneNWn description updated to the text above.
