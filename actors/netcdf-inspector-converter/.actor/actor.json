@@ -6,9 +6,6 @@
     "description": "NetCDF to CSV, Parquet or JSON. Inspect NetCDF3, NetCDF4 (HDF5-based) and OPeNDAP datasets, then convert a subset by bbox, time, depth and stride. Decodes CF time, calendars and fill values. For sea surface temperature, climate model output and ocean model data.",
     "version": "0.1",
     "buildTag": "latest",
-    "meta": {
-        "generatedBy": "Devin (Cognition AI)"
-    },
     "input": "./input_schema.json",
     "output": "./output_schema.json",
     "storages": {
