@@ -3,7 +3,7 @@
     "actorSpecification": 1,
     "name": "netcdf-inspector-converter",
     "title": "NetCDF to CSV Converter & Inspector (Parquet, JSON, OPeNDAP)",
-    "description": "NetCDF to CSV, Parquet or JSON. Inspect NetCDF3, NetCDF4 (HDF5-based) and OPeNDAP datasets, then convert a subset by bbox, time, depth and stride. Decodes CF time, calendars and fill values. For sea surface temperature, climate model output and ocean model data.",
+    "description": "NetCDF to CSV, Parquet or JSON. Inspect NetCDF3, NetCDF4 (HDF5-based) and OPeNDAP datasets, then convert a subset by bbox, time, depth and stride. Decodes CF time, calendars and fill values. For sea surface temperature, Argo profiles, climate model output and ocean model data.",
     "version": "0.1",
     "buildTag": "latest",
     "input": "./input_schema.json",
