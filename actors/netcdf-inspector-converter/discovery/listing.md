@@ -2,7 +2,7 @@
 
 **Title (Store, 60 chars):** NetCDF to CSV Converter & Inspector (Parquet, JSON, OPeNDAP)
 
-**Short description (262 of 300 chars):** NetCDF to CSV, Parquet or JSON. Inspect NetCDF3, NetCDF4 (HDF5-based) and OPeNDAP datasets, then convert a subset by bbox, time, depth and stride. Decodes CF time, calendars and fill values. For sea surface temperature, climate model output and ocean model data.
+**Short description (277 of 300 chars):** NetCDF to CSV, Parquet or JSON. Inspect NetCDF3, NetCDF4 (HDF5-based) and OPeNDAP datasets, then convert a subset by bbox, time, depth and stride. Decodes CF time, calendars and fill values. For sea surface temperature, Argo profiles, climate model output and ocean model data.
 
 **SEO title (≤ 60 chars):** NetCDF to CSV & Parquet Converter with OPeNDAP Subsetting
 
