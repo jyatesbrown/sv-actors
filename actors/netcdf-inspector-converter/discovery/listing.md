@@ -10,9 +10,11 @@
 
 **Categories:** Developer tools; AI. Not Open source.
 
-**Tags / search terms:** netcdf, netcdf to csv, netcdf to parquet, netcdf viewer, opendap, thredds, erddap griddap, cf conventions, cf time, climate model output, ocean model, sea surface temperature, netcdf4, scientific data converter.
+**Tags / search terms:** netcdf, netcdf to csv, netcdf to parquet, netcdf viewer, opendap, thredds, erddap griddap, cf conventions, cf time, climate model output, ocean model, sea surface temperature, argo profiles, netcdf4, scientific data converter.
 
-Not targeted: generic HDF5 (not supported yet; the text says "NetCDF4 (HDF5-based)"), and "argo profiles" (held back until you confirm the Argo handling in the README).
+Not targeted: generic HDF5 (not supported yet; the text says "NetCDF4 (HDF5-based)"). "argo profiles" added 2026-12-09 after the Argo fixture tests passed (raw, `*_ADJUSTED` and `*_QC` kept), approved by Jonathan.
+
+Apify has no tag field: Store search reads the title, descriptions and README, so a search term only counts where it appears in that text. The README has an "Argo profiles" section.
 
 Search-term sources: Store titles of competing Actors (jumblemog/grib-netcdf-reader "GRIB2 & NetCDF Reader API: Weather Data to CSV, JSON & Maps"; yadroo/nasa-earthdata-search), and the blind-discovery queries in `../discovery_baseline.md`. Search Console exports are pending; the listing will be revised when they arrive.
 
