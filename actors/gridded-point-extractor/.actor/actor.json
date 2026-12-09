@@ -6,9 +6,6 @@
     "description": "Extract lat lon time series from gridded data: ERDDAP griddap, OPeNDAP and NetCDF. Give points and dates, get one row per point per time with grid cell used, distance, value, units and fill flags. Nearest or bilinear. Fetches only the cells needed.",
     "version": "0.1",
     "buildTag": "latest",
-    "meta": {
-        "generatedBy": "Devin (Cognition AI)"
-    },
     "input": "./input_schema.json",
     "output": "./output_schema.json",
     "storages": {

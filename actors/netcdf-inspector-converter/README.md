@@ -139,7 +139,18 @@ URLs must be public http(s). Private, loopback and link-local addresses are reje
 
 ## Pricing
 
-Pricing is not set yet.
+Pay per event. Failed runs charge nothing: events are charged only after the run succeeds.
+
+| Event | When charged | Price |
+|---|---|---|
+| `file-inspected` | once per successful inspect | $0.002 |
+| `file-converted` | once per successful convert, after the file is saved | $0.003 |
+| `rows-converted` | per 1,000 rows written to the result file (rounded up) | $0.0005 |
+| `stats-computed` | once per convert with `includeStats` on | $0.002 |
+| `dataset-rows-written` | per 1,000 rows written to the dataset with `writeAllRowsToDataset` on (rounded up) | $0.015 |
+
+Examples: inspecting a file costs $0.002. Converting 64,800 rows to CSV costs $0.0355. Converting about 1 million rows
+costs about $0.52, in any output format. Scale and Business plans get 10% and 20% off.
 
 ## Use from AI agents (MCP)
 
