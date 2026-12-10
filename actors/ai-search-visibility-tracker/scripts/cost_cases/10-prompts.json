@@ -1,0 +1,24 @@
+{
+  "brand": "Asana",
+  "brandDomains": [
+    "asana.com"
+  ],
+  "competitors": [
+    "Trello | trello.com",
+    "monday.com | monday.com",
+    "ClickUp | clickup.com",
+    "Notion | notion.so"
+  ],
+  "prompts": [
+    "best project management software for small teams",
+    "trello alternatives for agencies",
+    "asana vs monday.com for a 20 person company",
+    "free task management app for startups",
+    "project management tool with time tracking",
+    "best kanban board software",
+    "what software do marketing teams use to plan campaigns",
+    "project management app for construction companies",
+    "best tool to manage client projects",
+    "simple project tracker for nonprofits"
+  ]
+}

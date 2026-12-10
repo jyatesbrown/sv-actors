@@ -1,0 +1,264 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "prompt": {
+                "type": "string",
+                "description": "The prompt as asked."
+            },
+            "promptIndex": {
+                "type": "integer",
+                "description": "1-based position of the prompt in the input."
+            },
+            "repeat": {
+                "type": "integer",
+                "description": "Repeat number (1..repeats)."
+            },
+            "engine": {
+                "type": "string",
+                "description": "chatgpt, perplexity, gemini or google_ai_overview."
+            },
+            "engineLabel": {
+                "type": "string",
+                "description": "Engine and the API used."
+            },
+            "model": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Model that answered."
+            },
+            "keySource": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "own (your key) or actor (the Actor's key)."
+            },
+            "status": {
+                "type": "string",
+                "description": "OK (charged), KEY_INVALID, QUOTA_EXCEEDED, ENGINE_ERROR, SKIPPED_TIMEOUT or SKIPPED_CHARGE_LIMIT. Only OK is charged."
+            },
+            "message": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Why an answer failed, or a note."
+            },
+            "chargedEvent": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Pay-per-event charged for this row, if any."
+            },
+            "answerShown": {
+                "type": [
+                    "boolean",
+                    "null"
+                ],
+                "description": "False when Google showed no AI Overview for the query."
+            },
+            "brand": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Your brand."
+            },
+            "brandMentioned": {
+                "type": [
+                    "boolean",
+                    "null"
+                ],
+                "description": "The answer names your brand (name, alias or domain)."
+            },
+            "brandMentionCount": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Times your brand is named."
+            },
+            "brandMentionRank": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Order of first mention among tracked brands (1 = named first)."
+            },
+            "brandListPosition": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Position in the first list that names your brand (1 = top item)."
+            },
+            "brandCited": {
+                "type": [
+                    "boolean",
+                    "null"
+                ],
+                "description": "A cited source is on one of your domains."
+            },
+            "brandCitationRank": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Position of your first cited page among the answer's citations."
+            },
+            "brandOrganicRank": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Google only: organic rank of your domain on the same results page (top 10)."
+            },
+            "brandContext": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Sentence where your brand is first named."
+            },
+            "mentionedBrands": {
+                "type": "array",
+                "description": "Tracked brands named in the answer, in order of first mention."
+            },
+            "competitors": {
+                "type": "array",
+                "description": "Per competitor: mentioned, mentionCount, mentionRank, listPosition, cited, citationRank, organicRank, context."
+            },
+            "citations": {
+                "type": "array",
+                "description": "Sources cited by the answer, in order: rank, url, title, domain."
+            },
+            "citedDomains": {
+                "type": "array",
+                "description": "Distinct cited domains, in order."
+            },
+            "searchQueries": {
+                "type": "array",
+                "description": "Web searches the engine ran for this answer, when reported."
+            },
+            "sourcesConsulted": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Pages the engine looked at (may exceed citations)."
+            },
+            "answerText": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Full answer text (Markdown), if includeAnswerText."
+            },
+            "answerChars": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Answer length in characters."
+            },
+            "usage": {
+                "type": [
+                    "object",
+                    "null"
+                ],
+                "description": "Tokens and search calls reported by the provider."
+            },
+            "apiCostUsd": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Provider cost of this answer in USD: reported by Perplexity and DataForSEO, estimated from list prices for OpenAI and Gemini (ignores free tiers)."
+            },
+            "apiCostIsEstimate": {
+                "type": [
+                    "boolean",
+                    "null"
+                ],
+                "description": "True when apiCostUsd is an estimate."
+            },
+            "country": {
+                "type": "string",
+                "description": "Country used."
+            },
+            "language": {
+                "type": "string",
+                "description": "Language used."
+            },
+            "retrievedAt": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "When the answer was received (UTC)."
+            }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Visibility",
+            "transformation": {
+                "fields": [
+                    "prompt",
+                    "engine",
+                    "status",
+                    "brandMentioned",
+                    "brandMentionRank",
+                    "brandListPosition",
+                    "brandCited",
+                    "brandCitationRank",
+                    "mentionedBrands",
+                    "citedDomains",
+                    "brandContext"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "brandMentioned": {
+                        "label": "Mentioned",
+                        "format": "boolean"
+                    },
+                    "brandMentionRank": {
+                        "label": "Rank",
+                        "format": "number"
+                    },
+                    "brandListPosition": {
+                        "label": "List pos.",
+                        "format": "number"
+                    },
+                    "brandCited": {
+                        "label": "Cited",
+                        "format": "boolean"
+                    },
+                    "brandCitationRank": {
+                        "label": "Cite rank",
+                        "format": "number"
+                    },
+                    "mentionedBrands": {
+                        "label": "Brands named",
+                        "format": "array"
+                    },
+                    "citedDomains": {
+                        "label": "Cited domains",
+                        "format": "array"
+                    },
+                    "brandContext": {
+                        "label": "Context",
+                        "format": "text"
+                    }
+                }
+            }
+        }
+    }
+}

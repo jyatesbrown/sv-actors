@@ -1,0 +1,38 @@
+{
+  "version": "0.1.20261201",
+  "status_code": 20000,
+  "status_message": "Ok.",
+  "cost": 0.004,
+  "tasks_count": 1,
+  "tasks_error": 0,
+  "tasks": [{
+    "id": "12101836-0000-0066-0000-fixture",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "cost": 0.004,
+    "result_count": 1,
+    "data": {"api": "serp", "function": "live", "se": "google", "se_type": "organic", "keyword": "best project management software for small teams"},
+    "result": [{
+      "keyword": "best project management software for small teams",
+      "type": "organic",
+      "se_domain": "google.com",
+      "location_code": 2840,
+      "language_code": "en",
+      "item_types": ["ai_overview", "organic", "people_also_ask"],
+      "items_count": 4,
+      "items": [
+        {"type": "ai_overview", "rank_group": 1, "rank_absolute": 1, "page": 1, "asynchronous_ai_overview": true,
+         "markdown": "Top project management tools for small teams include **Asana**, **Trello** and **monday.com** [[1]](https://asana.com/) [[2]](https://www.techradar.com/best/best-project-management-software).",
+         "items": [{"type": "ai_overview_element", "title": null, "text": "Top project management tools for small teams include Asana, Trello and monday.com.",
+                    "references": null}],
+         "references": [
+           {"type": "ai_overview_reference", "source": "Asana", "domain": "asana.com", "url": "https://asana.com/", "title": "Asana", "text": "..."},
+           {"type": "ai_overview_reference", "source": "TechRadar", "domain": "www.techradar.com", "url": "https://www.techradar.com/best/best-project-management-software", "title": "Best project management software", "text": "..."}
+         ]},
+        {"type": "organic", "rank_group": 1, "rank_absolute": 2, "domain": "www.forbes.com", "url": "https://www.forbes.com/advisor/business/software/best-project-management-software/", "title": "Best Project Management Software"},
+        {"type": "organic", "rank_group": 2, "rank_absolute": 3, "domain": "acmeprojects.io", "url": "https://acmeprojects.io/small-teams", "title": "Acme Projects for small teams"},
+        {"type": "people_also_ask", "rank_group": 1, "rank_absolute": 4}
+      ]
+    }]
+  }]
+}

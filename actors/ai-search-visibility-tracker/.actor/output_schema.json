@@ -1,0 +1,16 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "AI Search Visibility Tracker output",
+    "properties": {
+        "results": {
+            "type": "string",
+            "title": "One row per answer",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        },
+        "summary": {
+            "type": "string",
+            "title": "Summary (mention rate per engine, share of voice, top cited domains)",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+        }
+    }
+}

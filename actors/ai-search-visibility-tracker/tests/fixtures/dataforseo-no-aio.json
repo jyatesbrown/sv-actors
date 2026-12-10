@@ -1,0 +1,5 @@
+{"status_code": 20000, "status_message": "Ok.", "cost": 0.002,
+ "tasks": [{"status_code": 20000, "status_message": "Ok.", "cost": 0.002,
+   "result": [{"items": [
+     {"type": "organic", "rank_group": 1, "rank_absolute": 1, "domain": "acmeprojects.io", "url": "https://www.acmeprojects.io/", "title": "Acme Projects"}
+   ]}]}]}

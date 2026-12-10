@@ -1,0 +1,14 @@
+{
+    "actorKeyValueStoreSchemaVersion": 1,
+    "title": "AI Search Visibility Tracker store",
+    "collections": {
+        "summary": {
+            "title": "Summary",
+            "description": "Run summary or structured error.",
+            "key": "OUTPUT",
+            "contentTypes": [
+                "application/json"
+            ]
+        }
+    }
+}

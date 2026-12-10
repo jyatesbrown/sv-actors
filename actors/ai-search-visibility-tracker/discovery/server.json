@@ -1,0 +1,15 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.jyatesbrown/ai-search-visibility-tracker",
+  "description": "Brand visibility in ChatGPT, Perplexity, Gemini and Google AI Overview answers for a list of prompts, through the Apify MCP server.",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=rhincodontypus/ai-search-visibility-tracker",
+      "headers": [
+        {"name": "Authorization", "description": "Brand visibility in ChatGPT, Perplexity, Gemini and Google AI Overview answers for a list of prompts, through the Apify MCP server.": true}
+      ]
+    }
+  ]
+}

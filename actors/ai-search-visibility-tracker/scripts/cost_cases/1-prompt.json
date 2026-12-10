@@ -1,0 +1,15 @@
+{
+  "brand": "Asana",
+  "brandDomains": [
+    "asana.com"
+  ],
+  "competitors": [
+    "Trello | trello.com",
+    "monday.com | monday.com",
+    "ClickUp | clickup.com",
+    "Notion | notion.so"
+  ],
+  "prompts": [
+    "best project management software for small teams"
+  ]
+}
