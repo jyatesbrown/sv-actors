@@ -1,0 +1,301 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "id": {
+                "type": "string",
+                "description": "Location id from the input, or loc1, loc2, ..."
+            },
+            "status": {
+                "type": "string",
+                "description": "OK (billed), ADDRESS_NOT_FOUND, NO_DIGITAL_MAP, NOT_MAPPED, SOURCE_UNAVAILABLE, SKIPPED_TIMEOUT or SKIPPED_CHARGE_LIMIT. Only OK is charged."
+            },
+            "message": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Why a location was not resolved, and what to do."
+            },
+            "inputAddress": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Address as given."
+            },
+            "inputLatitude": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Latitude as given."
+            },
+            "inputLongitude": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Longitude as given."
+            },
+            "matchedAddress": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Address as matched by the US Census geocoder."
+            },
+            "latitude": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Latitude used for the lookup."
+            },
+            "longitude": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Longitude used for the lookup."
+            },
+            "locationSource": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "input coordinates or US Census Bureau geocoder."
+            },
+            "floodZone": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "FEMA flood zone (A, AE, AH, AO, AR, A99, V, VE, X, B, C, D, OPEN WATER)."
+            },
+            "zoneSubtype": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Zone subtype, for example FLOODWAY, 0.2 PCT ANNUAL CHANCE FLOOD HAZARD, AREA OF MINIMAL FLOOD HAZARD."
+            },
+            "sfha": {
+                "type": [
+                    "boolean",
+                    "null"
+                ],
+                "description": "True inside a Special Flood Hazard Area (1% annual chance floodplain)."
+            },
+            "riskLevel": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "high (SFHA), moderate (0.2% / levee-protected / B), minimal (X / C), undetermined (D), open water or not mapped."
+            },
+            "coastalHighHazard": {
+                "type": [
+                    "boolean",
+                    "null"
+                ],
+                "description": "True in a V or VE zone (wave action)."
+            },
+            "floodway": {
+                "type": [
+                    "boolean",
+                    "null"
+                ],
+                "description": "True in a regulatory floodway."
+            },
+            "baseFloodElevation": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Base flood elevation shown for the zone, in lengthUnit above verticalDatum."
+            },
+            "floodDepth": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "Flood depth for AO zones, in lengthUnit."
+            },
+            "lengthUnit": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Unit of baseFloodElevation and floodDepth (usually Feet)."
+            },
+            "verticalDatum": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Vertical datum of the BFE (NAVD88 or NGVD29)."
+            },
+            "zonesAtPoint": {
+                "type": "array",
+                "description": "All zones at the point when it sits on a zone boundary; the row shows the highest-risk one."
+            },
+            "firmPanel": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "FIRM panel number with suffix, for example 12086C0317L."
+            },
+            "panelSuffix": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Panel revision letter."
+            },
+            "panelType": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Panel type, for example Countywide, Panel Printed."
+            },
+            "panelEffectiveDate": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Effective date of the FIRM panel (YYYY-MM-DD)."
+            },
+            "communityName": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "NFIP community (city, county) from the FIRM."
+            },
+            "communityId": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "NFIP community id (CID)."
+            },
+            "countyFips": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "State + county FIPS code."
+            },
+            "floodStudyId": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "FEMA flood study (DFIRM) id covering the point."
+            },
+            "lomrs": {
+                "type": "array",
+                "description": "Letters of Map Revision whose area contains the point: caseNumber, effectiveDate, status."
+            },
+            "lomasNearby": {
+                "type": "array",
+                "description": "LOMA / LOMR-F letters within lomaRadiusMeters: caseNumber, type, outcome, lotType, status, dateIssued, distanceMeters."
+            },
+            "lomaRadiusMeters": {
+                "type": [
+                    "integer",
+                    "null"
+                ],
+                "description": "Radius used for lomasNearby."
+            },
+            "nearestSfha": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "inside, or the distance band to the nearest SFHA polygon."
+            },
+            "limwaNearby": {
+                "type": [
+                    "boolean",
+                    "null"
+                ],
+                "description": "For A zones: a Limit of Moderate Wave Action line is within 150 m (possible Coastal A Zone; check the FIRM)."
+            },
+            "insuranceNote": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Plain-language note on the federal flood insurance requirement for this zone."
+            },
+            "femaMapServiceCenterUrl": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "FEMA Map Service Center search for this point (official FIRM, FIRMette)."
+            },
+            "sources": {
+                "type": "array",
+                "description": "Exact query URLs used (Census geocoder, FEMA NFHL), for citation and re-checking."
+            },
+            "retrievedAt": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "When the FEMA data was read (UTC)."
+            }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Flood zones",
+            "transformation": {
+                "fields": [
+                    "id",
+                    "status",
+                    "matchedAddress",
+                    "latitude",
+                    "longitude",
+                    "floodZone",
+                    "zoneSubtype",
+                    "sfha",
+                    "riskLevel",
+                    "baseFloodElevation",
+                    "verticalDatum",
+                    "firmPanel",
+                    "panelEffectiveDate",
+                    "communityName",
+                    "nearestSfha"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "sfha": {
+                        "label": "In SFHA",
+                        "format": "boolean"
+                    },
+                    "baseFloodElevation": {
+                        "label": "BFE",
+                        "format": "number"
+                    },
+                    "panelEffectiveDate": {
+                        "label": "Panel effective",
+                        "format": "text"
+                    },
+                    "nearestSfha": {
+                        "label": "Nearest SFHA",
+                        "format": "text"
+                    }
+                }
+            }
+        }
+    }
+}

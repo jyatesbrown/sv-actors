@@ -1,0 +1,1123 @@
+{
+ "expected": [
+  {
+   "baseFloodElevation": 8.0,
+   "coastalHighHazard": false,
+   "communityId": "120651",
+   "communityName": "CITY OF MIAMI BEACH",
+   "countyFips": "12086",
+   "femaMapServiceCenterUrl": "https://msc.fema.gov/portal/search?AddressQuery=25.792247%2C-80.134934",
+   "firmPanel": "12086C0317L",
+   "floodDepth": null,
+   "floodStudyId": "12086C",
+   "floodZone": "AE",
+   "floodway": false,
+   "id": "loc1",
+   "inputAddress": "1700 Convention Center Dr, Miami Beach, FL 33139",
+   "inputLatitude": null,
+   "inputLongitude": null,
+   "insuranceNote": "In a Special Flood Hazard Area: flood insurance is required for mortgages from federally regulated or insured lenders.",
+   "latitude": 25.792247,
+   "lengthUnit": "Feet",
+   "limwaNearby": false,
+   "locationSource": "US Census Bureau geocoder",
+   "lomaRadiusMeters": 100,
+   "lomasNearby": [],
+   "lomrs": [],
+   "longitude": -80.134934,
+   "matchedAddress": "1700 CONVENTION CENTER DR, MIAMI BEACH, FL, 33139",
+   "message": null,
+   "nearestSfha": "inside",
+   "panelEffectiveDate": "2009-09-11",
+   "panelSuffix": "L",
+   "panelType": "Countywide, Panel Printed",
+   "retrievedAt": "2026-12-10T14:31:19Z",
+   "riskLevel": "high",
+   "sfha": true,
+   "sources": [
+    "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=1700+Convention+Center+Dr%2C+Miami+Beach%2C+FL+33139&benchmark=Public_AR_Current&format=json",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/identify?geometry=-80.134934359944%2C25.792246703945&geometryType=esriGeometryPoint&sr=4326&layers=all%3A28%2C3%2C1%2C22%2C0&tolerance=0&mapExtent=-80.134934359944%2C25.792246703945%2C-80.134934359944%2C25.792246703945&imageDisplay=100%2C100%2C96&returnGeometry=false&f=json",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/34/query?geometry=-80.134934359944%2C25.792246703945&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=100&units=esriSRUnit_Meter&outFields=CASENUMBER%2CPROJECTCATEGORY%2CDETERMINATIONTYPE%2COUTCOME%2CLOTTYPE%2CSTATUS%2CDATEENDED%2CLAT%2CLON%2CCOMMUNITYNAME",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/19/query?geometry=-80.134934359944%2C25.792246703945&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=150&units=esriSRUnit_Meter&returnCountOnly=true"
+   ],
+   "status": "OK",
+   "type": "location",
+   "verticalDatum": "NGVD29",
+   "zoneSubtype": null,
+   "zonesAtPoint": []
+  },
+  {
+   "baseFloodElevation": null,
+   "coastalHighHazard": false,
+   "communityId": "120186",
+   "communityName": "CITY OF ORLANDO",
+   "countyFips": "12095",
+   "femaMapServiceCenterUrl": "https://msc.fema.gov/portal/search?AddressQuery=28.538300%2C-81.379200",
+   "firmPanel": "12095C0245F",
+   "floodDepth": null,
+   "floodStudyId": "12095C",
+   "floodZone": "X",
+   "floodway": false,
+   "id": "orlando",
+   "inputAddress": null,
+   "inputLatitude": 28.5383,
+   "inputLongitude": -81.3792,
+   "insuranceNote": "Outside the Special Flood Hazard Area: flood insurance is not federally required but is available.",
+   "latitude": 28.5383,
+   "lengthUnit": null,
+   "limwaNearby": null,
+   "locationSource": "input coordinates",
+   "lomaRadiusMeters": 100,
+   "lomasNearby": [],
+   "lomrs": [],
+   "longitude": -81.3792,
+   "matchedAddress": null,
+   "message": null,
+   "nearestSfha": "250-500 m",
+   "panelEffectiveDate": "2009-09-25",
+   "panelSuffix": "F",
+   "panelType": "Countywide, Panel Printed",
+   "retrievedAt": "2026-12-10T14:31:19Z",
+   "riskLevel": "minimal",
+   "sfha": false,
+   "sources": [
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/identify?geometry=-81.3792%2C28.5383&geometryType=esriGeometryPoint&sr=4326&layers=all%3A28%2C3%2C1%2C22%2C0&tolerance=0&mapExtent=-81.3792%2C28.5383%2C-81.3792%2C28.5383&imageDisplay=100%2C100%2C96&returnGeometry=false&f=json",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/34/query?geometry=-81.3792%2C28.5383&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=100&units=esriSRUnit_Meter&outFields=CASENUMBER%2CPROJECTCATEGORY%2CDETERMINATIONTYPE%2COUTCOME%2CLOTTYPE%2CSTATUS%2CDATEENDED%2CLAT%2CLON%2CCOMMUNITYNAME",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-81.3792%2C28.5383&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=250&units=esriSRUnit_Meter&where=SFHA_TF%3D%27T%27&returnCountOnly=true",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-81.3792%2C28.5383&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=1000&units=esriSRUnit_Meter&where=SFHA_TF%3D%27T%27&returnCountOnly=true",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-81.3792%2C28.5383&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=500&units=esriSRUnit_Meter&where=SFHA_TF%3D%27T%27&returnCountOnly=true"
+   ],
+   "status": "OK",
+   "type": "location",
+   "verticalDatum": null,
+   "zoneSubtype": "AREA OF MINIMAL FLOOD HAZARD",
+   "zonesAtPoint": []
+  },
+  {
+   "baseFloodElevation": null,
+   "coastalHighHazard": false,
+   "communityId": "120286",
+   "communityName": "City of Fort Pierce",
+   "countyFips": "12111",
+   "femaMapServiceCenterUrl": "https://msc.fema.gov/portal/search?AddressQuery=27.437511%2C-80.338222",
+   "firmPanel": "12111C0179K",
+   "floodDepth": null,
+   "floodStudyId": "12111C",
+   "floodZone": "X",
+   "floodway": false,
+   "id": "fort-pierce-loma",
+   "inputAddress": null,
+   "inputLatitude": 27.437511,
+   "inputLongitude": -80.338222,
+   "insuranceNote": "Outside the Special Flood Hazard Area: flood insurance is not federally required but is available.",
+   "latitude": 27.437511,
+   "lengthUnit": null,
+   "limwaNearby": null,
+   "locationSource": "input coordinates",
+   "lomaRadiusMeters": 100,
+   "lomasNearby": [
+    {
+     "caseNumber": "22-04-3710A",
+     "dateIssued": "2022-05-31",
+     "distanceMeters": 0,
+     "lotType": "Single lot",
+     "outcome": "Property out as shown",
+     "status": "Completed",
+     "type": "LOMA"
+    }
+   ],
+   "lomrs": [],
+   "longitude": -80.338222,
+   "matchedAddress": null,
+   "message": null,
+   "nearestSfha": "over 1000 m",
+   "panelEffectiveDate": "2020-02-19",
+   "panelSuffix": "K",
+   "panelType": "Countywide, Panel Printed",
+   "retrievedAt": "2026-12-10T14:31:19Z",
+   "riskLevel": "minimal",
+   "sfha": false,
+   "sources": [
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/identify?geometry=-80.338222%2C27.437511&geometryType=esriGeometryPoint&sr=4326&layers=all%3A28%2C3%2C1%2C22%2C0&tolerance=0&mapExtent=-80.338222%2C27.437511%2C-80.338222%2C27.437511&imageDisplay=100%2C100%2C96&returnGeometry=false&f=json",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/34/query?geometry=-80.338222%2C27.437511&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=100&units=esriSRUnit_Meter&outFields=CASENUMBER%2CPROJECTCATEGORY%2CDETERMINATIONTYPE%2COUTCOME%2CLOTTYPE%2CSTATUS%2CDATEENDED%2CLAT%2CLON%2CCOMMUNITYNAME",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-80.338222%2C27.437511&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=250&units=esriSRUnit_Meter&where=SFHA_TF%3D%27T%27&returnCountOnly=true",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-80.338222%2C27.437511&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=1000&units=esriSRUnit_Meter&where=SFHA_TF%3D%27T%27&returnCountOnly=true"
+   ],
+   "status": "OK",
+   "type": "location",
+   "verticalDatum": null,
+   "zoneSubtype": "AREA OF MINIMAL FLOOD HAZARD",
+   "zonesAtPoint": []
+  },
+  {
+   "baseFloodElevation": null,
+   "coastalHighHazard": null,
+   "communityId": null,
+   "communityName": null,
+   "countyFips": null,
+   "femaMapServiceCenterUrl": null,
+   "firmPanel": null,
+   "floodDepth": null,
+   "floodStudyId": null,
+   "floodZone": null,
+   "floodway": null,
+   "id": "loc4",
+   "inputAddress": "999999 Nowhere Rd, Faketown, ZZ 00000",
+   "inputLatitude": null,
+   "inputLongitude": null,
+   "insuranceNote": null,
+   "latitude": null,
+   "lengthUnit": null,
+   "limwaNearby": null,
+   "locationSource": null,
+   "lomaRadiusMeters": null,
+   "lomasNearby": [],
+   "lomrs": [],
+   "longitude": null,
+   "matchedAddress": null,
+   "message": "The US Census geocoder found no match for this address. Check the street, city, state and ZIP, or give lat and lon instead. Not charged.",
+   "nearestSfha": null,
+   "panelEffectiveDate": null,
+   "panelSuffix": null,
+   "panelType": null,
+   "retrievedAt": "2026-12-10T14:31:19Z",
+   "riskLevel": null,
+   "sfha": null,
+   "sources": [
+    "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=999999+Nowhere+Rd%2C+Faketown%2C+ZZ+00000&benchmark=Public_AR_Current&format=json"
+   ],
+   "status": "ADDRESS_NOT_FOUND",
+   "type": "location",
+   "verticalDatum": null,
+   "zoneSubtype": null,
+   "zonesAtPoint": []
+  },
+  {
+   "baseFloodElevation": null,
+   "coastalHighHazard": null,
+   "communityId": null,
+   "communityName": null,
+   "countyFips": null,
+   "femaMapServiceCenterUrl": "https://msc.fema.gov/portal/search?AddressQuery=51.500000%2C-0.120000",
+   "firmPanel": null,
+   "floodDepth": null,
+   "floodStudyId": null,
+   "floodZone": null,
+   "floodway": null,
+   "id": "london",
+   "inputAddress": null,
+   "inputLatitude": 51.5,
+   "inputLongitude": -0.12,
+   "insuranceNote": null,
+   "latitude": 51.5,
+   "lengthUnit": null,
+   "limwaNearby": null,
+   "locationSource": "input coordinates",
+   "lomaRadiusMeters": null,
+   "lomasNearby": [],
+   "lomrs": [],
+   "longitude": -0.12,
+   "matchedAddress": null,
+   "message": "No digital FEMA flood map (NFHL) covers this point: the area may have paper maps only, no map, or lie outside the US. Check the FEMA Map Service Center link. Not charged.",
+   "nearestSfha": null,
+   "panelEffectiveDate": null,
+   "panelSuffix": null,
+   "panelType": null,
+   "retrievedAt": "2026-12-10T14:31:20Z",
+   "riskLevel": null,
+   "sfha": null,
+   "sources": [
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/identify?geometry=-0.12%2C51.5&geometryType=esriGeometryPoint&sr=4326&layers=all%3A28%2C3%2C1%2C22%2C0&tolerance=0&mapExtent=-0.12%2C51.5%2C-0.12%2C51.5&imageDisplay=100%2C100%2C96&returnGeometry=false&f=json"
+   ],
+   "status": "NO_DIGITAL_MAP",
+   "type": "location",
+   "verticalDatum": null,
+   "zoneSubtype": null,
+   "zonesAtPoint": []
+  },
+  {
+   "baseFloodElevation": null,
+   "coastalHighHazard": false,
+   "communityId": "120651",
+   "communityName": "CITY OF MIAMI BEACH",
+   "countyFips": "12086",
+   "femaMapServiceCenterUrl": "https://msc.fema.gov/portal/search?AddressQuery=25.790700%2C-80.128000",
+   "firmPanel": "12086C0317L",
+   "floodDepth": null,
+   "floodStudyId": "12086C",
+   "floodZone": "X",
+   "floodway": false,
+   "id": "mb-beach",
+   "inputAddress": null,
+   "inputLatitude": 25.7907,
+   "inputLongitude": -80.128,
+   "insuranceNote": "Outside the Special Flood Hazard Area: flood insurance is not federally required but is available.",
+   "latitude": 25.7907,
+   "lengthUnit": null,
+   "limwaNearby": null,
+   "locationSource": "input coordinates",
+   "lomaRadiusMeters": 100,
+   "lomasNearby": [],
+   "lomrs": [],
+   "longitude": -80.128,
+   "matchedAddress": null,
+   "message": null,
+   "nearestSfha": "0-100 m",
+   "panelEffectiveDate": "2009-09-11",
+   "panelSuffix": "L",
+   "panelType": "Countywide, Panel Printed",
+   "retrievedAt": "2026-12-10T14:31:20Z",
+   "riskLevel": "moderate",
+   "sfha": false,
+   "sources": [
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/identify?geometry=-80.128%2C25.7907&geometryType=esriGeometryPoint&sr=4326&layers=all%3A28%2C3%2C1%2C22%2C0&tolerance=0&mapExtent=-80.128%2C25.7907%2C-80.128%2C25.7907&imageDisplay=100%2C100%2C96&returnGeometry=false&f=json",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/34/query?geometry=-80.128%2C25.7907&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=100&units=esriSRUnit_Meter&outFields=CASENUMBER%2CPROJECTCATEGORY%2CDETERMINATIONTYPE%2COUTCOME%2CLOTTYPE%2CSTATUS%2CDATEENDED%2CLAT%2CLON%2CCOMMUNITYNAME",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-80.128%2C25.7907&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=250&units=esriSRUnit_Meter&where=SFHA_TF%3D%27T%27&returnCountOnly=true",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-80.128%2C25.7907&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=100&units=esriSRUnit_Meter&where=SFHA_TF%3D%27T%27&returnCountOnly=true"
+   ],
+   "status": "OK",
+   "type": "location",
+   "verticalDatum": null,
+   "zoneSubtype": "0.2 PCT ANNUAL CHANCE FLOOD HAZARD",
+   "zonesAtPoint": []
+  }
+ ],
+ "responses": {
+  "/arcgis/rest/services/public/NFHL/MapServer/19/query?distance=150&f=json&geometry=-80.134934359944,25.792246703945&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter": {
+   "count": 0
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/28/query?distance=100&f=json&geometry=-80.128,25.7907&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&where=SFHA_TF='T'": {
+   "count": 3
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/28/query?distance=1000&f=json&geometry=-80.338222,27.437511&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&where=SFHA_TF='T'": {
+   "count": 0
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/28/query?distance=1000&f=json&geometry=-81.3792,28.5383&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&where=SFHA_TF='T'": {
+   "count": 6
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/28/query?distance=250&f=json&geometry=-80.128,25.7907&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&where=SFHA_TF='T'": {
+   "count": 3
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/28/query?distance=250&f=json&geometry=-80.338222,27.437511&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&where=SFHA_TF='T'": {
+   "count": 0
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/28/query?distance=250&f=json&geometry=-81.3792,28.5383&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&where=SFHA_TF='T'": {
+   "count": 0
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/28/query?distance=500&f=json&geometry=-81.3792,28.5383&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&where=SFHA_TF='T'": {
+   "count": 2
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/34/query?distance=100&f=json&geometry=-80.128,25.7907&geometryType=esriGeometryPoint&inSR=4326&outFields=CASENUMBER,PROJECTCATEGORY,DETERMINATIONTYPE,OUTCOME,LOTTYPE,STATUS,DATEENDED,LAT,LON,COMMUNITYNAME&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter": {
+   "displayFieldName": "PROJECTNAME",
+   "features": [],
+   "fieldAliases": {
+    "CASENUMBER": "CASENUMBER",
+    "COMMUNITYNAME": "COMMUNITYNAME",
+    "DATEENDED": "DATEENDED",
+    "DETERMINATIONTYPE": "DETERMINATIONTYPE",
+    "LAT": "LAT",
+    "LON": "LON",
+    "LOTTYPE": "LOTTYPE",
+    "OUTCOME": "OUTCOME",
+    "PROJECTCATEGORY": "PROJECTCATEGORY",
+    "STATUS": "STATUS"
+   },
+   "fields": [
+    {
+     "alias": "CASENUMBER",
+     "length": 16,
+     "name": "CASENUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "PROJECTCATEGORY",
+     "length": 128,
+     "name": "PROJECTCATEGORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DETERMINATIONTYPE",
+     "length": 64,
+     "name": "DETERMINATIONTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "OUTCOME",
+     "length": 100,
+     "name": "OUTCOME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "LOTTYPE",
+     "length": 50,
+     "name": "LOTTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "STATUS",
+     "length": 16,
+     "name": "STATUS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DATEENDED",
+     "length": 8,
+     "name": "DATEENDED",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "alias": "LAT",
+     "name": "LAT",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "LON",
+     "name": "LON",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "COMMUNITYNAME",
+     "length": 50,
+     "name": "COMMUNITYNAME",
+     "type": "esriFieldTypeString"
+    }
+   ]
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/34/query?distance=100&f=json&geometry=-80.134934359944,25.792246703945&geometryType=esriGeometryPoint&inSR=4326&outFields=CASENUMBER,PROJECTCATEGORY,DETERMINATIONTYPE,OUTCOME,LOTTYPE,STATUS,DATEENDED,LAT,LON,COMMUNITYNAME&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter": {
+   "displayFieldName": "PROJECTNAME",
+   "features": [],
+   "fieldAliases": {
+    "CASENUMBER": "CASENUMBER",
+    "COMMUNITYNAME": "COMMUNITYNAME",
+    "DATEENDED": "DATEENDED",
+    "DETERMINATIONTYPE": "DETERMINATIONTYPE",
+    "LAT": "LAT",
+    "LON": "LON",
+    "LOTTYPE": "LOTTYPE",
+    "OUTCOME": "OUTCOME",
+    "PROJECTCATEGORY": "PROJECTCATEGORY",
+    "STATUS": "STATUS"
+   },
+   "fields": [
+    {
+     "alias": "CASENUMBER",
+     "length": 16,
+     "name": "CASENUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "PROJECTCATEGORY",
+     "length": 128,
+     "name": "PROJECTCATEGORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DETERMINATIONTYPE",
+     "length": 64,
+     "name": "DETERMINATIONTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "OUTCOME",
+     "length": 100,
+     "name": "OUTCOME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "LOTTYPE",
+     "length": 50,
+     "name": "LOTTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "STATUS",
+     "length": 16,
+     "name": "STATUS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DATEENDED",
+     "length": 8,
+     "name": "DATEENDED",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "alias": "LAT",
+     "name": "LAT",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "LON",
+     "name": "LON",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "COMMUNITYNAME",
+     "length": 50,
+     "name": "COMMUNITYNAME",
+     "type": "esriFieldTypeString"
+    }
+   ]
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/34/query?distance=100&f=json&geometry=-80.338222,27.437511&geometryType=esriGeometryPoint&inSR=4326&outFields=CASENUMBER,PROJECTCATEGORY,DETERMINATIONTYPE,OUTCOME,LOTTYPE,STATUS,DATEENDED,LAT,LON,COMMUNITYNAME&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter": {
+   "displayFieldName": "PROJECTNAME",
+   "features": [
+    {
+     "attributes": {
+      "CASENUMBER": "22-04-3710A",
+      "COMMUNITYNAME": "FORT PIERCE, CITY OF",
+      "DATEENDED": 1653955200000,
+      "DETERMINATIONTYPE": "DetermLetter",
+      "LAT": 27.437511,
+      "LON": -80.338222,
+      "LOTTYPE": "Single lot",
+      "OUTCOME": "Property out as shown",
+      "PROJECTCATEGORY": "LOMA",
+      "STATUS": "Completed"
+     }
+    }
+   ],
+   "fieldAliases": {
+    "CASENUMBER": "CASENUMBER",
+    "COMMUNITYNAME": "COMMUNITYNAME",
+    "DATEENDED": "DATEENDED",
+    "DETERMINATIONTYPE": "DETERMINATIONTYPE",
+    "LAT": "LAT",
+    "LON": "LON",
+    "LOTTYPE": "LOTTYPE",
+    "OUTCOME": "OUTCOME",
+    "PROJECTCATEGORY": "PROJECTCATEGORY",
+    "STATUS": "STATUS"
+   },
+   "fields": [
+    {
+     "alias": "CASENUMBER",
+     "length": 16,
+     "name": "CASENUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "PROJECTCATEGORY",
+     "length": 128,
+     "name": "PROJECTCATEGORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DETERMINATIONTYPE",
+     "length": 64,
+     "name": "DETERMINATIONTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "OUTCOME",
+     "length": 100,
+     "name": "OUTCOME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "LOTTYPE",
+     "length": 50,
+     "name": "LOTTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "STATUS",
+     "length": 16,
+     "name": "STATUS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DATEENDED",
+     "length": 8,
+     "name": "DATEENDED",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "alias": "LAT",
+     "name": "LAT",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "LON",
+     "name": "LON",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "COMMUNITYNAME",
+     "length": 50,
+     "name": "COMMUNITYNAME",
+     "type": "esriFieldTypeString"
+    }
+   ]
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/34/query?distance=100&f=json&geometry=-81.3792,28.5383&geometryType=esriGeometryPoint&inSR=4326&outFields=CASENUMBER,PROJECTCATEGORY,DETERMINATIONTYPE,OUTCOME,LOTTYPE,STATUS,DATEENDED,LAT,LON,COMMUNITYNAME&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter": {
+   "displayFieldName": "PROJECTNAME",
+   "features": [],
+   "fieldAliases": {
+    "CASENUMBER": "CASENUMBER",
+    "COMMUNITYNAME": "COMMUNITYNAME",
+    "DATEENDED": "DATEENDED",
+    "DETERMINATIONTYPE": "DETERMINATIONTYPE",
+    "LAT": "LAT",
+    "LON": "LON",
+    "LOTTYPE": "LOTTYPE",
+    "OUTCOME": "OUTCOME",
+    "PROJECTCATEGORY": "PROJECTCATEGORY",
+    "STATUS": "STATUS"
+   },
+   "fields": [
+    {
+     "alias": "CASENUMBER",
+     "length": 16,
+     "name": "CASENUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "PROJECTCATEGORY",
+     "length": 128,
+     "name": "PROJECTCATEGORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DETERMINATIONTYPE",
+     "length": 64,
+     "name": "DETERMINATIONTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "OUTCOME",
+     "length": 100,
+     "name": "OUTCOME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "LOTTYPE",
+     "length": 50,
+     "name": "LOTTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "STATUS",
+     "length": 16,
+     "name": "STATUS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DATEENDED",
+     "length": 8,
+     "name": "DATEENDED",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "alias": "LAT",
+     "name": "LAT",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "LON",
+     "name": "LON",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "COMMUNITYNAME",
+     "length": 50,
+     "name": "COMMUNITYNAME",
+     "type": "esriFieldTypeString"
+    }
+   ]
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/identify?f=json&geometry=-0.12,51.5&geometryType=esriGeometryPoint&imageDisplay=100,100,96&layers=all:28,3,1,22,0&mapExtent=-0.12,51.5,-0.12,51.5&returnGeometry=false&sr=4326&tolerance=0": {
+   "results": []
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/identify?f=json&geometry=-80.128,25.7907&geometryType=esriGeometryPoint&imageDisplay=100,100,96&layers=all:28,3,1,22,0&mapExtent=-80.128,25.7907,-80.128,25.7907&returnGeometry=false&sr=4326&tolerance=0": {
+   "results": [
+    {
+     "attributes": {
+      "AR_REVERT": "Null",
+      "AR_SUBTRV": "Null",
+      "BFE_REVERT": "-9999",
+      "DEPTH": "-9999",
+      "DEP_REVERT": "-9999",
+      "DFIRM_ID": "12086C",
+      "DUAL_ZONE": "Null",
+      "FLD_AR_ID": "12086C_2002",
+      "FLD_ZONE": "X",
+      "GFID": "ed99de47-3bd7-4dbf-ab3c-0bc35e2587bf",
+      "GlobalID": "{E32A52E4-EA75-472E-9C18-16FF11F72417}",
+      "LEN_UNIT": "Null",
+      "OBJECTID": "24265475",
+      "SFHA_TF": "F",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.000007",
+      "SHAPE.STLength()": "0.041768",
+      "SOURCE_CIT": "12086C_FIS1",
+      "STATIC_BFE": "-9999",
+      "STUDY_TYP": "NP",
+      "VELOCITY": "-9999",
+      "VEL_UNIT": "Null",
+      "VERSION_ID": "1.1.1.0",
+      "V_DATUM": "Null",
+      "ZONE_SUBTY": "0.2 PCT ANNUAL CHANCE FLOOD HAZARD"
+     },
+     "displayFieldName": "FLD_AR_ID",
+     "layerId": 28,
+     "layerName": "Flood Hazard Zones",
+     "value": "12086C_2002"
+    },
+    {
+     "attributes": {
+      "BASE_TYP": "NP",
+      "DFIRM_ID": "12086C",
+      "EFF_DATE": "9/11/2009",
+      "FIRM_ID": "12086C_1",
+      "FIRM_PAN": "12086C0317L",
+      "GFID": "ed99de47-3bd7-4dbf-ab3c-0bc35e2587bf",
+      "GlobalID": "{1C5ACF22-0C9C-44AB-A61E-FD2117E0E493}",
+      "OBJECTID": "749678",
+      "PANEL": "0317",
+      "PANEL_TYP": "Countywide, Panel Printed",
+      "PCOMM": "086C",
+      "PNP_REASON": "Null",
+      "PRE_DATE": "9/9/9999",
+      "SCALE": "6000",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.000977",
+      "SHAPE.STLength()": "0.124999",
+      "SOURCE_CIT": "12086C_STUDY1",
+      "ST_FIPS": "12",
+      "SUFFIX": "L",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "DFIRM_ID",
+     "layerId": 3,
+     "layerName": "FIRM Panels",
+     "value": "12086C"
+    },
+    {
+     "attributes": {
+      "ANI_FIRM": "Null",
+      "ANI_TF": "F",
+      "CID": "120651",
+      "COMM_NO": "0651",
+      "COM_NFO_ID": "12086C_120651",
+      "CO_FIPS": "086",
+      "DFIRM_ID": "12086C",
+      "GFID": "ed99de47-3bd7-4dbf-ab3c-0bc35e2587bf",
+      "GlobalID": "{8CCD91AA-A417-4D37-AFB1-072FC216297B}",
+      "OBJECTID": "527571",
+      "POL_AR_ID": "12086C_110",
+      "POL_NAME1": "CITY OF MIAMI BEACH",
+      "POL_NAME2": "",
+      "POL_NAME3": "Null",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.00352",
+      "SHAPE.STLength()": "0.302125",
+      "SOURCE_CIT": "Null",
+      "ST_FIPS": "12",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "POL_NAME1",
+     "layerId": 22,
+     "layerName": "Political Jurisdictions",
+     "value": "CITY OF MIAMI BEACH"
+    },
+    {
+     "attributes": {
+      "GlobalID": "{1ABB308D-0084-43A1-92C4-1A8F393064E9}",
+      "OBJECTID": "300",
+      "SHAPE": "Polygon",
+      "SHAPE_Area": "0.530994",
+      "SHAPE_Length": "3.939451",
+      "STUDY_ID": "12086C"
+     },
+     "displayFieldName": "STUDY_ID",
+     "layerId": 0,
+     "layerName": "NFHL Availability",
+     "value": "12086C"
+    }
+   ]
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/identify?f=json&geometry=-80.134934359944,25.792246703945&geometryType=esriGeometryPoint&imageDisplay=100,100,96&layers=all:28,3,1,22,0&mapExtent=-80.134934359944,25.792246703945,-80.134934359944,25.792246703945&returnGeometry=false&sr=4326&tolerance=0": {
+   "results": [
+    {
+     "attributes": {
+      "AR_REVERT": "Null",
+      "AR_SUBTRV": "Null",
+      "BFE_REVERT": "-9999",
+      "DEPTH": "-9999",
+      "DEP_REVERT": "-9999",
+      "DFIRM_ID": "12086C",
+      "DUAL_ZONE": "Null",
+      "FLD_AR_ID": "12086C_1179",
+      "FLD_ZONE": "AE",
+      "GFID": "ed99de47-3bd7-4dbf-ab3c-0bc35e2587bf",
+      "GlobalID": "{19742E14-90AB-4B52-9C78-A250BA35405C}",
+      "LEN_UNIT": "Feet",
+      "OBJECTID": "24264652",
+      "SFHA_TF": "T",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.000745",
+      "SHAPE.STLength()": "0.169941",
+      "SOURCE_CIT": "12086C_FIS1",
+      "STATIC_BFE": "8",
+      "STUDY_TYP": "NP",
+      "VELOCITY": "-9999",
+      "VEL_UNIT": "Null",
+      "VERSION_ID": "1.1.1.0",
+      "V_DATUM": "NGVD29",
+      "ZONE_SUBTY": "Null"
+     },
+     "displayFieldName": "FLD_AR_ID",
+     "layerId": 28,
+     "layerName": "Flood Hazard Zones",
+     "value": "12086C_1179"
+    },
+    {
+     "attributes": {
+      "BASE_TYP": "NP",
+      "DFIRM_ID": "12086C",
+      "EFF_DATE": "9/11/2009",
+      "FIRM_ID": "12086C_1",
+      "FIRM_PAN": "12086C0317L",
+      "GFID": "ed99de47-3bd7-4dbf-ab3c-0bc35e2587bf",
+      "GlobalID": "{1C5ACF22-0C9C-44AB-A61E-FD2117E0E493}",
+      "OBJECTID": "749678",
+      "PANEL": "0317",
+      "PANEL_TYP": "Countywide, Panel Printed",
+      "PCOMM": "086C",
+      "PNP_REASON": "Null",
+      "PRE_DATE": "9/9/9999",
+      "SCALE": "6000",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.000977",
+      "SHAPE.STLength()": "0.124999",
+      "SOURCE_CIT": "12086C_STUDY1",
+      "ST_FIPS": "12",
+      "SUFFIX": "L",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "DFIRM_ID",
+     "layerId": 3,
+     "layerName": "FIRM Panels",
+     "value": "12086C"
+    },
+    {
+     "attributes": {
+      "ANI_FIRM": "Null",
+      "ANI_TF": "F",
+      "CID": "120651",
+      "COMM_NO": "0651",
+      "COM_NFO_ID": "12086C_120651",
+      "CO_FIPS": "086",
+      "DFIRM_ID": "12086C",
+      "GFID": "ed99de47-3bd7-4dbf-ab3c-0bc35e2587bf",
+      "GlobalID": "{8CCD91AA-A417-4D37-AFB1-072FC216297B}",
+      "OBJECTID": "527571",
+      "POL_AR_ID": "12086C_110",
+      "POL_NAME1": "CITY OF MIAMI BEACH",
+      "POL_NAME2": "",
+      "POL_NAME3": "Null",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.00352",
+      "SHAPE.STLength()": "0.302125",
+      "SOURCE_CIT": "Null",
+      "ST_FIPS": "12",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "POL_NAME1",
+     "layerId": 22,
+     "layerName": "Political Jurisdictions",
+     "value": "CITY OF MIAMI BEACH"
+    },
+    {
+     "attributes": {
+      "GlobalID": "{1ABB308D-0084-43A1-92C4-1A8F393064E9}",
+      "OBJECTID": "300",
+      "SHAPE": "Polygon",
+      "SHAPE_Area": "0.530994",
+      "SHAPE_Length": "3.939451",
+      "STUDY_ID": "12086C"
+     },
+     "displayFieldName": "STUDY_ID",
+     "layerId": 0,
+     "layerName": "NFHL Availability",
+     "value": "12086C"
+    }
+   ]
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/identify?f=json&geometry=-80.338222,27.437511&geometryType=esriGeometryPoint&imageDisplay=100,100,96&layers=all:28,3,1,22,0&mapExtent=-80.338222,27.437511,-80.338222,27.437511&returnGeometry=false&sr=4326&tolerance=0": {
+   "results": [
+    {
+     "attributes": {
+      "AR_REVERT": "",
+      "AR_SUBTRV": "",
+      "BFE_REVERT": "-9999",
+      "DEPTH": "-9999",
+      "DEP_REVERT": "-9999",
+      "DFIRM_ID": "12111C",
+      "DUAL_ZONE": "",
+      "FLD_AR_ID": "12111C_4599",
+      "FLD_ZONE": "X",
+      "GFID": "1acb868e-4fe7-4335-8b47-d83c8aee60b0",
+      "GlobalID": "{311C81C9-CFBD-4572-9617-F8F931746FB6}",
+      "LEN_UNIT": "",
+      "OBJECTID": "17350374",
+      "SFHA_TF": "F",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.007013",
+      "SHAPE.STLength()": "2.107194",
+      "SOURCE_CIT": "12111C_STUDY1",
+      "STATIC_BFE": "-9999",
+      "STUDY_TYP": "NP",
+      "VELOCITY": "-9999",
+      "VEL_UNIT": "",
+      "VERSION_ID": "1.1.1.0",
+      "V_DATUM": "",
+      "ZONE_SUBTY": "AREA OF MINIMAL FLOOD HAZARD"
+     },
+     "displayFieldName": "FLD_AR_ID",
+     "layerId": 28,
+     "layerName": "Flood Hazard Zones",
+     "value": "12111C_4599"
+    },
+    {
+     "attributes": {
+      "BASE_TYP": "Orthophoto",
+      "DFIRM_ID": "12111C",
+      "EFF_DATE": "2/19/2020",
+      "FIRM_ID": "12111C_26",
+      "FIRM_PAN": "12111C0179K",
+      "GFID": "1acb868e-4fe7-4335-8b47-d83c8aee60b0",
+      "GlobalID": "{73CC500E-3E15-4A44-99F6-FED9908B2048}",
+      "OBJECTID": "574629",
+      "PANEL": "0179",
+      "PANEL_TYP": "Countywide, Panel Printed",
+      "PCOMM": "111C",
+      "PNP_REASON": "",
+      "PRE_DATE": "6/22/2017",
+      "SCALE": "6000",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.000977",
+      "SHAPE.STLength()": "0.125",
+      "SOURCE_CIT": "12111C_STUDY2",
+      "ST_FIPS": "12",
+      "SUFFIX": "K",
+      "VERSION_ID": "2.3.3.2"
+     },
+     "displayFieldName": "DFIRM_ID",
+     "layerId": 3,
+     "layerName": "FIRM Panels",
+     "value": "12111C"
+    },
+    {
+     "attributes": {
+      "ANI_FIRM": "",
+      "ANI_TF": "F",
+      "CID": "120286",
+      "COMM_NO": "0286",
+      "COM_NFO_ID": "12111C_120286",
+      "CO_FIPS": "111",
+      "DFIRM_ID": "12111C",
+      "GFID": "1acb868e-4fe7-4335-8b47-d83c8aee60b0",
+      "GlobalID": "{B0CEDD0D-0C44-454B-933E-81C4FE6C94E5}",
+      "OBJECTID": "395149",
+      "POL_AR_ID": "12111C_114",
+      "POL_NAME1": "City of Fort Pierce",
+      "POL_NAME2": "",
+      "POL_NAME3": "",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.005308",
+      "SHAPE.STLength()": "2.393228",
+      "SOURCE_CIT": "12111C_BASE9",
+      "ST_FIPS": "12",
+      "VERSION_ID": "2.3.3.2"
+     },
+     "displayFieldName": "POL_NAME1",
+     "layerId": 22,
+     "layerName": "Political Jurisdictions",
+     "value": "City of Fort Pierce"
+    },
+    {
+     "attributes": {
+      "GlobalID": "{2DD6EC50-0690-4B66-9C51-6E2A77A7CFE2}",
+      "OBJECTID": "313",
+      "SHAPE": "Polygon",
+      "SHAPE_Area": "0.145133",
+      "SHAPE_Length": "1.585854",
+      "STUDY_ID": "12111C"
+     },
+     "displayFieldName": "STUDY_ID",
+     "layerId": 0,
+     "layerName": "NFHL Availability",
+     "value": "12111C"
+    }
+   ]
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/identify?f=json&geometry=-81.3792,28.5383&geometryType=esriGeometryPoint&imageDisplay=100,100,96&layers=all:28,3,1,22,0&mapExtent=-81.3792,28.5383,-81.3792,28.5383&returnGeometry=false&sr=4326&tolerance=0": {
+   "results": [
+    {
+     "attributes": {
+      "AR_REVERT": "",
+      "AR_SUBTRV": "",
+      "BFE_REVERT": "-9999",
+      "DEPTH": "-9999",
+      "DEP_REVERT": "-9999",
+      "DFIRM_ID": "12095C",
+      "DUAL_ZONE": "",
+      "FLD_AR_ID": "12095C_4977",
+      "FLD_ZONE": "X",
+      "GFID": "c98a7f2c-8410-4346-a0a6-0cb88d2f4422",
+      "GlobalID": "{FBC0A2C8-56F8-4F6B-9194-02AB13D2BB10}",
+      "LEN_UNIT": "",
+      "OBJECTID": "28954928",
+      "SFHA_TF": "F",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.049508",
+      "SHAPE.STLength()": "16.988687",
+      "SOURCE_CIT": "12095C_LOMC26",
+      "STATIC_BFE": "-9999",
+      "STUDY_TYP": "NP",
+      "VELOCITY": "-9999",
+      "VEL_UNIT": "",
+      "VERSION_ID": "1.1.1.0",
+      "V_DATUM": "",
+      "ZONE_SUBTY": "AREA OF MINIMAL FLOOD HAZARD"
+     },
+     "displayFieldName": "FLD_AR_ID",
+     "layerId": 28,
+     "layerName": "Flood Hazard Zones",
+     "value": "12095C_4977"
+    },
+    {
+     "attributes": {
+      "BASE_TYP": "NP",
+      "DFIRM_ID": "12095C",
+      "EFF_DATE": "9/25/2009",
+      "FIRM_ID": "12095C_35",
+      "FIRM_PAN": "12095C0245F",
+      "GFID": "c98a7f2c-8410-4346-a0a6-0cb88d2f4422",
+      "GlobalID": "{2407CCE3-25E0-462F-8353-B3D83C31965C}",
+      "OBJECTID": "855649",
+      "PANEL": "0245",
+      "PANEL_TYP": "Countywide, Panel Printed",
+      "PCOMM": "095C",
+      "PNP_REASON": "",
+      "PRE_DATE": "9/9/9999",
+      "SCALE": "12000",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.003906",
+      "SHAPE.STLength()": "0.25",
+      "SOURCE_CIT": "12095C_STUDY1",
+      "ST_FIPS": "12",
+      "SUFFIX": "F",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "DFIRM_ID",
+     "layerId": 3,
+     "layerName": "FIRM Panels",
+     "value": "12095C"
+    },
+    {
+     "attributes": {
+      "ANI_FIRM": "Null",
+      "ANI_TF": "F",
+      "CID": "120186",
+      "COMM_NO": "0186",
+      "COM_NFO_ID": "12095C_8",
+      "CO_FIPS": "095",
+      "DFIRM_ID": "12095C",
+      "GFID": "c98a7f2c-8410-4346-a0a6-0cb88d2f4422",
+      "GlobalID": "{4E15BCAB-B236-4A6F-B4DA-3AEB5D3E2F00}",
+      "OBJECTID": "621145",
+      "POL_AR_ID": "12095C_10",
+      "POL_NAME1": "CITY OF ORLANDO",
+      "POL_NAME2": "",
+      "POL_NAME3": "Null",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.028251",
+      "SHAPE.STLength()": "4.425237",
+      "SOURCE_CIT": "Null",
+      "ST_FIPS": "12",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "POL_NAME1",
+     "layerId": 22,
+     "layerName": "Political Jurisdictions",
+     "value": "CITY OF ORLANDO"
+    },
+    {
+     "attributes": {
+      "GlobalID": "{A0584FEC-D407-4987-9E9D-290D6295FEBD}",
+      "OBJECTID": "305",
+      "SHAPE": "Polygon",
+      "SHAPE_Area": "0.240148",
+      "SHAPE_Length": "3.025563",
+      "STUDY_ID": "12095C"
+     },
+     "displayFieldName": "STUDY_ID",
+     "layerId": 0,
+     "layerName": "NFHL Availability",
+     "value": "12095C"
+    }
+   ]
+  },
+  "/geocoder/locations/onelineaddress?address=1700 Convention Center Dr, Miami Beach, FL 33139&benchmark=Public_AR_Current&format=json": {
+   "result": {
+    "addressMatches": [
+     {
+      "addressComponents": {
+       "city": "MIAMI BEACH",
+       "fromAddress": "1798",
+       "preDirection": "",
+       "preQualifier": "",
+       "preType": "",
+       "state": "FL",
+       "streetName": "CONVENTION CENTER",
+       "suffixDirection": "",
+       "suffixQualifier": "",
+       "suffixType": "DR",
+       "toAddress": "1700",
+       "zip": "33139"
+      },
+      "coordinates": {
+       "x": -80.134934359944,
+       "y": 25.792246703945
+      },
+      "matchedAddress": "1700 CONVENTION CENTER DR, MIAMI BEACH, FL, 33139",
+      "tigerLine": {
+       "side": "R",
+       "tigerLineId": "116286997"
+      }
+     }
+    ],
+    "input": {
+     "address": {
+      "address": "1700 Convention Center Dr, Miami Beach, FL 33139"
+     },
+     "benchmark": {
+      "benchmarkDescription": "Public Address Ranges - Current Benchmark",
+      "benchmarkName": "Public_AR_Current",
+      "id": "4",
+      "isDefault": true
+     }
+    }
+   }
+  },
+  "/geocoder/locations/onelineaddress?address=999999 Nowhere Rd, Faketown, ZZ 00000&benchmark=Public_AR_Current&format=json": {
+   "result": {
+    "addressMatches": [],
+    "input": {
+     "address": {
+      "address": "999999 Nowhere Rd, Faketown, ZZ 00000"
+     },
+     "benchmark": {
+      "benchmarkDescription": "Public Address Ranges - Current Benchmark",
+      "benchmarkName": "Public_AR_Current",
+      "id": "4",
+      "isDefault": true
+     }
+    }
+   }
+  }
+ }
+}
