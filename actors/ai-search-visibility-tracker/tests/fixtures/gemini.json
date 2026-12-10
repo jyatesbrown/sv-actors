@@ -1,0 +1,21 @@
+{
+  "candidates": [{
+    "content": {"role": "model", "parts": [{"text": "Popular choices for small teams include Monday.com and Asana. Trello works well for simple boards, while ClickUp packs in docs and goals."}]},
+    "finishReason": "STOP",
+    "groundingMetadata": {
+      "webSearchQueries": ["best project management software for small teams", "project management tools comparison 2026"],
+      "groundingChunks": [
+        {"web": {"uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AAA", "title": "pcmag.com"}},
+        {"web": {"uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/BBB", "title": "monday.com"}},
+        {"web": {"uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/CCC", "title": "asana.com"}}
+      ],
+      "groundingSupports": [
+        {"segment": {"startIndex": 0, "endIndex": 61, "text": "Popular choices for small teams include Monday.com and Asana."}, "groundingChunkIndices": [1, 2]},
+        {"segment": {"startIndex": 62, "endIndex": 140, "text": "Trello works well"}, "groundingChunkIndices": [0]}
+      ],
+      "searchEntryPoint": {"renderedContent": "<div></div>"}
+    }
+  }],
+  "usageMetadata": {"promptTokenCount": 12, "candidatesTokenCount": 60, "toolUsePromptTokenCount": 1500, "totalTokenCount": 1572},
+  "modelVersion": "gemini-3.1-flash-lite"
+}

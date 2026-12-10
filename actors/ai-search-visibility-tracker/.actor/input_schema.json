@@ -1,0 +1,188 @@
+{
+    "title": "AI Search Visibility Tracker input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "brand": {
+            "title": "Brand",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Your brand as people write it, e.g. Acme Projects. Matching ignores case and treats spaces and hyphens alike.",
+            "prefill": "Asana"
+        },
+        "brandDomains": {
+            "title": "Brand domains",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Your website domains, e.g. acme.com. Used to tell whether an answer cites your site (subdomains count) and, for Google, your organic rank.",
+            "prefill": [
+                "asana.com"
+            ]
+        },
+        "brandAliases": {
+            "title": "Brand aliases",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Other names to count as a mention: product names, old names, abbreviations (2+ characters)."
+        },
+        "competitors": {
+            "title": "Competitors",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Up to 20 rivals to compare against, one per line: Name, or Name | domain.com (add more | parts for aliases or extra domains).",
+            "prefill": [
+                "Trello | trello.com",
+                "monday.com | monday.com",
+                "ClickUp | clickup.com"
+            ]
+        },
+        "prompts": {
+            "title": "Prompts",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Up to 200 questions your buyers ask, one per line. Each is asked as written on every selected engine. For Google AI Overview, the prompt is the search query.",
+            "prefill": [
+                "best project management software for small teams",
+                "trello alternatives for agencies"
+            ]
+        },
+        "engines": {
+            "title": "Engines",
+            "type": "array",
+            "editor": "select",
+            "description": "Which answer engines to ask. An engine is skipped if no API key is available for it (see the keys section).",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "chatgpt",
+                    "perplexity",
+                    "gemini",
+                    "google_ai_overview"
+                ],
+                "enumTitles": [
+                    "ChatGPT (OpenAI API, web search)",
+                    "Perplexity (Sonar)",
+                    "Gemini (Google Search grounding)",
+                    "Google AI Overview (Google SERP)"
+                ]
+            },
+            "default": [
+                "chatgpt",
+                "perplexity",
+                "gemini",
+                "google_ai_overview"
+            ]
+        },
+        "repeats": {
+            "title": "Repeats per prompt",
+            "type": "integer",
+            "editor": "number",
+            "description": "Ask each prompt this many times per engine. Answers vary from run to run; 3 repeats gives a steadier mention rate. Each repeat is a separate answer (and charge).",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 5
+        },
+        "country": {
+            "title": "Country",
+            "type": "string",
+            "editor": "textfield",
+            "description": "2-letter country code for location-aware answers (ChatGPT web search, Google AI Overview). Default US.",
+            "default": "US"
+        },
+        "region": {
+            "title": "Region / state",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Optional, e.g. Florida. Used by ChatGPT web search; with city, also by Google."
+        },
+        "city": {
+            "title": "City",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Optional, e.g. Stuart. Used by ChatGPT web search; with region, also by Google."
+        },
+        "language": {
+            "title": "Language",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Language code for Google results, e.g. en, de, pt-br. Prompts are sent as written.",
+            "default": "en"
+        },
+        "googleLocation": {
+            "title": "Google location (advanced)",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Overrides country/region/city for Google AI Overview, in DataForSEO location_name form, e.g. \"Austin,Texas,United States\"."
+        },
+        "includeAnswerText": {
+            "title": "Include full answer text",
+            "type": "boolean",
+            "editor": "checkbox",
+            "description": "Store each answer's full text in the row. Turn off for smaller datasets.",
+            "default": true
+        },
+        "openaiApiKey": {
+            "title": "OpenAI API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Your own key for ChatGPT answers. With your own key you pay OpenAI directly and this Actor charges only the small own-key fee. Leave empty to use the Actor's key, if offered.",
+            "isSecret": true,
+            "sectionCaption": "Your own API keys (optional)",
+            "sectionDescription": "Bring your own keys to pay the providers directly at their API prices; the Actor then charges only a small per-answer fee. Keys are stored encrypted and never written to the output."
+        },
+        "perplexityApiKey": {
+            "title": "Perplexity API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Your own key for Perplexity answers.",
+            "isSecret": true
+        },
+        "geminiApiKey": {
+            "title": "Gemini API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Your own Google AI Studio key for Gemini answers.",
+            "isSecret": true
+        },
+        "dataforseoLogin": {
+            "title": "DataForSEO login (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Your DataForSEO API login, for Google AI Overview checks.",
+            "isSecret": true
+        },
+        "dataforseoPassword": {
+            "title": "DataForSEO password (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Your DataForSEO API password.",
+            "isSecret": true
+        },
+        "openaiModel": {
+            "title": "OpenAI model",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Model for ChatGPT answers. Default gpt-6-luna (cheapest with web search).",
+            "default": "gpt-6-luna",
+            "sectionCaption": "Models (advanced)"
+        },
+        "perplexityModel": {
+            "title": "Perplexity model",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Default perplexity/sonar.",
+            "default": "perplexity/sonar"
+        },
+        "geminiModel": {
+            "title": "Gemini model",
+            "type": "string",
+            "editor": "textfield",
+            "description": "Default gemini-3.1-flash-lite.",
+            "default": "gemini-3.1-flash-lite"
+        }
+    },
+    "required": [
+        "brand",
+        "prompts"
+    ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "resp_pplx",
+  "object": "response",
+  "status": "completed",
+  "model": "perplexity/sonar",
+  "output": [
+    {"type": "search_results", "queries": ["best project management tool small team"],
+     "results": [
+       {"id": 1, "title": "10 Best Project Management Tools", "url": "https://www.forbes.com/advisor/business/software/best-project-management-software/", "snippet": "...", "date": "2026-11-02", "source": "web"},
+       {"id": 2, "title": "Trello vs Asana", "url": "https://www.trello.com/en/compare", "snippet": "...", "date": null, "source": "web"},
+       {"id": 3, "title": "Acme Projects review", "url": "https://blog.acmeprojects.io/review", "snippet": "...", "date": null, "source": "web"}
+     ]},
+    {"type": "message", "role": "assistant",
+     "content": [{"type": "output_text", "annotations": [],
+       "text": "For a small team, **Trello** is the easiest start[web:2]. Asana scales better as projects grow[web:1]. Acme-Projects is a budget pick with time tracking[web:3]."}]}
+  ],
+  "usage": {"input_tokens": 3100, "output_tokens": 220, "total_tokens": 3320,
+            "cost": {"currency": "USD", "input_cost": 0.000775, "output_cost": 0.00055, "tool_calls_cost": 0.0025, "total_cost": 0.003825}}
+}

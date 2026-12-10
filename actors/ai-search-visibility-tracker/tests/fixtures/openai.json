@@ -1,0 +1,23 @@
+{
+  "id": "resp_fixture",
+  "object": "response",
+  "status": "completed",
+  "model": "gpt-6-luna",
+  "output": [
+    {"type": "reasoning", "id": "rs_1", "summary": []},
+    {"type": "web_search_call", "id": "ws_1", "status": "completed",
+     "action": {"type": "search", "query": "best project management software small teams 2026",
+                "sources": [{"type": "url", "url": "https://www.zapier.com/blog/best-project-management-software/"},
+                            {"type": "url", "url": "https://www.pcmag.com/picks/the-best-project-management-software"},
+                            {"type": "url", "url": "https://asana.com/pricing"}]}},
+    {"type": "message", "id": "msg_1", "status": "completed", "role": "assistant",
+     "content": [{"type": "output_text",
+       "text": "Here are strong picks for small teams:\n\n1. **Asana** - flexible boards and timelines, free for up to 10 users.\n2. **Trello** - simple Kanban boards that most teams learn in minutes.\n3. **Acme Projects** - a newer option with built-in time tracking and client portals.\n\nIf you need docs and tasks together, ClickUp is also worth a look. See [Zapier's roundup](https://zapier.com/blog/best-project-management-software/) for more.",
+       "annotations": [
+         {"type": "url_citation", "start_index": 40, "end_index": 120, "url": "https://asana.com/pricing", "title": "Asana pricing"},
+         {"type": "url_citation", "start_index": 280, "end_index": 330, "url": "https://www.acmeprojects.io/features", "title": "Acme Projects features"},
+         {"type": "url_citation", "start_index": 350, "end_index": 420, "url": "https://zapier.com/blog/best-project-management-software/", "title": "The best project management software"}
+       ]}]}
+  ],
+  "usage": {"input_tokens": 9200, "output_tokens": 640, "total_tokens": 9840}
+}
