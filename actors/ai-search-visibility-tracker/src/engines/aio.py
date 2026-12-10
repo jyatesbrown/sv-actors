@@ -8,6 +8,10 @@ from ..config import DATAFORSEO_ASYNC_AIO_USD, DATAFORSEO_LIVE_USD, DATAFORSEO_U
 from ..errors import ENGINE_ERROR, KEY_INVALID, QUOTA_EXCEEDED, EngineError
 from . import Answer, add_citation, domain_of
 
+# DataForSEO status codes (docs.dataforseo.com/v3/appendix/errors): 40100 unauthorized, 40200 payment required,
+# 40210 insufficient funds are account-wide. 40101 engine error, 40102 no results, 40103 task failed are per query.
+AUTH_ERROR = 40100
+
 COUNTRIES = {
     "US": "United States",
     "GB": "United Kingdom",
@@ -88,7 +92,7 @@ def _check(code, message, where: str) -> None:
     if code == 20000:
         return
     text = f"DataForSEO {where}: {code} {message}"
-    if isinstance(code, int) and 40100 <= code < 40200:
+    if code == AUTH_ERROR:
         raise EngineError(KEY_INVALID, text, fatal=True)
     if code in (40200, 40210):
         raise EngineError(QUOTA_EXCEEDED, text, fatal=True)

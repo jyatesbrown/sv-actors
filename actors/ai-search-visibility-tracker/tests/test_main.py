@@ -128,3 +128,48 @@ async def test_no_ai_overview_is_a_charged_check(fake_actor):
     assert r["brandOrganicRank"] == 1
     assert fake_actor.charges == ["ai-overview-check", "ai-overview-check"]
     assert fake_actor.records["OUTPUT"]["engines"]["google_ai_overview"]["brandMentionRate"] is None
+
+
+async def test_google_location_not_required_when_google_has_no_key(fake_actor):
+    out = await run({**INPUT, "country": "IS", "openaiApiKey": "sk-user-abcdef"}, env={})
+    assert {r["engine"] for r in out["rows"]} == {"chatgpt"}
+
+
+async def test_google_location_required_when_google_runs(fake_actor):
+    with pytest.raises(ActorError):
+        await run({**INPUT, "country": "IS"})
+
+
+async def test_failed_answer_frees_its_hold_for_a_waiting_one(monkeypatch):
+    import asyncio
+
+    fake = FakeActor(max_usd=0.05, prices=PRICES)
+    monkeypatch.setattr(main, "Actor", fake)
+
+    async def handler(request):
+        if request.url.host == "generativelanguage.googleapis.com":
+            await asyncio.sleep(0.05)
+            return httpx.Response(401, json={"error": {"message": "API key not valid"}})
+        return httpx.Response(200, json=load("openai.json"))
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    out = await main.process(
+        {**INPUT, "engines": ["gemini", "chatgpt"], "prompts": ["best crm"]}, Ledger(), client=client, env=ENV
+    )
+    statuses = {r["engine"]: r["status"] for r in out["rows"]}
+    assert statuses == {"gemini": "KEY_INVALID", "chatgpt": "OK"}
+    assert fake.charges == ["chatgpt-answer"]
+
+
+async def test_one_failed_google_query_does_not_stop_the_rest(fake_actor):
+    def answer(request):
+        body = request.content.decode()
+        if "asana alternatives" in body:
+            return httpx.Response(
+                200,
+                json={"status_code": 20000, "tasks": [{"status_code": 40102, "status_message": "No Search Results."}]},
+            )
+        return httpx.Response(200, json=load("dataforseo.json"))
+
+    out = await run({**INPUT, "engines": ["google_ai_overview"]}, client=engine_client({"api.dataforseo.com": answer}))
+    assert sorted(r["status"] for r in out["rows"]) == ["ENGINE_ERROR", "OK"]

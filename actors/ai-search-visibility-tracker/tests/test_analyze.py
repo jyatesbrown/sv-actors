@@ -38,3 +38,20 @@ def test_list_position_and_rank():
 def test_list_resets_after_heading():
     items = list_items("## Paid\n- Asana\n- Trello\n## Free\n- Acme Projects\n")
     assert [(n, p) for n, p, _, _ in items] == [(1, 1), (1, 2), (2, 1)]
+
+
+def test_nested_bullets_do_not_shift_positions():
+    text = "1. Asana\n   - Free plan\n   - Timelines\n2. Trello\n3. Acme Projects\n"
+    r = analyze(Answer(text=text), ACME, [TRELLO, ASANA])
+    assert r["brand"]["listPosition"] == 3
+    assert r["competitors"][0]["listPosition"] == 2
+
+
+def test_google_citation_links_are_not_mentions():
+    from conftest import load
+    from src.engines import aio
+
+    a = aio.parse(load("dataforseo.json"))
+    r = analyze(a, ASANA, [TRELLO])
+    assert r["brand"]["mentionCount"] == 1
+    assert r["brand"]["cited"] is True

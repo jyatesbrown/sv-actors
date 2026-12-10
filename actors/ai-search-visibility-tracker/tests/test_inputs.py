@@ -53,7 +53,6 @@ def test_engine_aliases_and_keys():
         {"brandDomains": ["not a domain"]},
         {"competitors": ["Acme Projects"]},
         {"dataforseoLogin": "me"},
-        {"country": "XX"},
     ],
 )
 def test_bad_input(patch):
@@ -71,3 +70,16 @@ def test_task_limit():
     with pytest.raises(ActorError) as e:
         parse_input({**BASE, "prompts": [f"q{i}" for i in range(200)], "repeats": 2})
     assert e.value.code == "LIMIT_EXCEEDED"
+
+
+def test_multiline_prompt_kept_as_written():
+    req = parse_input({**BASE, "prompts": ["Compare:\n- Asana\n- Trello", "compare: - asana - trello"]})
+    assert req.prompts == ["Compare:\n- Asana\n- Trello"]
+
+
+def test_unknown_country_checked_only_when_google_runs():
+    req = parse_input({**BASE, "country": "XX"})
+    from src.inputs import check_google_location
+
+    with pytest.raises(ActorError):
+        check_google_location(req)

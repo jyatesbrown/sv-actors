@@ -203,11 +203,14 @@ def parse_input(raw: dict[str, Any] | None) -> Request:
             'Give the questions buyers ask, like ["best project management tool for small teams"].',
         )
     clean: list[str] = []
+    seen: set[str] = set()
     for i, p in enumerate(prompts):
-        text = " ".join(str(p or "").split())
+        text = str(p or "").strip()
         if not 2 <= len(text) <= MAX_PROMPT_CHARS:
             raise bad(f"prompts[{i}] must be 2-{MAX_PROMPT_CHARS} characters.", "Shorten or remove that prompt.")
-        if text.lower() not in (c.lower() for c in clean):
+        norm = " ".join(text.split()).lower()
+        if norm not in seen:
+            seen.add(norm)
             clean.append(text)
     if len(clean) > MAX_PROMPTS:
         raise ActorError(
@@ -251,12 +254,16 @@ def parse_input(raw: dict[str, Any] | None) -> Request:
                 raise bad(f"{key} {m!r} is not a model id.", f"Leave {key} empty for {DEFAULT_MODELS[engine]}.")
             req.models[engine] = m
     req.keys = parse_keys(raw)
-    if "google_ai_overview" in req.engines:
-        from .engines.aio import location_name
-
-        if not location_name(req):
-            raise bad(
-                f"No Google location is known for country {req.country}.",
-                'Set googleLocation in DataForSEO form, e.g. "Germany" or "Austin,Texas,United States".',
-            )
     return req
+
+
+def check_google_location(req: Request) -> None:
+    """Called only when Google AI Overview will actually run (a key is available for it)."""
+    from .engines.aio import location_name
+
+    if not location_name(req):
+        raise bad(
+            f"No Google location is known for country {req.country}.",
+            'Set googleLocation in DataForSEO form, e.g. "Iceland" or "Austin,Texas,United States", '
+            "or leave google_ai_overview out of engines.",
+        )

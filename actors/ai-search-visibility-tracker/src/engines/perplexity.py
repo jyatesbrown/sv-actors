@@ -43,9 +43,9 @@ def parse(data: dict, model: str) -> Answer:
     # Legacy Sonar shape, in case the alias still serves it.
     if not texts and data.get("choices"):
         texts = [((data["choices"][0] or {}).get("message") or {}).get("content") or ""]
-        results = [r for r in data.get("search_results") or [] if isinstance(r, dict)] or [
-            {"url": u} for u in data.get("citations") or []
-        ]
+        results = [r for r in data.get("search_results") or [] if isinstance(r, dict)]
+        for u in data.get("citations") or []:
+            annotated.append((len(annotated), u, None))
     text = "\n\n".join(texts).strip()
     if not text:
         raise EngineError(ENGINE_ERROR, "Perplexity returned no answer text.")
@@ -62,9 +62,6 @@ def parse(data: dict, model: str) -> Answer:
         for m in MARKER_RE.finditer(text):
             r = by_id.get(m.group(1))
             if r:
-                add_citation(citations, r.get("url"), r.get("title"))
-        if not citations:
-            for r in results:
                 add_citation(citations, r.get("url"), r.get("title"))
     usage = data.get("usage") or {}
     cost = (usage.get("cost") or {}).get("total_cost") if isinstance(usage.get("cost"), dict) else None

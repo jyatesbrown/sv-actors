@@ -35,7 +35,6 @@ def parse(data: dict, model: str) -> Answer:
         for i in s.get("groundingChunkIndices") or []:
             if isinstance(i, int) and 0 <= i < len(chunks) and i not in order:
                 order.append(i)
-    order += [i for i in range(len(chunks)) if i not in order]
     citations = []
     for i in order:
         c = chunks[i]

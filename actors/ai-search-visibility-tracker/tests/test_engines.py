@@ -68,3 +68,26 @@ def test_aio_location_name():
     assert aio.location_name(req) == "Austin,Texas,United States"
     req = parse_input({"brand": "A", "prompts": ["best crm"], "country": "DE"})
     assert aio.build_body("q", req)[0]["location_name"] == "Germany"
+
+
+def test_uncited_sources_are_not_citations():
+    data = load("gemini.json")
+    data["candidates"][0]["groundingMetadata"]["groundingChunks"].append(
+        {"web": {"uri": "https://x", "title": "trello.com"}}
+    )
+    a = gemini.parse(data, "gemini-3.1-flash-lite")
+    assert "trello.com" not in [c["domain"] for c in a.citations] and a.sources_consulted == 4
+    p = load("perplexity.json")
+    p["output"][1]["content"][0]["text"] = "Trello is the easiest start."
+    a = perplexity.parse(p, "perplexity/sonar")
+    assert a.citations == [] and a.sources_consulted == 3
+
+
+def test_openai_forces_web_search():
+    assert openai.build_body("q", "gpt-6-luna", "US", None, None)["tool_choice"] == "required"
+
+
+def test_aio_query_level_error_is_not_fatal():
+    with pytest.raises(EngineError) as e:
+        aio.parse({"status_code": 20000, "tasks": [{"status_code": 40102, "status_message": "No Search Results."}]})
+    assert e.value.status == "ENGINE_ERROR" and not e.value.fatal

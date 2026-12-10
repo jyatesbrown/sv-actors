@@ -32,7 +32,7 @@ from .errors import (
     EngineError,
 )
 from .http import Http, make_client
-from .inputs import Request, parse_input
+from .inputs import Request, check_google_location, parse_input
 
 ASK = {"chatgpt": openai.ask, "perplexity": perplexity.ask, "gemini": gemini.ask, "google_ai_overview": aio.ask}
 CLEAN = {"perplexity": perplexity.clean_text}
@@ -64,7 +64,7 @@ class Budget:
         self.max = Decimal(0)
         self.reserved = Decimal(0)
         self.manager = manager
-        self.lock = asyncio.Lock()
+        self.cond = asyncio.Condition()
         try:
             info = manager.get_pricing_info() if manager else None
         except Exception:  # noqa: BLE001 - local runs without pricing info
@@ -82,20 +82,30 @@ class Budget:
         except Exception:  # noqa: BLE001
             return Decimal(0)
 
-    async def reserve(self, event: str) -> bool:
+    async def reserve(self, event: str, timeout: float | None = None) -> bool:
+        """Hold the event's price. Waits while answers in flight hold the room it needs, since a failed one frees
+        its hold; gives up at once when settled charges alone leave no room, or when ``timeout`` runs out."""
         if self.unlimited:
             return True
         price = self.prices.get(event, Decimal(0))
-        async with self.lock:
-            if self.charged() + self.reserved + price > self.max + Decimal("1e-9"):
-                return False
-            self.reserved += price
-            return True
+        limit = self.max + Decimal("1e-9")
+        async with self.cond:
+            while True:
+                if self.charged() + price > limit:
+                    return False
+                if self.charged() + self.reserved + price <= limit:
+                    self.reserved += price
+                    return True
+                try:
+                    await asyncio.wait_for(self.cond.wait(), timeout=timeout)
+                except TimeoutError:
+                    return False
 
     async def release(self, event: str) -> None:
         if not self.unlimited:
-            async with self.lock:
+            async with self.cond:
                 self.reserved -= self.prices.get(event, Decimal(0))
+                self.cond.notify_all()
 
 
 def base_row(req: Request, i: int, prompt: str, repeat: int, engine: str, source: str | None) -> dict:
@@ -202,7 +212,10 @@ async def run_tasks(http: Http, req: Request, deadline, budget: Budget, keys: di
             if deadline.expired():
                 row.update(status=SKIPPED_TIMEOUT, message=TIMEOUT_MESSAGE, retrievedAt=now())
                 return await on_row(row, None)
-            if not await budget.reserve(event):
+            if not await budget.reserve(event, timeout=max(1.0, deadline.remaining())):
+                if deadline.expired():
+                    row.update(status=SKIPPED_TIMEOUT, message=TIMEOUT_MESSAGE, retrievedAt=now())
+                    return await on_row(row, None)
                 row.update(status=SKIPPED_CHARGE_LIMIT, message=LIMIT_MESSAGE, retrievedAt=now())
                 return await on_row(row, None)
             charge = None
@@ -312,6 +325,8 @@ async def process(raw: dict, ledger: Ledger, client=None, env=None) -> dict:
             "Add your own key for at least one engine (openaiApiKey, perplexityApiKey, geminiApiKey, or "
             "dataforseoLogin + dataforseoPassword). Nothing was charged.",
         )
+    if "google_ai_overview" in keys:
+        check_google_location(req)
     for engine in skipped:
         Actor.log.warning(f"Skipping {ENGINE_LABELS[engine]}: no API key given for it.")
     deadline = runtime.run_deadline(HARD_LIMITS)

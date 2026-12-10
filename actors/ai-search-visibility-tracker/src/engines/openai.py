@@ -19,7 +19,7 @@ def build_body(prompt: str, model: str, country: str, region: str | None, city: 
         "model": model,
         "input": prompt,
         "tools": [{"type": "web_search", "user_location": loc}],
-        "tool_choice": "auto",
+        "tool_choice": "required",
         "include": ["web_search_call.action.sources"],
         "store": False,
     }

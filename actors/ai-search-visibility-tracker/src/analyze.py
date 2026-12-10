@@ -8,9 +8,9 @@ from .config import CONTEXT_CHARS, MAX_CITATIONS
 from .engines import Answer
 from .inputs import Brand
 
-ITEM_RE = re.compile(r"^\s{0,3}(?:#{1,6}\s*)?(?:\*\*)?(?:\d{1,2}[.)]|[-*•+])\s+\S")
+ITEM_RE = re.compile(r"^[ \t]*(?:#{1,6}\s*)?(?:\*\*)?(?:\d{1,2}[.)]|[-*•+])\s+\S")
 HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s")
-MD_LINK_RE = re.compile(r"\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)")
+MD_LINK_RE = re.compile(r"\[((?:[^\[\]]|\[[^\]]*\])*)\]\((?:[^()\s]|\([^)]*\))*\)")
 SENT_END = re.compile(r"[.!?\n]")
 
 
@@ -39,14 +39,18 @@ def list_items(text: str) -> list[tuple[int, int, int, str]]:
     A list is a run of item lines; a heading or an unindented paragraph line after a blank line starts a new one.
     """
     out = []
-    list_no, pos, offset, blank = 0, 0, 0, True
+    list_no, pos, offset, blank, base = 0, 0, 0, True, 0
     for line in text.splitlines(keepends=True):
         stripped = line.strip()
-        if ITEM_RE.match(line):
+        indent = len(line.expandtabs(4)) - len(line.expandtabs(4).lstrip())
+        if ITEM_RE.match(line) and not (pos and indent > base + 1):
             if pos == 0:
                 list_no += 1
+                base = indent
             pos += 1
             out.append((list_no, pos, offset, line))
+        elif ITEM_RE.match(line):
+            pass  # nested item under the current one: not a peer recommendation
         elif HEADING_RE.match(line) or (stripped and blank and not line[:1].isspace() and pos):
             pos = 0
         blank = not stripped
