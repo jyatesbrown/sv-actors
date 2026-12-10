@@ -102,3 +102,9 @@ def test_health_check_needs_key(actor, monkeypatch):
     with pytest.raises(ActorError) as e:
         asyncio.run(main.process({"healthCheck": {"cases": [{"input": {}, "goldenKey": "x"}]}}, Ledger()))
     assert "maintainers" in e.value.message
+
+
+def test_rows_pushed_in_input_order_as_they_finish(actor, fixtures, monkeypatch):
+    monkeypatch.setattr(main, "PUSH_BATCH", 1)
+    run({"locations": LOCS}, fixtures["responses"], delays={"geocoder": 0.1})
+    assert [r["id"] for r in actor.pushed] == ["loc1", "orlando", "loc3", "london"]

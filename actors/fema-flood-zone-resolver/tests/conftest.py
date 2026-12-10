@@ -1,3 +1,4 @@
+import asyncio
 import json
 import sys
 from pathlib import Path
@@ -16,14 +17,20 @@ def load(name: str) -> dict:
     return json.loads((FIX / name).read_text())
 
 
-def replay_client(responses: dict, fail_first: int = 0, always_fail: bool = False) -> httpx.AsyncClient:
+def replay_client(
+    responses: dict, fail_first: int = 0, always_fail: bool = False, delays: dict | None = None
+) -> httpx.AsyncClient:
     """An httpx client that answers from recorded responses keyed by path and sorted query params.
 
     fail_first: the first N requests get an empty 200 body (FEMA's server does this under load).
+    delays: {substring of the URL: seconds} to hold matching requests before answering.
     """
     state = {"n": 0}
 
-    def handler(request: httpx.Request) -> httpx.Response:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        for part, seconds in (delays or {}).items():
+            if part in str(request.url):
+                await asyncio.sleep(seconds)
         state["n"] += 1
         if always_fail or state["n"] <= fail_first:
             return httpx.Response(200, content=b"")

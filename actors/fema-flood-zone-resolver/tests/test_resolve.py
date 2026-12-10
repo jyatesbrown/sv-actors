@@ -27,11 +27,11 @@ async def no_sleep(_):
     return None
 
 
-def run(responses, locations, budget=None, **kw):
+def run(responses, locations, budget=None, seconds=60, **kw):
     async def go():
         async with replay_client(responses, **kw) as c:
             h = Http(c, sleep=no_sleep)
-            rows = await resolve_all(h, parse_input({"locations": locations}), Deadline(60), budget)
+            rows = await resolve_all(h, parse_input({"locations": locations}), Deadline(seconds), budget)
             return rows, h
 
     return asyncio.run(go())
@@ -99,3 +99,16 @@ def test_options_off_skip_queries(fixtures):
     rows, h = asyncio.run(go())
     assert rows[0]["status"] == "OK" and rows[0]["nearestSfha"] is None and rows[0]["lomaRadiusMeters"] is None
     assert h.requests == 1
+
+
+def test_budget_slot_freed_by_unbillable_lookup_is_reused(fixtures):
+    # A slow unmatched address holds the only budget slot; the mapped point must wait for it, not be skipped.
+    locs = ["999999 Nowhere Rd, Faketown, ZZ 00000", {"id": "mb-beach", "lat": 25.7907, "lon": -80.1280}]
+    rows, _ = run(fixtures["responses"], locs, budget=1, delays={"geocoder": 0.2})
+    assert [r["status"] for r in rows] == ["ADDRESS_NOT_FOUND", "OK"]
+
+
+def test_deadline_cancels_running_lookup_and_keeps_finished_rows(fixtures):
+    locs = [{"id": "orlando", "lat": 28.5383, "lon": -81.3792}, "1700 Convention Center Dr, Miami Beach, FL 33139"]
+    rows, _ = run(fixtures["responses"], locs, seconds=0.5, delays={"geocoder": 5})
+    assert [r["status"] for r in rows] == ["OK", "SKIPPED_TIMEOUT"]

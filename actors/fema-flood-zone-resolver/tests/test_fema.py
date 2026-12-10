@@ -23,6 +23,7 @@ def test_dates():
         ("VE", "COASTAL FLOODPLAIN", True, "high"),
         ("X", "0.2 PCT ANNUAL CHANCE FLOOD HAZARD", False, "moderate"),
         ("X", "0.2 PCT ANNUAL CHANCE FLOOD HAZARD IN COASTAL ZONE", False, "moderate"),
+        ("X", "0.2PCT ANNUAL CHANCE FLOOD HAZARD IN COASTAL ZONE", False, "moderate"),
         ("X", "AREA WITH REDUCED FLOOD RISK DUE TO LEVEE", False, "moderate"),
         ("B", None, False, "moderate"),
         ("X", "AREA OF MINIMAL FLOOD HAZARD", False, "minimal"),

@@ -78,6 +78,7 @@ RISK_ORDER = {"high": 4, "undetermined": 3, "moderate": 2, "minimal": 1, "open w
 def risk_level(zone: str | None, subtype: str | None, sfha: bool) -> str:
     z = (zone or "").upper()
     s = (subtype or "").upper()
+    compact = s.replace(" ", "")  # FEMA publishes both "0.2 PCT" and "0.2PCT"
     if sfha:
         return "high"
     if z == "D":
@@ -86,7 +87,7 @@ def risk_level(zone: str | None, subtype: str | None, sfha: bool) -> str:
         return "open water"
     if z == "AREA NOT INCLUDED" or not z:
         return "not mapped"
-    if z == "B" or "0.2 PCT" in s or "REDUCED FLOOD RISK" in s or "LEVEE" in s:
+    if z == "B" or "0.2PCT" in compact or "REDUCEDFLOODRISK" in compact or "LEVEE" in compact:
         return "moderate"
     return "minimal"
 
