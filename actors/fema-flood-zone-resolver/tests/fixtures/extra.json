@@ -1,0 +1,570 @@
+{
+ "expected": [
+  {
+   "baseFloodElevation": null,
+   "coastalHighHazard": false,
+   "communityId": "120119",
+   "communityName": "Indian River County",
+   "countyFips": "12061",
+   "femaMapServiceCenterUrl": "https://msc.fema.gov/portal/search?AddressQuery=27.561600%2C-80.410300",
+   "firmPanel": "12061C0370H",
+   "floodDepth": null,
+   "floodStudyId": "12061C",
+   "floodZone": "X",
+   "floodway": false,
+   "id": "lomr-vero",
+   "inputAddress": null,
+   "inputLatitude": 27.5616,
+   "inputLongitude": -80.4103,
+   "insuranceNote": "Outside the Special Flood Hazard Area: flood insurance is not federally required but is available.",
+   "latitude": 27.5616,
+   "lengthUnit": null,
+   "limwaNearby": null,
+   "locationSource": "input coordinates",
+   "lomaRadiusMeters": 100,
+   "lomasNearby": [
+    {
+     "caseNumber": "23-04-5819A",
+     "dateIssued": "2023-09-08",
+     "distanceMeters": 50,
+     "lotType": "Multiple structure",
+     "outcome": "Structure removed-Property partially inundated",
+     "status": "Completed",
+     "type": "LOMR-F"
+    }
+   ],
+   "lomrs": [
+    {
+     "caseNumber": "19-04-6224P",
+     "effectiveDate": "2020-10-09",
+     "status": "Effective"
+    }
+   ],
+   "longitude": -80.4103,
+   "matchedAddress": null,
+   "message": null,
+   "nearestSfha": "0-100 m",
+   "panelEffectiveDate": "2012-12-04",
+   "panelSuffix": "H",
+   "panelType": "Countywide, Panel Printed",
+   "retrievedAt": "2026-12-10T14:31:36Z",
+   "riskLevel": "minimal",
+   "sfha": false,
+   "sources": [
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/identify?geometry=-80.4103%2C27.5616&geometryType=esriGeometryPoint&sr=4326&layers=all%3A28%2C3%2C1%2C22%2C0&tolerance=0&mapExtent=-80.4103%2C27.5616%2C-80.4103%2C27.5616&imageDisplay=100%2C100%2C96&returnGeometry=false&f=json",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/34/query?geometry=-80.4103%2C27.5616&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=100&units=esriSRUnit_Meter&outFields=CASENUMBER%2CPROJECTCATEGORY%2CDETERMINATIONTYPE%2COUTCOME%2CLOTTYPE%2CSTATUS%2CDATEENDED%2CLAT%2CLON%2CCOMMUNITYNAME",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-80.4103%2C27.5616&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=250&units=esriSRUnit_Meter&where=SFHA_TF%3D%27T%27&returnCountOnly=true",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry=-80.4103%2C27.5616&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=100&units=esriSRUnit_Meter&where=SFHA_TF%3D%27T%27&returnCountOnly=true"
+   ],
+   "status": "OK",
+   "type": "location",
+   "verticalDatum": null,
+   "zoneSubtype": "AREA OF MINIMAL FLOOD HAZARD",
+   "zonesAtPoint": []
+  },
+  {
+   "baseFloodElevation": 8.0,
+   "coastalHighHazard": false,
+   "communityId": "125129",
+   "communityName": "MONROE COUNTY UNINCORPORATED AREAS",
+   "countyFips": "12087",
+   "femaMapServiceCenterUrl": "https://msc.fema.gov/portal/search?AddressQuery=24.546500%2C-81.810000",
+   "firmPanel": "12087C1516K",
+   "floodDepth": null,
+   "floodStudyId": "12087C",
+   "floodZone": "AE",
+   "floodway": false,
+   "id": "keys-ve",
+   "inputAddress": null,
+   "inputLatitude": 24.5465,
+   "inputLongitude": -81.81,
+   "insuranceNote": "In a Special Flood Hazard Area: flood insurance is required for mortgages from federally regulated or insured lenders.",
+   "latitude": 24.5465,
+   "lengthUnit": "Feet",
+   "limwaNearby": false,
+   "locationSource": "input coordinates",
+   "lomaRadiusMeters": 100,
+   "lomasNearby": [],
+   "lomrs": [],
+   "longitude": -81.81,
+   "matchedAddress": null,
+   "message": null,
+   "nearestSfha": "inside",
+   "panelEffectiveDate": "2005-02-18",
+   "panelSuffix": "K",
+   "panelType": "Countywide, Panel Printed",
+   "retrievedAt": "2026-12-10T14:31:35Z",
+   "riskLevel": "high",
+   "sfha": true,
+   "sources": [
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/identify?geometry=-81.81%2C24.5465&geometryType=esriGeometryPoint&sr=4326&layers=all%3A28%2C3%2C1%2C22%2C0&tolerance=0&mapExtent=-81.81%2C24.5465%2C-81.81%2C24.5465&imageDisplay=100%2C100%2C96&returnGeometry=false&f=json",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/34/query?geometry=-81.81%2C24.5465&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=100&units=esriSRUnit_Meter&outFields=CASENUMBER%2CPROJECTCATEGORY%2CDETERMINATIONTYPE%2COUTCOME%2CLOTTYPE%2CSTATUS%2CDATEENDED%2CLAT%2CLON%2CCOMMUNITYNAME",
+    "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/19/query?geometry=-81.81%2C24.5465&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&returnGeometry=false&f=json&distance=150&units=esriSRUnit_Meter&returnCountOnly=true"
+   ],
+   "status": "OK",
+   "type": "location",
+   "verticalDatum": "NGVD29",
+   "zoneSubtype": null,
+   "zonesAtPoint": []
+  }
+ ],
+ "responses": {
+  "/arcgis/rest/services/public/NFHL/MapServer/19/query?distance=150&f=json&geometry=-81.81,24.5465&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter": {
+   "count": 0
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/28/query?distance=100&f=json&geometry=-80.4103,27.5616&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&where=SFHA_TF='T'": {
+   "count": 5
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/28/query?distance=250&f=json&geometry=-80.4103,27.5616&geometryType=esriGeometryPoint&inSR=4326&returnCountOnly=true&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter&where=SFHA_TF='T'": {
+   "count": 9
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/34/query?distance=100&f=json&geometry=-80.4103,27.5616&geometryType=esriGeometryPoint&inSR=4326&outFields=CASENUMBER,PROJECTCATEGORY,DETERMINATIONTYPE,OUTCOME,LOTTYPE,STATUS,DATEENDED,LAT,LON,COMMUNITYNAME&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter": {
+   "displayFieldName": "PROJECTNAME",
+   "features": [
+    {
+     "attributes": {
+      "CASENUMBER": "23-04-5819A",
+      "COMMUNITYNAME": "INDIAN RIVER COUNTY *",
+      "DATEENDED": 1694131200000,
+      "DETERMINATIONTYPE": "DetermLetter",
+      "LAT": 27.562,
+      "LON": -80.41054,
+      "LOTTYPE": "Multiple structure",
+      "OUTCOME": "Structure removed-Property partially inundated",
+      "PROJECTCATEGORY": "LOMR-F",
+      "STATUS": "Completed"
+     }
+    }
+   ],
+   "fieldAliases": {
+    "CASENUMBER": "CASENUMBER",
+    "COMMUNITYNAME": "COMMUNITYNAME",
+    "DATEENDED": "DATEENDED",
+    "DETERMINATIONTYPE": "DETERMINATIONTYPE",
+    "LAT": "LAT",
+    "LON": "LON",
+    "LOTTYPE": "LOTTYPE",
+    "OUTCOME": "OUTCOME",
+    "PROJECTCATEGORY": "PROJECTCATEGORY",
+    "STATUS": "STATUS"
+   },
+   "fields": [
+    {
+     "alias": "CASENUMBER",
+     "length": 16,
+     "name": "CASENUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "PROJECTCATEGORY",
+     "length": 128,
+     "name": "PROJECTCATEGORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DETERMINATIONTYPE",
+     "length": 64,
+     "name": "DETERMINATIONTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "OUTCOME",
+     "length": 100,
+     "name": "OUTCOME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "LOTTYPE",
+     "length": 50,
+     "name": "LOTTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "STATUS",
+     "length": 16,
+     "name": "STATUS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DATEENDED",
+     "length": 8,
+     "name": "DATEENDED",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "alias": "LAT",
+     "name": "LAT",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "LON",
+     "name": "LON",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "COMMUNITYNAME",
+     "length": 50,
+     "name": "COMMUNITYNAME",
+     "type": "esriFieldTypeString"
+    }
+   ]
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/34/query?distance=100&f=json&geometry=-81.81,24.5465&geometryType=esriGeometryPoint&inSR=4326&outFields=CASENUMBER,PROJECTCATEGORY,DETERMINATIONTYPE,OUTCOME,LOTTYPE,STATUS,DATEENDED,LAT,LON,COMMUNITYNAME&returnGeometry=false&spatialRel=esriSpatialRelIntersects&units=esriSRUnit_Meter": {
+   "displayFieldName": "PROJECTNAME",
+   "features": [],
+   "fieldAliases": {
+    "CASENUMBER": "CASENUMBER",
+    "COMMUNITYNAME": "COMMUNITYNAME",
+    "DATEENDED": "DATEENDED",
+    "DETERMINATIONTYPE": "DETERMINATIONTYPE",
+    "LAT": "LAT",
+    "LON": "LON",
+    "LOTTYPE": "LOTTYPE",
+    "OUTCOME": "OUTCOME",
+    "PROJECTCATEGORY": "PROJECTCATEGORY",
+    "STATUS": "STATUS"
+   },
+   "fields": [
+    {
+     "alias": "CASENUMBER",
+     "length": 16,
+     "name": "CASENUMBER",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "PROJECTCATEGORY",
+     "length": 128,
+     "name": "PROJECTCATEGORY",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DETERMINATIONTYPE",
+     "length": 64,
+     "name": "DETERMINATIONTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "OUTCOME",
+     "length": 100,
+     "name": "OUTCOME",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "LOTTYPE",
+     "length": 50,
+     "name": "LOTTYPE",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "STATUS",
+     "length": 16,
+     "name": "STATUS",
+     "type": "esriFieldTypeString"
+    },
+    {
+     "alias": "DATEENDED",
+     "length": 8,
+     "name": "DATEENDED",
+     "type": "esriFieldTypeDate"
+    },
+    {
+     "alias": "LAT",
+     "name": "LAT",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "LON",
+     "name": "LON",
+     "type": "esriFieldTypeDouble"
+    },
+    {
+     "alias": "COMMUNITYNAME",
+     "length": 50,
+     "name": "COMMUNITYNAME",
+     "type": "esriFieldTypeString"
+    }
+   ]
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/identify?f=json&geometry=-80.4103,27.5616&geometryType=esriGeometryPoint&imageDisplay=100,100,96&layers=all:28,3,1,22,0&mapExtent=-80.4103,27.5616,-80.4103,27.5616&returnGeometry=false&sr=4326&tolerance=0": {
+   "results": [
+    {
+     "attributes": {
+      "AR_REVERT": "",
+      "AR_SUBTRV": "",
+      "BFE_REVERT": "-9999",
+      "DEPTH": "-9999",
+      "DEP_REVERT": "-9999",
+      "DFIRM_ID": "12061C",
+      "DUAL_ZONE": "",
+      "FLD_AR_ID": "12061C_3437",
+      "FLD_ZONE": "X",
+      "GFID": "80564268-2518-4b0f-a0e8-ab64aea34e67",
+      "GlobalID": "{47498478-AAAF-4FE1-8684-0E4B2F91A53F}",
+      "LEN_UNIT": "",
+      "OBJECTID": "25638288",
+      "SFHA_TF": "F",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.000033",
+      "SHAPE.STLength()": "0.165956",
+      "SOURCE_CIT": "12061C_LOMC4",
+      "STATIC_BFE": "-9999",
+      "STUDY_TYP": "NP",
+      "VELOCITY": "-9999",
+      "VEL_UNIT": "",
+      "VERSION_ID": "1.1.1.0",
+      "V_DATUM": "",
+      "ZONE_SUBTY": "AREA OF MINIMAL FLOOD HAZARD"
+     },
+     "displayFieldName": "FLD_AR_ID",
+     "layerId": 28,
+     "layerName": "Flood Hazard Zones",
+     "value": "12061C_3437"
+    },
+    {
+     "attributes": {
+      "BASE_TYP": "Orthophoto",
+      "DFIRM_ID": "12061C",
+      "EFF_DATE": "12/4/2012",
+      "FIRM_ID": "12061C_57",
+      "FIRM_PAN": "12061C0370H",
+      "GFID": "80564268-2518-4b0f-a0e8-ab64aea34e67",
+      "GlobalID": "{0C405C9A-8B7B-49A7-A2C8-91E09C5E2CEF}",
+      "OBJECTID": "781347",
+      "PANEL": "0370",
+      "PANEL_TYP": "Countywide, Panel Printed",
+      "PCOMM": "061C",
+      "PNP_REASON": "",
+      "PRE_DATE": "9/9/9999",
+      "SCALE": "12000",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.003906",
+      "SHAPE.STLength()": "0.25",
+      "SOURCE_CIT": "12061C_FIRM1",
+      "ST_FIPS": "12",
+      "SUFFIX": "H",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "DFIRM_ID",
+     "layerId": 3,
+     "layerName": "FIRM Panels",
+     "value": "12061C"
+    },
+    {
+     "attributes": {
+      "BASE_TYP": "Orthophoto",
+      "DFIRM_ID": "12111C",
+      "EFF_DATE": "2/16/2012",
+      "FIRM_ID": "12111C_4",
+      "FIRM_PAN": "12111C0070J",
+      "GFID": "1acb868e-4fe7-4335-8b47-d83c8aee60b0",
+      "GlobalID": "{94160786-CE42-4244-B870-9130A3A3FEF4}",
+      "OBJECTID": "574607",
+      "PANEL": "0070",
+      "PANEL_TYP": "Countywide, Panel Printed",
+      "PCOMM": "111C",
+      "PNP_REASON": "",
+      "PRE_DATE": "9/9/9999",
+      "SCALE": "12000",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.003906",
+      "SHAPE.STLength()": "0.25",
+      "SOURCE_CIT": "12111C_STUDY1",
+      "ST_FIPS": "12",
+      "SUFFIX": "J",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "DFIRM_ID",
+     "layerId": 3,
+     "layerName": "FIRM Panels",
+     "value": "12111C"
+    },
+    {
+     "attributes": {
+      "CASE_NO": "19-04-6224P",
+      "DFIRM_ID": "12061C",
+      "EFF_DATE": "10/9/2020",
+      "GFID": "80564268-2518-4b0f-a0e8-ab64aea34e67",
+      "GlobalID": "{2E8B0FCE-7822-4B9B-B3CC-68AD2951979F}",
+      "LOMR_ID": "12061C_4",
+      "OBJECTID": "201356",
+      "SCALE": "12000",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.00006",
+      "SHAPE.STLength()": "0.031059",
+      "SOURCE_CIT": "12061C_LOMC4",
+      "STATUS": "Effective",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "CASE_NO",
+     "layerId": 1,
+     "layerName": "LOMRs",
+     "value": "19-04-6224P"
+    },
+    {
+     "attributes": {
+      "ANI_FIRM": "F",
+      "ANI_TF": "F",
+      "CID": "120119",
+      "COMM_NO": "0119",
+      "COM_NFO_ID": "12061C_2",
+      "CO_FIPS": "061",
+      "DFIRM_ID": "12061C",
+      "GFID": "80564268-2518-4b0f-a0e8-ab64aea34e67",
+      "GlobalID": "{FA94CBF8-D656-4D57-A5C6-4E05450D4CE6}",
+      "OBJECTID": "558903",
+      "POL_AR_ID": "12061C_4",
+      "POL_NAME1": "Indian River County",
+      "POL_NAME2": "Unincorporated Areas",
+      "POL_NAME3": "",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.105313",
+      "SHAPE.STLength()": "3.756209",
+      "SOURCE_CIT": "12061C_FIRM1",
+      "ST_FIPS": "12",
+      "VERSION_ID": "2.3.3.2"
+     },
+     "displayFieldName": "POL_NAME1",
+     "layerId": 22,
+     "layerName": "Political Jurisdictions",
+     "value": "Indian River County"
+    },
+    {
+     "attributes": {
+      "GlobalID": "{8609024B-2254-497A-B3ED-4134602CCB9E}",
+      "OBJECTID": "287",
+      "SHAPE": "Polygon",
+      "SHAPE_Area": "0.127885",
+      "SHAPE_Length": "1.611332",
+      "STUDY_ID": "12061C"
+     },
+     "displayFieldName": "STUDY_ID",
+     "layerId": 0,
+     "layerName": "NFHL Availability",
+     "value": "12061C"
+    },
+    {
+     "attributes": {
+      "GlobalID": "{5F4CB616-FDF2-4B63-8105-1581EE8A419F}",
+      "OBJECTID": "3925",
+      "SHAPE": "Polygon",
+      "SHAPE_Area": "0.128466",
+      "SHAPE_Length": "1.611365",
+      "STUDY_ID": "12061C"
+     },
+     "displayFieldName": "STUDY_ID",
+     "layerId": 0,
+     "layerName": "NFHL Availability",
+     "value": "12061C"
+    }
+   ]
+  },
+  "/arcgis/rest/services/public/NFHL/MapServer/identify?f=json&geometry=-81.81,24.5465&geometryType=esriGeometryPoint&imageDisplay=100,100,96&layers=all:28,3,1,22,0&mapExtent=-81.81,24.5465,-81.81,24.5465&returnGeometry=false&sr=4326&tolerance=0": {
+   "results": [
+    {
+     "attributes": {
+      "AR_REVERT": "Null",
+      "AR_SUBTRV": "Null",
+      "BFE_REVERT": "-9999",
+      "DEPTH": "-9999",
+      "DEP_REVERT": "-9999",
+      "DFIRM_ID": "12087C",
+      "DUAL_ZONE": "Null",
+      "FLD_AR_ID": "12087C_1223",
+      "FLD_ZONE": "AE",
+      "GFID": "9565a4c2-5bdf-482b-a0d4-e5f8d0a40ff0",
+      "GlobalID": "{09F3282B-2DE0-4B88-B6C3-E9CD7C374DFF}",
+      "LEN_UNIT": "Feet",
+      "OBJECTID": "29530564",
+      "SFHA_TF": "T",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.000444",
+      "SHAPE.STLength()": "0.275806",
+      "SOURCE_CIT": "12087C_FIS1",
+      "STATIC_BFE": "8",
+      "STUDY_TYP": "NP",
+      "VELOCITY": "-9999",
+      "VEL_UNIT": "Null",
+      "VERSION_ID": "1.1.1.0",
+      "V_DATUM": "NGVD29",
+      "ZONE_SUBTY": "Null"
+     },
+     "displayFieldName": "FLD_AR_ID",
+     "layerId": 28,
+     "layerName": "Flood Hazard Zones",
+     "value": "12087C_1223"
+    },
+    {
+     "attributes": {
+      "BASE_TYP": "NP",
+      "DFIRM_ID": "12087C",
+      "EFF_DATE": "2/18/2005",
+      "FIRM_ID": "12087C_106",
+      "FIRM_PAN": "12087C1516K",
+      "GFID": "9565a4c2-5bdf-482b-a0d4-e5f8d0a40ff0",
+      "GlobalID": "{B5938EE8-5B7A-4A06-B108-60663DEF5FC5}",
+      "OBJECTID": "863765",
+      "PANEL": "1516",
+      "PANEL_TYP": "Countywide, Panel Printed",
+      "PCOMM": "087C",
+      "PNP_REASON": "Null",
+      "PRE_DATE": "9/9/9999",
+      "SCALE": "6000",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.000977",
+      "SHAPE.STLength()": "0.125",
+      "SOURCE_CIT": "12087C_STUDY1",
+      "ST_FIPS": "12",
+      "SUFFIX": "K",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "DFIRM_ID",
+     "layerId": 3,
+     "layerName": "FIRM Panels",
+     "value": "12087C"
+    },
+    {
+     "attributes": {
+      "ANI_FIRM": "Null",
+      "ANI_TF": "F",
+      "CID": "125129",
+      "COMM_NO": "5129",
+      "COM_NFO_ID": "12087C_125129",
+      "CO_FIPS": "087",
+      "DFIRM_ID": "12087C",
+      "GFID": "9565a4c2-5bdf-482b-a0d4-e5f8d0a40ff0",
+      "GlobalID": "{F93C0E84-EFCD-454D-B67C-A5105A70644B}",
+      "OBJECTID": "627755",
+      "POL_AR_ID": "12087C_86",
+      "POL_NAME1": "MONROE COUNTY UNINCORPORATED AREAS",
+      "POL_NAME2": "",
+      "POL_NAME3": "Null",
+      "SHAPE": "Polygon",
+      "SHAPE.STArea()": "0.012335",
+      "SHAPE.STLength()": "1.754375",
+      "SOURCE_CIT": "Null",
+      "ST_FIPS": "12",
+      "VERSION_ID": "1.1.1.0"
+     },
+     "displayFieldName": "POL_NAME1",
+     "layerId": 22,
+     "layerName": "Political Jurisdictions",
+     "value": "MONROE COUNTY UNINCORPORATED AREAS"
+    },
+    {
+     "attributes": {
+      "GlobalID": "{0FB3745E-E532-40E2-AFAD-DED7AA3C4E4E}",
+      "OBJECTID": "301",
+      "SHAPE": "Polygon",
+      "SHAPE_Area": "0.570903",
+      "SHAPE_Length": "11.046607",
+      "STUDY_ID": "12087C"
+     },
+     "displayFieldName": "STUDY_ID",
+     "layerId": 0,
+     "layerName": "NFHL Availability",
+     "value": "12087C"
+    }
+   ]
+  }
+ }
+}

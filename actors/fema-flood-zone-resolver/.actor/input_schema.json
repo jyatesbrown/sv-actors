@@ -1,0 +1,48 @@
+{
+    "title": "FEMA Flood Zone Lookup input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "locations": {
+            "title": "Addresses or points",
+            "type": "array",
+            "editor": "json",
+            "description": "Up to 1,000 locations per run. Each item is a US street address string (\"1700 Convention Center Dr, Miami Beach, FL 33139\"), an object with id and address, an object with id, lat and lon, or a [lat, lon] pair. Addresses are geocoded with the US Census Bureau geocoder; give lat and lon to skip geocoding (rural routes and new streets geocode poorly).",
+            "prefill": [
+                "1700 Convention Center Dr, Miami Beach, FL 33139",
+                {
+                    "id": "orlando-downtown",
+                    "lat": 28.5383,
+                    "lon": -81.3792
+                }
+            ]
+        },
+        "includeLomas": {
+            "title": "Include nearby LOMAs",
+            "type": "boolean",
+            "editor": "checkbox",
+            "default": true,
+            "description": "List FEMA Letters of Map Amendment / Revision based on Fill (LOMA, LOMR-F) within the radius below, with case number, outcome, date and distance. A LOMA can take a structure or lot out of the high-risk zone even when the map still shows it inside."
+        },
+        "lomaRadiusMeters": {
+            "title": "LOMA search radius (m)",
+            "type": "integer",
+            "editor": "number",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500,
+            "unit": "m",
+            "description": "How far from the point to look for LOMAs. 100 m covers a typical lot; larger radii show neighbouring lots."
+        },
+        "includeNearestSfha": {
+            "title": "Distance band to nearest high-risk zone",
+            "type": "boolean",
+            "editor": "checkbox",
+            "default": true,
+            "description": "For locations outside the Special Flood Hazard Area, report how far the nearest SFHA polygon is: 0-100 m, 100-250 m, 250-500 m, 500-1000 m or over 1000 m."
+        }
+    },
+    "required": [
+        "locations"
+    ]
+}

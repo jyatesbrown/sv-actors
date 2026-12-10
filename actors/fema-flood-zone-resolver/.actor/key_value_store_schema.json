@@ -1,0 +1,14 @@
+{
+    "actorKeyValueStoreSchemaVersion": 1,
+    "title": "FEMA Flood Zone Lookup store",
+    "collections": {
+        "summary": {
+            "title": "Summary",
+            "description": "Run summary or structured error.",
+            "key": "OUTPUT",
+            "contentTypes": [
+                "application/json"
+            ]
+        }
+    }
+}

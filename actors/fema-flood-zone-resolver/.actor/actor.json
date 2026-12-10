@@ -1,0 +1,21 @@
+{
+    "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+    "actorSpecification": 1,
+    "name": "fema-flood-zone-resolver",
+    "title": "FEMA Flood Zone Lookup: address or lat lon to NFHL zone",
+    "description": "Bulk FEMA flood zone lookup for US addresses or lat lon points. Each row gives the NFHL flood zone, SFHA flag, base flood elevation and datum, FIRM panel and effective date, community, LOMRs, nearby LOMAs, distance band to the nearest high-risk zone and FEMA source links.",
+    "version": "0.1",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json",
+        "keyValueStore": "./key_value_store_schema.json"
+    },
+    "readme": "../README.md",
+    "dockerfile": "../Dockerfile",
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024,
+    "defaultMemoryMbytes": 256,
+    "usesStandbyMode": false
+}
