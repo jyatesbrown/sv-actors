@@ -36,3 +36,24 @@ server. Open source is not among them.
 
 Reading: on day 0 only the literal keywords find the Actor; every task phrasing still returns unrelated scrapers.
 Rerun on 2026-12-17 (day 14).
+
+## Day 14
+
+Date: 2026-12-17. Same 9 queries, limit 5, through the Store API and through the Apify MCP `search-actors` tool.
+MCP ranks are read from the `fullName` list in the tool's JSON result. Store categories, as returned by the Store
+API: Developer tools, AI and ML, Government and public data, Run.
+
+| Query | Before release | Store API, day 0 | Store API, day 14 | MCP, day 0 | MCP, day 14 |
+|---|---|---|---|---|---|
+| netcdf | not listed | 1 | 3 (after jumblemog/grib-netcdf-reader, rhincodontypus/netcdf-inspector-converter) | not in top 5 (uncertain, see below) | 3 |
+| erddap | not listed | 2 (after parseforge/noaa-coastwatch-erddap-scraper) | 2 | 1 | 1 |
+| 7 task-style queries | not listed | not in top 5 | not in top 5 | not in top 5 | not in top 5 |
+
+Day-0 MCP `netcdf`: the day-0 script kept only the first 4,000 characters of the tool's reply and matched names with
+a regex. That text covers only the first 2 results, so the Actor may have been 3rd on day 0 too.
+
+Actor stats (`GET /v2/acts/T3a0tGCIpXdCfI1Na`): `totalUsers` 1, `totalRuns` 17, `totalUsers7Days` 0,
+`totalUsers30Days` 0. The runs are our own test, task and weekly health-check runs.
+
+Reading: the Store API now places the NetCDF Inspector above this Actor for `netcdf`. `erddap` is unchanged. Task
+phrasings still return unrelated scrapers on both channels, and the Actor has no outside users yet.
