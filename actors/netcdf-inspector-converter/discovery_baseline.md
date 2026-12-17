@@ -33,3 +33,22 @@ Published 2026-12-02; Store listing confirmed 2026-12-03. Same method and querie
 | ocean data extraction | not in top 5 | none |
 
 Day-14 rerun due 2026-12-17.
+
+## Day 14 (2026-12-17)
+
+Same method and queries (Apify MCP `search-actors`, limit 5). Store description now also names "Argo profiles" (since 2026-12-09).
+
+| Query | Day 0 rank | Day 14 rank | Other relevant results (day 14) |
+|---|---|---|---|
+| netcdf | 2 | 2 | jumblemog/grib-netcdf-reader (1), rhincodontypus/gridded-point-extractor (3, our sibling Actor), gazidev/grib-netcdf-converter (4, new) |
+| netcdf to csv | not in top 5 | not in top 5 | none (dataset-transform, scrapers) |
+| opendap | 1 | 1 | yadroo/nasa-earthdata-search (2), rhincodontypus/gridded-point-extractor (3) |
+| convert scientific data file | not in top 5 | not in top 5 | none (web-fetch, base64, PDF text) |
+| climate model data subset | not in top 5 | not in top 5 | datamule/esgf-search-harvester (5, CMIP catalogue search) |
+| sea surface temperature | not in top 5 | not in top 5 | none (TikTok, Kalshi weather markets) |
+| hdf5 file reader | not in top 5 | not in top 5 | none (not a target phrase) |
+| ocean data extraction | not in top 5 | not in top 5 | none (Google Maps, social scrapers) |
+
+Reading: no rank changed. The Actor is found only by the format keywords `netcdf` and `opendap`; task phrasings still return popular unrelated scrapers, which suggests Store search weighs popularity heavily against text match for these queries.
+
+Context (Console, 2026-12-17): quality score 71/100 (day 0: 68), better than 27% of Actors. Remaining flags: "Improve Actor reliability" (daily success rate 100% since Dec 4; the early-December test failures appear to still count) and "Grow your user base". December to date: 59 Actor-page viewers, 6 input-page viewers, 1 Actor start. `GET /v2/acts/68y6NryuovYYiJihL` stats: totalUsers 1, totalUsers30Days 0; the only runs since 2026-12-08 are our health checks.
